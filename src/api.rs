@@ -6570,8 +6570,18 @@ fn generated_filename(
     Ok(plain)
 }
 
+/// `-k` accepts sentinel values that are *not* real keys: `""` / `-`
+/// (no key configured) and `_` (use the key pair on disk — see
+/// `get_key()` in `rendezvous_server.rs`, which treats all three the
+/// same way). None of them may ever be reported to clients as the
+/// server public key.
+fn key_arg_is_sentinel(v: &str) -> bool {
+    let v = v.trim();
+    v.is_empty() || v == "-" || v == "_"
+}
+
 async fn server_pubkey(st: &ApiState) -> Result<String, String> {
-    if !st.key_override.is_empty() && st.key_override != "-" {
+    if !key_arg_is_sentinel(&st.key_override) {
         return Ok(st.key_override.clone());
     }
     let text = tokio::fs::read_to_string("id_ed25519.pub")
@@ -7213,7 +7223,7 @@ async fn server_keypair(st: &ApiState) -> Result<(String, String), String> {
         }
     }
     let ov = st.key_override.trim();
-    if !ov.is_empty() && ov != "-" {
+    if !key_arg_is_sentinel(ov) {
         if let Ok(raw) = base64::decode(ov) {
             if raw.len() == 64 {
                 let pk = base64::encode_config(&raw[32..], base64::STANDARD);
@@ -8968,6 +8978,18 @@ pub fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn key_arg_sentinels_are_not_public_keys() {
+        // `-k` sentinels: empty, "-" (no key) and "_" (key pair on disk).
+        for v in ["", "-", "_", " _ ", "\t-\n"] {
+            assert!(key_arg_is_sentinel(v), "expected sentinel: {v:?}");
+        }
+        // A real key (or anything else) must be used verbatim.
+        for v in ["c2VydmVyLXB1YmxpYy1rZXktZm9yLXRlc3RzLW9ubHk=", "abc", "__x__"] {
+            assert!(!key_arg_is_sentinel(v), "expected real key: {v:?}");
+        }
+    }
 
     fn both_cfg() -> LockCfg {
         let mut cfg = LockCfg::from_env();
