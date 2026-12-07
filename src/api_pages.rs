@@ -24,10 +24,10 @@ pub const CSS: &str = r#"
    blue tint of the dark surface). Legacy names are kept as aliases
    (--muted = --text-2, --inset / --hover / --thead = --surface-2,
    --badge-bg = --accent-soft) so existing rules keep working. */
-html[data-theme="light"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#8b95a1;--accent:#3b82f6;--accent-hover:#2f7cf6;--accent-soft:#e7effd;--link:#3b82f6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e7effd;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
-html[data-theme="dark"]{--bg:#0c1015;--surface:#141a21;--surface-2:#1c242e;--border:#232c37;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#687482;--accent:#5b93ff;--accent-hover:#7fabff;--accent-soft:#1d2b45;--link:#5b93ff;--muted:#9aa7b4;--inset:#1c242e;--hover:#1c242e;--thead:#1c242e;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--danger:#b62324;--danger-hover:#8e1b1c;--switch-off:#2a3542;--topbar-bg:rgba(12,16,21,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:14px;color-scheme:dark}
-html[data-theme="system"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#8b95a1;--accent:#3b82f6;--accent-hover:#2f7cf6;--accent-soft:#e7effd;--link:#3b82f6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e7effd;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
-@media (prefers-color-scheme: dark){html[data-theme="system"]{--bg:#0c1015;--surface:#141a21;--surface-2:#1c242e;--border:#232c37;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#687482;--accent:#5b93ff;--accent-hover:#7fabff;--accent-soft:#1d2b45;--link:#5b93ff;--muted:#9aa7b4;--inset:#1c242e;--hover:#1c242e;--thead:#1c242e;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--danger:#b62324;--danger-hover:#8e1b1c;--switch-off:#2a3542;--topbar-bg:rgba(12,16,21,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:14px;color-scheme:dark}}
+html[data-theme="light"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1d5fd6;--accent-hover:#174eb4;--accent-soft:#e7effd;--link:#1d5fd6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e7effd;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
+html[data-theme="dark"]{--bg:#0c1015;--surface:#141a21;--surface-2:#1c242e;--border:#232c37;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2f6fe0;--accent-hover:#2659b8;--accent-soft:#1d2b45;--link:#2f6fe0;--muted:#9aa7b4;--inset:#1c242e;--hover:#1c242e;--thead:#1c242e;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--danger:#b62324;--danger-hover:#8e1b1c;--switch-off:#2a3542;--topbar-bg:rgba(12,16,21,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:14px;color-scheme:dark}
+html[data-theme="system"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1d5fd6;--accent-hover:#174eb4;--accent-soft:#e7effd;--link:#1d5fd6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e7effd;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
+@media (prefers-color-scheme: dark){html[data-theme="system"]{--bg:#0c1015;--surface:#141a21;--surface-2:#1c242e;--border:#232c37;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2f6fe0;--accent-hover:#2659b8;--accent-soft:#1d2b45;--link:#2f6fe0;--muted:#9aa7b4;--inset:#1c242e;--hover:#1c242e;--thead:#1c242e;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--danger:#b62324;--danger-hover:#8e1b1c;--switch-off:#2a3542;--topbar-bg:rgba(12,16,21,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:14px;color-scheme:dark}}
 /* Self-hosted Manrope (variable, wght 200..800) served by hbbs at
    /fonts/manrope.woff2; no external font CDN is ever referenced. */
 @font-face{font-family:"Manrope";src:url("/fonts/manrope.woff2") format("woff2");font-weight:200 800;font-display:swap}
@@ -41,7 +41,9 @@ html[data-theme="system"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--b
 .av-opt:hover{background:transparent}
 .av-opt.sel{border-color:var(--accent)}
 pre.logview{background:var(--inset);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12.8px;line-height:1.55;max-height:420px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:0}
-#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99;background:var(--surface);color:var(--err);border:1px solid var(--err);border-radius:12px;padding:8px 18px;font-size:14px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:8px 18px;font-size:14px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#toast.ok{color:var(--ok);border-color:var(--ok)}
+#toast.err{color:var(--err);border-color:var(--err)}
 #menu-btn{display:none}
 .sb-overlay{display:none}
 a{color:var(--link)}.wrap{max-width:1240px;margin:0 auto;padding:0 28px 26px}
@@ -54,6 +56,7 @@ label:has(>input[type="checkbox"]){font-size:14.5px}
 button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-size:14px;line-height:20px;white-space:nowrap;flex-shrink:0}
 button:hover{background:var(--accent-hover)}button.danger{background:var(--danger)}button.danger:hover{background:var(--danger-hover)}button.ghost{background:var(--surface);border:1px solid var(--border);color:var(--text)}
 button.ghost:hover{background:var(--surface-2)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}td,th{padding:8px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);text-align:center;vertical-align:middle}td:last-child,th:last-child{border-right:0}th{font-size:12px;font-weight:500}
 tbody tr:nth-child(even) td,tbody tr:nth-child(even) th{background:var(--surface-2)}
 tbody tr:hover td,tbody tr:hover th{background:var(--accent-soft)}
@@ -78,6 +81,8 @@ tbody tr:hover td,tbody tr:hover th{background:var(--accent-soft)}
 .center{max-width:380px;margin:12vh auto}
 .row{display:flex;gap:16px;flex-wrap:wrap}.row .card{flex:1;min-width:240px}
 .stat{font-size:27px;font-weight:600;letter-spacing:-0.01em}
+.stat-card{cursor:pointer}
+.stat-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 nav button{background:var(--surface-2);border:1px solid var(--border)}nav button.active{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
 section{display:none}section.active{display:block}
@@ -133,6 +138,8 @@ td.trunc:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .table-wrapper td:nth-child(6)::before{content:var(--label-6) ": ";font-weight:500;color:var(--muted)}
 .table-wrapper td:nth-child(7)::before{content:var(--label-7) ": ";font-weight:500;color:var(--muted)}
 .table-wrapper td:nth-child(8)::before{content:var(--label-8) ": ";font-weight:500;color:var(--muted)}
+#dev-list td:nth-child(4),#dev-list td:nth-child(5),#dev-list td:nth-child(6),#dev-list td:nth-child(8){display:none}
+#dev-list .table-wrapper.show-all td:nth-child(4),#dev-list .table-wrapper.show-all td:nth-child(5),#dev-list .table-wrapper.show-all td:nth-child(6),#dev-list .table-wrapper.show-all td:nth-child(8){display:block}
 }
 code{background:var(--inset);padding:2px 6px;border-radius:6px;font-size:13px}
 .cap{display:flex;gap:8px;align-items:center}.cap img{height:54px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);display:block}.cap input{margin:0}
@@ -208,6 +215,7 @@ b,strong{font-weight:600}
 .srch-group{padding:7px 10px 3px;font-size:11.5px;color:var(--text-3)}
 .srch-item{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:7px 10px;color:var(--text);font-size:14px;cursor:pointer}
 .srch-item:hover{background:var(--surface-2)}
+.srch-item.active{background:var(--surface-2)}
 .srch-item .sub{display:block;font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .srch-empty{padding:9px 10px;font-size:13px;color:var(--text-3)}
 tbody tr.srch-hit td{background:var(--accent-soft)}
@@ -230,6 +238,9 @@ tbody tr.srch-hit td{background:var(--accent-soft)}
 }
 @media (max-width:599px){
 #who{display:none}
+.search-wrap{order:10;flex-basis:100%}
+.search-wrap input{width:100%}
+#dev-details-toggle{display:inline-block}
 /* Phone: the sidebar becomes a drawer (navigation-drawer guide):
    off-canvas until the topbar menu button opens it, with a scrim. */
 .sidebar{position:fixed;inset-inline-start:0;top:0;z-index:40;width:250px;transform:translateX(-105%);transition:transform .2s ease}
@@ -245,16 +256,19 @@ tbody tr.srch-hit td{background:var(--accent-soft)}
 .stat{font-size:23px}
 .wrap{padding:0 14px 18px}
 .topbar{margin:0 -14px 16px;padding:12px 14px}
+.set-savebar{top:116px}
 }
-/* Settings toggles: the settings/update checkboxes render as
-   preview-style switches. Same input element, same id, same change
-   behaviour — only the presentation changes (appearance:none). */
-input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:40px;height:23px;border-radius:999px;background:var(--switch-off);border:1px solid var(--switch-off);padding:0;margin:0;position:relative;cursor:pointer;flex-shrink:0;vertical-align:middle;transition:background .15s ease,border-color .15s ease}
-input[type="checkbox"]::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s ease}
-input[type="checkbox"]:checked{background:var(--accent);border-color:var(--accent)}
-input[type="checkbox"]:checked::after{transform:translateX(17px)}
+/* Plain checkboxes, not switches: a switch implies instant apply,
+   but settings save in bulk, so the native box is the honest shape. */
+input[type="checkbox"]{width:16px;height:16px;accent-color:var(--accent);padding:0;margin:0;cursor:pointer;flex-shrink:0;vertical-align:middle}
 input[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input[type="checkbox"]:disabled{opacity:.5;cursor:default}
+.set-savebar{position:sticky;top:66px;z-index:5;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:14px}
+#set-dirty{font-size:13px;color:var(--text-2);visibility:hidden}
+.set-savebar.dirty #set-dirty{visibility:visible}
+#dev-details-toggle{display:none}
+.dev-stale{color:#b45309;font-size:13px}
+html[data-theme="dark"] .dev-stale{color:#fbbf24}
 /* Device status pill + OS chip (preview table language). */
 .pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12.5px;line-height:1.5;white-space:nowrap}
 .pill.on{background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}
@@ -277,7 +291,7 @@ const I18N={zh:{
 'app.po':'（','app.pc':'）',
 'app.unknown_err':'未知错误','app.network_err':'网络错误，请重试','app.op_failed':'操作失败',
 'app.failed':'失败','app.copy':'复制','app.copied':'已复制','app.copy_failed':'复制失败',
-'app.download':'下载','app.delete':'删除','app.cancel':'取消','app.close':'关闭',
+'app.download':'下载','app.delete':'删除','app.cancel':'取消','app.close':'关闭','app.confirm':'请确认',
 'app.load_fail_refresh':'加载失败，请检查网络后刷新页面','app.who_admin':'（管理员）',
 'auth.username':'用户名','auth.password':'密码','auth.password_min':'密码（至少 6 位）',
 'auth.captcha':'验证码','auth.cap_img_ph':'输入图片中的字符','auth.cap_text_ph':'输入计算结果',
@@ -305,18 +319,18 @@ const I18N={zh:{
 'log.act.login_ok':'登录成功','log.act.login_fail':'登录失败','log.act.logout':'退出','log.act.change_password':'修改密码','log.act.reset_password':'重置密码','log.act.create_user':'新建用户','log.act.delete_user':'删除用户','log.act.settings_save':'修改设置','log.act.gen_client':'生成客户端','log.act.delete_gen_client':'删除生成记录','log.act.delete_token':'删除 API key','log.act.delete_relay':'删除中继节点','log.act.unlock':'解除锁定','log.act.oplog_clear':'清空操作日志',
 'lock.title':'被锁定 IP 与账号','lock.empty':'当前没有被锁定的 IP 或账号','lock.kind':'类型','lock.kind_ip':'IP','lock.kind_account':'账号','lock.key':'IP / 账号','lock.until':'到期时间','lock.level':'锁定级别','lock.unlock':'解除锁定','lock.admin_only':'权限不足！',
 'lset.title':'登录锁定','lset.strategy':'锁定策略','lset.ip_first':'优先锁 IP（公网来源计 IP，内网来源计账号）','lset.both':'IP 与账号都计','lset.ip_en':'启用 IP 锁定','lset.ip_max':'IP 失败次数上限','lset.ip_secs':'IP 锁定时长（秒）','lset.acct_en':'启用账号锁定','lset.acct_max':'账号失败次数上限','lset.acct_secs':'账号锁定基础时长（秒，连续触发翻倍）','lset.window':'失败计数窗口（秒）','lset.retention':'操作日志保留天数（0 = 不自动清理）',
-'ov.users':'注册用户','ov.devices':'已绑定设备','ov.peers':'已注册终端（hbbs）',
+'ov.users':'注册用户','ov.devices':'已绑定设备','ov.dev_online':'在线 {o} / 全部 {t}','ov.peers':'已注册终端（hbbs）',
 'ov.about':'说明','ov.about_text':'客户端在「设置 → 网络」填入本服务器地址，或直接使用「生成客户端」里预绑定配置的安装包，即可配合账号登录使用。设备在客户端登录账号后会通过心跳自动绑定到所属用户。',
 'ov.load_fail':'概览加载失败，请刷新重试','ov.load_fail2':'概览加载失败：',
 'dev.title':'设备','dev.refresh':'刷新','dev.updated':'更新于 ',
 'dev.empty':'暂无设备。设备在客户端登录账号后会出现在这里。','dev.id':'设备 ID',
 'dev.status':'状态','dev.hostname':'主机名','dev.os':'系统','dev.owner':'所属用户',
 'dev.version':'版本','dev.last_seen':'最近在线','dev.last_relay':'最近使用的中继','dev.online':'● 在线','dev.offline':'● 离线',
-'dev.unbound':'未绑定',
+'dev.unbound':'未绑定','dev.filter_all':'全部','dev.filter_online':'在线','dev.filter_offline':'离线','dev.filter_unbound':'未绑定','dev.stale':'数据可能过期','dev.show_details':'详情','dev.hide_details':'收起',
 'usr.title':'用户管理','usr.username':'用户名','usr.role':'角色','usr.status':'状态',
 'usr.created':'注册时间','usr.actions':'操作','usr.admin':'管理员','usr.regular':'普通',
 'usr.disabled':'已禁用','usr.active':'正常','usr.enable':'启用','usr.disable':'禁用',
-'usr.unadmin':'取消管理员','usr.make_admin':'设管理员','usr.reset_pwd':'重置密码',
+'usr.unadmin':'取消管理员','usr.make_admin':'设管理员','usr.reset_pwd':'重置密码','usr.disable_confirm':'禁用 {n}？该账号将无法登录。','usr.admin_confirm':'设 {n} 为管理员？管理员可管理全部设置与用户。','usr.unadmin_confirm':'取消 {n} 的管理员权限？',
 'usr.delete_confirm':'删除用户 {n}？该账号将无法登录，其设备变为未绑定，名下 API key 同时吊销；删除不可恢复。',
 'usr.pwd_prompt':'为 {n} 设置新密码（至少 6 位）','usr.pwd_reset':'已重置',
 'usr.create':'新建用户','usr.create_submit':'创建','usr.password':'密码','usr.new_name_ph':'用户名（3-32 位字母、数字、_-.)','usr.new_pass_ph':'密码（至少 6 位）','usr.created_ok':'用户已创建',
@@ -362,7 +376,7 @@ const I18N={zh:{
 'set.allowrc_note':'开启后，控制端可以操作被控端的 RustDesk 客户端界面与设置（包括改密码、改配置），不用再逐台到被控端本地勾选。仅在自有设备上开启；已在本机手动改过这一项的客户端以本机设置为准。',
 'set.mustlogin':'必须登录（所有客户端必须登录后才能连接）',
 'set.mustlogin_note':'开启后，未登录的客户端（没有账号登录或登录已失效）无法发起任何连接，包括直连与中继；纯 ID+Key（无账号）部署请勿开启。',
-'set.save':'保存设置','set.saved':'已保存','set.load_fail':'加载设置失败，请刷新重试',
+'set.save':'保存设置','set.unsaved':'有未保存更改','set.saved':'已保存','set.load_fail':'加载设置失败，请刷新重试',
 'set.load_fail2':'加载设置失败：','set.ports_title':'监听端口（当前生效值）',
 'set.ports_loading':'读取中…',
 'set.ports_desc':'端口由启动参数决定，不在这里改：编辑程序目录下的 server.env（没有就从 server.env.example 复制一份），改 HBBS_PORT / HBBR_PORT / API_PORT / RELAY_SERVERS 后重启服务端。改端口后必须重新生成客户端（新客户端才会带新端口），并更新路由器端口转发；已生成的旧客户端会连不上新端口。换端口只能躲开针对默认端口的批量扫描，真正的安全仍靠服务器密钥与账号登录——知道新端口的人仍可注册 ID。',
@@ -454,7 +468,7 @@ const I18N={zh:{
 'app.po':'(','app.pc':')',
 'app.unknown_err':'Unknown error','app.network_err':'Network error, please retry',
 'app.op_failed':'Operation failed','app.failed':'Failed','app.copy':'Copy','app.copied':'Copied',
-'app.copy_failed':'Copy failed','app.download':'Download','app.delete':'Delete','app.cancel':'Cancel','app.close':'Close','app.load_fail_refresh':'Failed to load. Check your network and refresh the page.',
+'app.copy_failed':'Copy failed','app.download':'Download','app.delete':'Delete','app.cancel':'Cancel','app.close':'Close','app.confirm':'Confirm','app.load_fail_refresh':'Failed to load. Check your network and refresh the page.',
 'app.who_admin':' (admin)',
 'auth.username':'Username','auth.password':'Password','auth.password_min':'Password (at least 6 characters)',
 'auth.captcha':'Captcha','auth.cap_img_ph':'Enter the characters in the image',
@@ -483,18 +497,18 @@ const I18N={zh:{
 'log.act.login_ok':'Login OK','log.act.login_fail':'Login failed','log.act.logout':'Logout','log.act.change_password':'Change password','log.act.reset_password':'Reset password','log.act.create_user':'Create user','log.act.delete_user':'Delete user','log.act.settings_save':'Save settings','log.act.gen_client':'Generate client','log.act.delete_gen_client':'Delete generated client','log.act.delete_token':'Delete API key','log.act.delete_relay':'Delete relay node','log.act.unlock':'Unlock','log.act.oplog_clear':'Clear operation log',
 'lock.title':'Locked IPs & Accounts','lock.empty':'No IPs or accounts are locked','lock.kind':'Type','lock.kind_ip':'IP','lock.kind_account':'Account','lock.key':'IP / Account','lock.until':'Locked Until','lock.level':'Level','lock.unlock':'Unlock','lock.admin_only':'Insufficient permissions!',
 'lset.title':'Login Lockout','lset.strategy':'Lockout strategy','lset.ip_first':'IP first (public sources count toward IP, private toward account)','lset.both':'Count both IP and account','lset.ip_en':'Enable IP lockout','lset.ip_max':'IP failure limit','lset.ip_secs':'IP lock duration (seconds)','lset.acct_en':'Enable account lockout','lset.acct_max':'Account failure limit','lset.acct_secs':'Account base lock duration (seconds, doubles on repeat)','lset.window':'Failure counting window (seconds)','lset.retention':'Operation log retention days (0 = never auto-clean)',
-'ov.users':'Registered users','ov.devices':'Bound devices','ov.peers':'Registered endpoints (hbbs)',
+'ov.users':'Registered users','ov.devices':'Bound devices','ov.dev_online':'Online {o} / {t} total','ov.peers':'Registered endpoints (hbbs)',
 'ov.about':'About','ov.about_text':'In the client, fill in this server address under Settings → Network, or use a pre-configured installer from Generate Client, then sign in with an account. Devices are bound to their owner automatically via heartbeat after signing in.',
 'ov.load_fail':'Failed to load the overview. Refresh and retry.','ov.load_fail2':'Failed to load the overview: ',
 'dev.title':'Devices','dev.refresh':'Refresh','dev.updated':'Updated at ',
 'dev.empty':'No devices yet. Devices appear here after signing in with an account in the client.',
 'dev.id':'Device ID','dev.status':'Status','dev.hostname':'Hostname','dev.os':'OS',
 'dev.owner':'Owner','dev.version':'Version','dev.last_seen':'Last seen','dev.last_relay':'Last relay used','dev.online':'● Online',
-'dev.offline':'● Offline','dev.unbound':'Unbound',
+'dev.offline':'● Offline','dev.unbound':'Unbound','dev.filter_all':'All','dev.filter_online':'Online','dev.filter_offline':'Offline','dev.filter_unbound':'Unbound','dev.stale':'Data may be stale','dev.show_details':'Details','dev.hide_details':'Hide',
 'usr.title':'User Management','usr.username':'Username','usr.role':'Role','usr.status':'Status',
 'usr.created':'Registered','usr.actions':'Actions','usr.admin':'Admin','usr.regular':'Regular',
 'usr.disabled':'Disabled','usr.active':'Active','usr.enable':'Enable','usr.disable':'Disable',
-'usr.unadmin':'Remove admin','usr.make_admin':'Make admin','usr.reset_pwd':'Reset password',
+'usr.unadmin':'Remove admin','usr.make_admin':'Make admin','usr.reset_pwd':'Reset password','usr.disable_confirm':'Disable {n}? The account will no longer be able to sign in.','usr.admin_confirm':'Make {n} an admin? Admins can manage all settings and users.','usr.unadmin_confirm':'Remove admin rights from {n}?',
 'usr.delete_confirm':'Delete user {n}? The account will no longer be able to sign in, its devices will become unbound, and its API keys will be revoked. This cannot be undone.',
 'usr.pwd_prompt':'Set a new password for {n} (at least 6 characters)','usr.pwd_reset':'Password reset',
 'usr.create':'Create user','usr.create_submit':'Create','usr.password':'Password','usr.new_name_ph':'Username (3-32 letters, digits, _-.)','usr.new_pass_ph':'Password (at least 6 characters)','usr.created_ok':'User created',
@@ -541,7 +555,7 @@ const I18N={zh:{
 'set.allowrc_note':'When on, controllers can operate the controlled side’s RustDesk client UI and settings (including changing passwords and configuration) without enabling it locally on each machine. Only enable this on your own devices; clients where this was set manually keep their local setting.',
 'set.mustlogin':'Require login (all clients must log in before connecting)',
 'set.mustlogin_note':'When on, clients that are not logged in (no account login, or login no longer valid) cannot start any connection, direct or relayed. Do not enable this on ID+key-only deployments without accounts.',
-'set.save':'Save Settings','set.saved':'Saved','set.load_fail':'Failed to load settings. Refresh and retry.',
+'set.save':'Save Settings','set.unsaved':'Unsaved changes','set.saved':'Saved','set.load_fail':'Failed to load settings. Refresh and retry.',
 'set.load_fail2':'Failed to load settings: ','set.ports_title':'Listening Ports (current values)',
 'set.ports_loading':'Loading…',
 'set.ports_desc':'Ports are decided by startup arguments, not changed here: edit server.env in the program directory (copy server.env.example if there is none), change HBBS_PORT / HBBR_PORT / API_PORT / RELAY_SERVERS, then restart the server. After changing ports you must regenerate clients (only new clients carry the new ports) and update router port forwarding; previously generated clients cannot reach the new ports. Changing ports only dodges bulk scans aimed at the default ports; real security still comes from the server key and account sign-in — anyone who knows the new port can still register an ID.',
@@ -2360,7 +2374,7 @@ var qrcode = function() {
 <div class="topbar">
 <button class="ghost" id="menu-btn" aria-label="菜单"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
 <img class="topbar-logo" src="/logo.png" alt="" aria-hidden="true"><span class="topbar-title" id="topbar-title">概览</span>
-<div class="search-wrap"><span class="search-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg></span><input type="search" id="top-search" data-i18n-ph="search.ph" data-i18n-aria="search.ph" placeholder="搜索设备 / 用户 / IP" autocomplete="off"><div class="search-results" id="search-results" hidden></div></div><button type="button" class="ghost iconbtn" id="theme-btn"></button><button type="button" class="ghost iconbtn" id="lang-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4"/><path d="M8 1.8c1.7 1.8 2.5 3.9 2.5 6.2s-.8 4.4-2.5 6.2c-1.7-1.8-2.5-3.9-2.5-6.2S6.3 3.6 8 1.8z"/></svg></button><div class="user-menu-wrap"><button type="button" class="user-chip" id="user-menu-btn" aria-haspopup="true" aria-expanded="false"><span id="who-av"></span><span id="who" class="muted"></span><svg class="caret" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><div class="user-menu" id="user-menu" hidden><div class="um-head"><span id="um-av"></span><div><div class="um-name" id="um-name"></div><div class="um-sub" id="um-sub"></div></div></div><button type="button" id="avamenu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.4" r="2.6"/><path d="M3 13.4c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/></svg><span data-i18n="av.title">修改头像</span></button><button type="button" id="pwdchg"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="8" r="3"/><path d="M8.5 8H14M11.5 8v2.5M14 8v1.8"/></svg><span data-i18n="pwd.title">修改密码</span></button><button type="button" id="logout" class="danger"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5H4.2A1.7 1.7 0 0 0 2.5 4.2v7.6A1.7 1.7 0 0 0 4.2 13.5H6"/><path d="M9.8 5.2 13 8l-3.2 2.8M12.8 8H6.5"/></svg><span data-i18n="app.logout">退出登录</span></button></div></div>
+<div class="search-wrap"><span class="search-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg></span><input type="search" id="top-search" data-i18n-ph="search.ph" data-i18n-aria="search.ph" placeholder="搜索设备 / 用户 / IP" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list"><div class="search-results" id="search-results" role="listbox" hidden></div></div><button type="button" class="ghost iconbtn" id="theme-btn"></button><button type="button" class="ghost iconbtn" id="lang-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4"/><path d="M8 1.8c1.7 1.8 2.5 3.9 2.5 6.2s-.8 4.4-2.5 6.2c-1.7-1.8-2.5-3.9-2.5-6.2S6.3 3.6 8 1.8z"/></svg></button><div class="user-menu-wrap"><button type="button" class="user-chip" id="user-menu-btn" aria-haspopup="true" aria-expanded="false"><span id="who-av"></span><span id="who" class="muted"></span><svg class="caret" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><div class="user-menu" id="user-menu" hidden><div class="um-head"><span id="um-av"></span><div><div class="um-name" id="um-name"></div><div class="um-sub" id="um-sub"></div></div></div><button type="button" id="avamenu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.4" r="2.6"/><path d="M3 13.4c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/></svg><span data-i18n="av.title">修改头像</span></button><button type="button" id="pwdchg"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="8" r="3"/><path d="M8.5 8H14M11.5 8v2.5M14 8v1.8"/></svg><span data-i18n="pwd.title">修改密码</span></button><button type="button" id="logout" class="danger"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5H4.2A1.7 1.7 0 0 0 2.5 4.2v7.6A1.7 1.7 0 0 0 4.2 13.5H6"/><path d="M9.8 5.2 13 8l-3.2 2.8M12.8 8H6.5"/></svg><span data-i18n="app.logout">退出登录</span></button></div></div>
 </div>
 <div id="toast" role="status"></div>
 <dialog id="av-dialog" style="border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);max-width:420px;width:92vw;padding:20px">
@@ -2370,6 +2384,18 @@ var qrcode = function() {
 <div class="err" id="av-err"></div>
 <p style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 0"><button class="ghost" id="av-close" data-i18n="app.close">关闭</button></p>
 </dialog>
+<dialog id="confirm-dialog" style="border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);max-width:420px;width:92vw;padding:20px">
+<h2 id="confirm-title" style="margin-top:0" data-i18n="app.confirm">请确认</h2>
+<p id="confirm-msg" style="margin:0"></p>
+<p style="display:flex;gap:8px;justify-content:flex-end;margin:16px 0 0"><button class="ghost" id="confirm-cancel" data-i18n="app.cancel">取消</button><button id="confirm-ok" class="danger" type="button">确定</button></p>
+</dialog>
+<dialog id="pwd-dialog" style="border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);max-width:420px;width:92vw;padding:20px">
+<h2 style="margin-top:0" data-i18n="usr.reset_pwd">重置密码</h2>
+<p id="pwd-dialog-msg" style="margin:0"></p>
+<label data-i18n="pwd.new">新密码</label><input id="pwd-dialog-input" type="password" autocomplete="new-password" placeholder="密码（至少 6 位）" data-i18n-ph="usr.new_pass_ph">
+<div class="err" id="pwd-dialog-err"></div>
+<p style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 0"><button class="ghost" id="pwd-dialog-cancel" data-i18n="app.cancel">取消</button><button id="pwd-dialog-ok" data-i18n="usr.reset_pwd">重置密码</button></p>
+</dialog>
 <div class="card" id="pwd-card" style="display:none"><h2 data-i18n="pwd.title">修改密码</h2>
 <div class="err" id="pwd-err"></div><div class="ok" id="pwd-ok"></div>
 <label data-i18n="pwd.old">旧密码</label><input id="pwd-old" type="password" placeholder="当前使用的密码" data-i18n-ph="pwd.old_ph">
@@ -2378,9 +2404,9 @@ var qrcode = function() {
 <button id="pwd-submit" data-i18n="pwd.submit">确认修改</button> <button class="ghost" id="pwd-cancel" data-i18n="app.cancel">取消</button></div>
 <section id="s-overview" class="active">
 <div class="row adminonly">
-<div class="card"><div class="stat-ic ic-green"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.2" r="2.7"/><path d="M2.9 13.6c.6-2.8 2.7-4.3 5.1-4.3s4.5 1.5 5.1 4.3"/></svg></div><div class="muted" data-i18n="ov.users">注册用户</div><div class="stat" id="stat-users">-</div></div>
-<div class="card"><div class="stat-ic ic-blue"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="9" rx="1.2"/><path d="M6 13.8h4M8 11.5v2.3"/></svg></div><div class="muted" data-i18n="ov.devices">已绑定设备</div><div class="stat" id="stat-devices">-</div></div>
-<div class="card"><div class="stat-ic ic-orange"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="1.8" width="11" height="4.8" rx="1.2"/><rect x="2.5" y="9.4" width="11" height="4.8" rx="1.2"/><path d="M4.85 4.2h.1M4.85 11.8h.1"/></svg></div><div class="muted" data-i18n="ov.peers">已注册终端（hbbs）</div><div class="stat" id="stat-peers">-</div></div>
+<div class="card stat-card" id="stat-card-users" role="button" tabindex="0"><div class="stat-ic ic-green"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.2" r="2.7"/><path d="M2.9 13.6c.6-2.8 2.7-4.3 5.1-4.3s4.5 1.5 5.1 4.3"/></svg></div><div class="muted" data-i18n="ov.users">注册用户</div><div class="stat" id="stat-users">-</div></div>
+<div class="card stat-card" id="stat-card-devices" role="button" tabindex="0"><div class="stat-ic ic-blue"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="9" rx="1.2"/><path d="M6 13.8h4M8 11.5v2.3"/></svg></div><div class="muted" data-i18n="ov.devices">已绑定设备</div><div class="stat" id="stat-devices">-</div></div>
+<div class="card stat-card" id="stat-card-peers" role="button" tabindex="0"><div class="stat-ic ic-orange"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="1.8" width="11" height="4.8" rx="1.2"/><rect x="2.5" y="9.4" width="11" height="4.8" rx="1.2"/><path d="M4.85 4.2h.1M4.85 11.8h.1"/></svg></div><div class="muted" data-i18n="ov.peers">已注册终端（hbbs）</div><div class="stat" id="stat-peers">-</div></div>
 </div>
 <div class="err" id="ov-err"></div>
 <div class="card"><h2 data-i18n="ov.about">说明</h2>
@@ -2390,7 +2416,8 @@ var qrcode = function() {
 
 <section id="s-devices">
 <div class="card"><h2 data-i18n="dev.title">设备</h2>
-<p class="muted"><button class="ghost" id="dev-refresh" data-i18n="dev.refresh">刷新</button> <span id="dev-updated"></span></p>
+<p class="muted"><button class="ghost" id="dev-refresh" data-i18n="dev.refresh">刷新</button> <span id="dev-updated"></span> <span class="dev-stale" id="dev-stale" data-i18n="dev.stale" hidden>数据可能过期</span> <button class="ghost" id="dev-details-toggle">详情</button></p>
+<p><button class="ghost aud-tab active" data-devfilter="all" data-i18n="dev.filter_all">全部</button> <button class="ghost aud-tab" data-devfilter="online" data-i18n="dev.filter_online">在线</button> <button class="ghost aud-tab" data-devfilter="offline" data-i18n="dev.filter_offline">离线</button> <button class="ghost aud-tab" data-devfilter="unbound" data-i18n="dev.filter_unbound">未绑定</button></p>
 <div id="dev-list" data-i18n="app.loading">加载中…</div></div>
 </section>
 
@@ -2410,7 +2437,7 @@ var qrcode = function() {
 
 <section id="s-logs">
 <div class="card adminonly"><h2 data-i18n="log.op_title">操作日志</h2>
-<p><input id="log-user" placeholder="账号" data-i18n-ph="log.user_ph" style="width:160px"> <select id="log-action" style="width:150px"><option value="" data-i18n="log.all_actions">全部动作</option></select> <label for="log-from" data-i18n="aud.from">起始日期</label> <input id="log-from" type="date" style="width:150px"> <label for="log-to" data-i18n="aud.to">结束日期</label> <input id="log-to" type="date" style="width:150px"> <button id="log-search" data-i18n="aud.search">搜索</button> <button class="ghost" id="log-refresh" data-i18n="aud.refresh">刷新</button> <button class="danger" id="log-clear" data-i18n="log.clear">清空</button></p>
+<p><input id="log-user" placeholder="账号" data-i18n-ph="log.user_ph" style="width:160px"> <select id="log-action" style="width:150px"><option value="" data-i18n="log.all_actions">全部动作</option></select> <label for="log-from" data-i18n="aud.from">起始日期</label> <input id="log-from" type="date" lang="zh-CN" style="width:150px"> <label for="log-to" data-i18n="aud.to">结束日期</label> <input id="log-to" type="date" lang="zh-CN" style="width:150px"> <button id="log-search" data-i18n="aud.search">搜索</button> <button class="ghost" id="log-refresh" data-i18n="aud.refresh">刷新</button> <button class="danger" id="log-clear" data-i18n="log.clear">清空</button></p>
 <div id="log-list" data-i18n="app.loading">加载中…</div>
 <p id="log-pager" style="margin-top:12px"></p></div>
 <div class="card"><h2 data-i18n="log.presence_title">设备日志</h2>
@@ -2431,7 +2458,7 @@ var qrcode = function() {
 <p><input id="aud-q" placeholder="搜索控制端/被控端 ID、用户名、主机名" data-i18n-ph="aud.search_ph" style="width:320px"> <button id="aud-search" data-i18n="aud.search">搜索</button>
 <select id="aud-days" style="width:120px"><option value="1" data-i18n="aud.range_today">今天</option><option value="7" data-i18n="aud.range_7d">7 天</option><option value="30" selected data-i18n="aud.range_30d">30 天</option><option value="0" data-i18n="aud.range_all">全部</option></select>
 <button class="ghost" id="aud-refresh" data-i18n="aud.refresh">刷新</button></p>
-<p><label for="aud-from" data-i18n="aud.from">起始日期</label> <input id="aud-from" type="date" style="width:150px"> <label for="aud-to" data-i18n="aud.to">结束日期</label> <input id="aud-to" type="date" style="width:150px"></p>
+<p><label for="aud-from" data-i18n="aud.from">起始日期</label> <input id="aud-from" type="date" lang="zh-CN" style="width:150px"> <label for="aud-to" data-i18n="aud.to">结束日期</label> <input id="aud-to" type="date" lang="zh-CN" style="width:150px"></p>
 <div id="aud-list" data-i18n="app.loading">加载中…</div>
 <p id="aud-pager" style="margin-top:12px"></p>
 <div id="aud-list-file" style="display:none"></div>
@@ -2477,7 +2504,8 @@ var qrcode = function() {
 </section>
 
 <section id="s-settings">
-<div class="card"><h2 data-i18n="set.title">服务器设置</h2>
+<div class="card"><div class="set-savebar" id="set-savebar"><span id="set-dirty" data-i18n="set.unsaved">有未保存更改</span><button id="set-save-top" data-i18n="set.save">保存设置</button></div>
+<h2 data-i18n="set.title">服务器设置</h2>
 <div class="err" id="set-err"></div><div class="ok" id="set-ok"></div>
 <label data-i18n="set.host_label">服务器公网地址（域名或 IP，不要带端口，生成客户端必填）</label>
 <input id="set-host" placeholder="如 rd.example.com 或 203.0.113.10" data-i18n-ph="set.host_ph">
@@ -2551,6 +2579,9 @@ let ME=null;
 async function api(url,opts={}){const r=await fetch(url,opts);if(r.status===401){location.href='/console/login';throw new Error('unauth');}return r.json();}
 async function copyText(t,btn){let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy');}catch(_){}ta.remove();}if(btn){const o=btn.textContent;btn.textContent=ok?window.t('app.copied'):window.t('app.copy_failed');setTimeout(()=>btn.textContent=o,1200);}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// All console timestamps render in the UI language, 24-hour clock.
+function fmtTime(ts){return new Date(ts*1000).toLocaleString(curLang()==='en'?'en-US':'zh-CN',{hour12:false});}
+function fmtClock(d){return d.toLocaleTimeString(curLang()==='en'?'en-US':'zh-CN',{hour12:false});}
 // v43: responsive-table wrapper (see the CSS comment above). Returns the
 // opening markup for a table: a keyboard-scrollable region with an
 // accessible name, a fixed-layout table whose column headers are also
@@ -2632,6 +2663,7 @@ window.__onLangChange=()=>{
   if(s==='genclient'){loadGen();loadCfg();loadDl();} if(s==='settings')loadSettings();
   if(RELAY_DETAIL_ID)showRelay(RELAY_DETAIL_ID);
   renderWhoAvatar();
+  syncDevDetailsToggle();
 };
 // v38: hash routing — the console section lives in the URL (#/devices,
 // #/devices/relay-3), so a refresh or browser back/forward restores the
@@ -2702,6 +2734,54 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   if(location.hash===h)routeFromHash(); else location.hash=h;
 });
 $('dev-refresh').onclick=()=>loadDevices();
+// Device list state: cached payload for client-side filters, a 30 s
+// auto-refresh (only while the devices section is visible), and a
+// stale flag when the data is over 60 s old.
+let DEV_CACHE=null,DEV_FILTER='all',DEV_TIMER=null,DEV_LAST_LOAD=0;
+function devIsOnline(d,now){return (now-d.last_seen)<300;}
+function renderDevStat(){
+  if(!ME||!ME.is_admin||!DEV_CACHE)return;
+  const devs=DEV_CACHE.devices||[];
+  const online=devs.filter(d=>devIsOnline(d,DEV_CACHE.now)).length;
+  $('stat-devices').textContent=t('ov.dev_online').replace('{o}',online).replace('{t}',devs.length);
+}
+function renderDevices(){
+  const j=DEV_CACHE; if(!j)return;
+  let list=j.devices||[];
+  if(DEV_FILTER==='online')list=list.filter(d=>devIsOnline(d,j.now));
+  else if(DEV_FILTER==='offline')list=list.filter(d=>!devIsOnline(d,j.now));
+  else if(DEV_FILTER==='unbound')list=list.filter(d=>!d.username);
+  if(!list.length){$('dev-list').innerHTML='<p class="muted">'+t('dev.empty')+'</p>';return;}
+  $('dev-list').innerHTML=tableOpen(t('dev.title'),[t('dev.id'),t('dev.status'),t('dev.hostname'),t('dev.os'),t('dev.owner'),t('dev.version'),t('dev.last_seen'),t('dev.last_relay')],820,'','<colgroup><col style="width:10%"><col style="width:8%"><col style="width:18%"><col style="width:13%"><col style="width:9%"><col style="width:7%"><col style="width:18%"><col style="width:17%"></colgroup>')+
+    list.map(d=>`<tr><td>${esc(d.device_id)}</td><td>${devIsOnline(d,j.now)?'<span class="pill on">'+t('dev.online')+'</span>':'<span class="pill off">'+t('dev.offline')+'</span>'}</td><td class="trunc" title="${esc(d.hostname||'')}">${esc(d.hostname||'')}</td><td class="trunc" title="${esc(d.os||'')}"><span class="os-chip">${esc(d.os||'')}</span></td><td class="trunc" title="${esc(d.username||t('dev.unbound'))}">${d.username?esc(d.username):'<span class=muted>'+t('dev.unbound')+'</span>'}</td><td>${esc(d.version||'')}</td><td class="trunc" title="${esc(fmtTime(d.last_seen))}">${fmtTime(d.last_seen)}</td><td class="trunc" title="${esc(d.last_relay||'-')}">${esc(d.last_relay||'-')}</td></tr>`).join('')+TABLE_CLOSE;
+  syncDevDetailsToggle();
+}
+function syncDevDetailsToggle(){
+  const b=$('dev-details-toggle'); if(!b)return;
+  const wrap=document.querySelector('#dev-list .table-wrapper');
+  b.textContent=t(wrap&&wrap.classList.contains('show-all')?'dev.hide_details':'dev.show_details');
+}
+document.querySelectorAll('[data-devfilter]').forEach(b=>b.onclick=()=>{
+  DEV_FILTER=b.dataset.devfilter;
+  document.querySelectorAll('[data-devfilter]').forEach(x=>x.classList.toggle('active',x===b));
+  renderDevices();
+});
+$('dev-details-toggle').onclick=()=>{
+  const wrap=document.querySelector('#dev-list .table-wrapper');
+  if(!wrap)return;
+  wrap.classList.toggle('show-all');
+  syncDevDetailsToggle();
+};
+function devAutoTick(){
+  if($('s-devices').classList.contains('active')&&document.visibilityState==='visible'){
+    const y=window.scrollY;
+    loadDevices().then(()=>{window.scrollTo(0,y);});
+  }else if(DEV_LAST_LOAD&&Date.now()-DEV_LAST_LOAD>60000){
+    const st=$('dev-stale'); if(st)st.hidden=false;
+  }
+}
+if(!DEV_TIMER)DEV_TIMER=setInterval(devAutoTick,30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('s-devices').classList.contains('active'))loadDevices();});
 $('logout').onclick=async()=>{try{await api('/api/auth/logout',{method:'POST'});}catch(e){} location.href='/console/login';};
 $('pwdchg').onclick=()=>{
   const c=$('pwd-card');
@@ -2730,13 +2810,51 @@ $('pwd-cancel').onclick=()=>{
 
 // ---- small top toast (brief hints, no modal popups) ----
 let toastTimer=null;
-function showToast(msg){
+function showToast(msg,kind){
   const el=$('toast');
-  el.textContent=msg;
+  el.textContent=(kind==='ok'?'✓ ':'')+msg;
+  el.className=kind==='ok'?'ok':kind==='err'?'err':'';
   el.style.display='block';
   if(toastTimer)clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>{el.style.display='none';},2500);
 }
+
+// ---- shared confirm / password dialogs (native <dialog>, same
+// styling as the avatar dialog; replaces confirm()/prompt()/alert()
+// so feedback stays in-page and in-theme) ----
+let __confirmResolve=null;
+function openConfirm(msg,okLabel,danger){
+  return new Promise(res=>{
+    __confirmResolve=res;
+    $('confirm-msg').textContent=msg;
+    const ok=$('confirm-ok');
+    ok.textContent=okLabel;
+    ok.className=danger===false?'':'danger';
+    $('confirm-dialog').showModal();
+  });
+}
+$('confirm-cancel').onclick=()=>{$('confirm-dialog').close();};
+$('confirm-ok').onclick=()=>{if(__confirmResolve){__confirmResolve(true);__confirmResolve=null;}$('confirm-dialog').close();};
+$('confirm-dialog').addEventListener('close',()=>{if(__confirmResolve){__confirmResolve(false);__confirmResolve=null;}});
+let __pwdResolve=null;
+function openPwdDialog(name){
+  return new Promise(res=>{
+    __pwdResolve=res;
+    $('pwd-dialog-msg').textContent=t('usr.pwd_prompt').replace('{n}',name);
+    $('pwd-dialog-input').value='';
+    $('pwd-dialog-err').textContent='';
+    $('pwd-dialog').showModal();
+    $('pwd-dialog-input').focus();
+  });
+}
+$('pwd-dialog-cancel').onclick=()=>{$('pwd-dialog').close();};
+$('pwd-dialog-ok').onclick=()=>{
+  const v=$('pwd-dialog-input').value;
+  if(v.length<6){$('pwd-dialog-err').textContent=t('pwd.short');return;}
+  if(__pwdResolve){__pwdResolve(v);__pwdResolve=null;}
+  $('pwd-dialog').close();
+};
+$('pwd-dialog').addEventListener('close',()=>{if(__pwdResolve){__pwdResolve(null);__pwdResolve=null;}});
 
 // ---- theme (light / dark / system, persisted in localStorage) ----
 // The topbar control is an icon button: a click cycles
@@ -2785,15 +2903,15 @@ userMenuBtn.onclick=e=>{
 document.addEventListener('click',e=>{
   if(!userMenu.hidden&&!(e.target.closest&&e.target.closest('.user-menu-wrap')))closeUserMenu();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeUserMenu();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;closeUserMenu();if(SB.classList.contains('open')){closeDrawer();$('menu-btn').focus();}});
 userMenu.addEventListener('click',()=>closeUserMenu());
 
 // ---- topbar search: devices + users from the console's own
 // account-scoped endpoints (same data the devices/users pages show).
 const searchInput=$('top-search');
 const searchBox=$('search-results');
-let searchTimer=null,searchSeq=0;
-function closeSearch(){searchBox.hidden=true;searchBox.innerHTML='';}
+let searchTimer=null,searchSeq=0,searchActive=-1;
+function closeSearch(){searchBox.hidden=true;searchBox.innerHTML='';searchActive=-1;searchInput.removeAttribute('aria-activedescendant');searchInput.setAttribute('aria-expanded','false');}
 async function runSearch(q){
   const seq=++searchSeq;
   let devs=[],users=[];
@@ -2804,23 +2922,26 @@ async function runSearch(q){
     catch(e){ if(e.message==='unauth')return; }
   }
   if(seq!==searchSeq||document.activeElement!==searchInput)return;
+  searchActive=-1;searchInput.removeAttribute('aria-activedescendant');
   const needle=q.toLowerCase();
   const dm=devs.filter(d=>[d.device_id,d.hostname,d.username,d.last_relay].some(v=>(v||'').toLowerCase().includes(needle))).slice(0,6);
   const um=users.filter(u=>(u.username||'').toLowerCase().includes(needle)).slice(0,5);
   if(!dm.length&&!um.length){
     searchBox.innerHTML='<div class="srch-empty">'+esc(t('search.empty'))+'</div>';
     searchBox.hidden=false;
+    searchInput.setAttribute('aria-expanded','true');
     return;
   }
   let h='';
   if(dm.length){
-    h+='<div class="srch-group">'+esc(t('search.devices'))+'</div>'+dm.map(d=>'<button type="button" class="srch-item" data-kind="dev" data-id="'+esc(d.device_id)+'"><span>'+esc(d.hostname||d.device_id)+'</span><span class="sub">'+esc(d.device_id)+(d.username?' · '+esc(d.username):'')+(d.last_relay?' · '+esc(d.last_relay):'')+'</span></button>').join('');
+    h+='<div class="srch-group">'+esc(t('search.devices'))+'</div>'+dm.map((d,i)=>'<button type="button" class="srch-item" role="option" id="srch-item-d'+i+'" aria-selected="false" data-kind="dev" data-id="'+esc(d.device_id)+'"><span>'+esc(d.hostname||d.device_id)+'</span><span class="sub">'+esc(d.device_id)+(d.username?' · '+esc(d.username):'')+(d.last_relay?' · '+esc(d.last_relay):'')+'</span></button>').join('');
   }
   if(um.length){
-    h+='<div class="srch-group">'+esc(t('search.users'))+'</div>'+um.map(u=>'<button type="button" class="srch-item" data-kind="usr" data-id="'+esc(u.username)+'"><span>'+esc(u.username)+'</span><span class="sub">'+esc(u.is_admin?t('usr.admin'):t('usr.regular'))+'</span></button>').join('');
+    h+='<div class="srch-group">'+esc(t('search.users'))+'</div>'+um.map((u,i)=>'<button type="button" class="srch-item" role="option" id="srch-item-u'+i+'" aria-selected="false" data-kind="usr" data-id="'+esc(u.username)+'"><span>'+esc(u.username)+'</span><span class="sub">'+esc(u.is_admin?t('usr.admin'):t('usr.regular'))+'</span></button>').join('');
   }
   searchBox.innerHTML=h;
   searchBox.hidden=false;
+  searchInput.setAttribute('aria-expanded','true');
 }
 function locateInTable(section,wrapSel,text){
   if(location.hash==='#/'+section)routeFromHash(); else location.hash='#/'+section;
@@ -2844,9 +2965,19 @@ searchInput.addEventListener('input',()=>{
   if(!q){closeSearch();return;}
   searchTimer=setTimeout(()=>runSearch(q),220);
 });
+function setSearchActive(i){
+  const items=searchBox.querySelectorAll('.srch-item');
+  if(!items.length){searchActive=-1;return;}
+  searchActive=Math.max(0,Math.min(i,items.length-1));
+  items.forEach((it,j)=>{it.classList.toggle('active',j===searchActive);it.setAttribute('aria-selected',j===searchActive?'true':'false');});
+  const cur=items[searchActive];
+  if(cur.id)searchInput.setAttribute('aria-activedescendant',cur.id);
+}
 searchInput.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeSearch();searchInput.blur();}
-  if(e.key==='Enter'){const f=searchBox.querySelector('.srch-item'); if(f)f.click();}
+  else if(e.key==='ArrowDown'){e.preventDefault();setSearchActive(searchActive+1);}
+  else if(e.key==='ArrowUp'){e.preventDefault();setSearchActive(searchActive-1);}
+  else if(e.key==='Enter'){const items=searchBox.querySelectorAll('.srch-item');const f=searchActive>=0?items[searchActive]:items[0];if(f)f.click();}
 });
 searchBox.addEventListener('click',e=>{
   const b=e.target.closest?e.target.closest('.srch-item'):null;
@@ -2864,7 +2995,7 @@ document.addEventListener('click',e=>{
 // ---- mobile drawer ----
 const sbOverlay=$('sb-overlay');
 function closeDrawer(){SB.classList.remove('open');sbOverlay.classList.remove('show');}
-$('menu-btn').onclick=()=>{SB.classList.add('open');sbOverlay.classList.add('show');};
+$('menu-btn').onclick=()=>{SB.classList.add('open');sbOverlay.classList.add('show');const f=SB.querySelector('nav button');if(f)f.focus();};
 sbOverlay.onclick=closeDrawer;
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',closeDrawer));
 
@@ -2952,7 +3083,7 @@ async function loadOpLog(page){
   if(!j.items.length){ $('log-list').innerHTML='<p class="muted">'+t('log.empty')+'</p>'; }
   else{
     $('log-list').innerHTML=tableOpen(t('log.op_title'),[t('log.time'),t('usr.username'),t('log.ip'),t('log.action'),t('log.detail')],760,'','<colgroup><col style="width:18%"><col style="width:13%"><col style="width:14%"><col style="width:12%"><col style="width:43%"></colgroup>')+
-    j.items.map(x=>'<tr><td class="trunc" title="'+esc(new Date(x.ts*1000).toLocaleString())+'">'+new Date(x.ts*1000).toLocaleString()+'</td><td class="trunc" title="'+esc(x.username)+'">'+esc(x.username)+'</td><td class="trunc" title="'+esc(x.ip||'-')+'">'+esc(x.ip||'-')+'</td><td>'+esc(t('log.act.'+x.action)===('log.act.'+x.action)?x.action:t('log.act.'+x.action))+'</td><td class="trunc" title="'+esc(x.detail||'')+'">'+esc(x.detail||'')+'</td></tr>').join('')+TABLE_CLOSE;
+    j.items.map(x=>'<tr><td class="trunc" title="'+esc(fmtTime(x.ts))+'">'+fmtTime(x.ts)+'</td><td class="trunc" title="'+esc(x.username)+'">'+esc(x.username)+'</td><td class="trunc" title="'+esc(x.ip||'-')+'">'+esc(x.ip||'-')+'</td><td>'+esc(t('log.act.'+x.action)===('log.act.'+x.action)?x.action:t('log.act.'+x.action))+'</td><td class="trunc" title="'+esc(x.detail||'')+'">'+esc(x.detail||'')+'</td></tr>').join('')+TABLE_CLOSE;
   }
   const pages=Math.max(1,Math.ceil(j.total/50));
   $('log-pager').innerHTML=(LOG_PAGE>1?'<button class="ghost" onclick="loadOpLog('+(LOG_PAGE-1)+')">'+t('aud.prev')+'</button> ':'')+'<span class="muted">'+LOG_PAGE+' / '+pages+' · '+j.total+'</span>'+(LOG_PAGE<pages?' <button class="ghost" onclick="loadOpLog('+(LOG_PAGE+1)+')">'+t('aud.next')+'</button>':'');
@@ -2966,7 +3097,7 @@ async function loadPresence(page){
   if(!j.items.length){ $('pres-list').innerHTML='<p class="muted">'+t('log.empty')+'</p>'; }
   else{
     $('pres-list').innerHTML=tableOpen(t('log.presence_title'),[t('log.time'),t('dev.id'),t('usr.username'),t('log.event')],760,'','<colgroup><col style="width:22%"><col style="width:24%"><col style="width:24%"><col style="width:30%"></colgroup>')+
-    j.items.map(x=>'<tr><td class="trunc" title="'+esc(new Date(x.ts*1000).toLocaleString())+'">'+new Date(x.ts*1000).toLocaleString()+'</td><td class="trunc" title="'+esc(x.device_id)+'">'+esc(x.device_id)+'</td><td class="trunc" title="'+esc(x.username||'')+'">'+(x.username?esc(x.username):'<span class=muted>'+t('dev.unbound')+'</span>')+'</td><td>'+(x.event==='online'?'<span class="pill on">'+t('dev.online')+'</span>':'<span class="pill off">'+t('dev.offline')+'</span>')+'</td></tr>').join('')+TABLE_CLOSE;
+    j.items.map(x=>'<tr><td class="trunc" title="'+esc(fmtTime(x.ts))+'">'+fmtTime(x.ts)+'</td><td class="trunc" title="'+esc(x.device_id)+'">'+esc(x.device_id)+'</td><td class="trunc" title="'+esc(x.username||'')+'">'+(x.username?esc(x.username):'<span class=muted>'+t('dev.unbound')+'</span>')+'</td><td>'+(x.event==='online'?'<span class="pill on">'+t('dev.online')+'</span>':'<span class="pill off">'+t('dev.offline')+'</span>')+'</td></tr>').join('')+TABLE_CLOSE;
   }
   const pages=Math.max(1,Math.ceil(j.total/50));
   $('pres-pager').innerHTML=(PRES_PAGE>1?'<button class="ghost" onclick="loadPresence('+(PRES_PAGE-1)+')">'+t('aud.prev')+'</button> ':'')+'<span class="muted">'+PRES_PAGE+' / '+pages+' · '+j.total+'</span>'+(PRES_PAGE<pages?' <button class="ghost" onclick="loadPresence('+(PRES_PAGE+1)+')">'+t('aud.next')+'</button>':'');
@@ -2976,10 +3107,10 @@ $('pres-refresh').onclick=()=>loadPresence(PRES_PAGE);
 $('log-search').onclick=()=>loadOpLog(1);
 $('log-refresh').onclick=()=>loadOpLog(LOG_PAGE);
 $('log-clear').onclick=async()=>{
-  if(!ME||!ME.is_admin){showToast(t('lock.admin_only'));return;}
-  if(!confirm(t('log.clear_confirm')))return;
+  if(!ME||!ME.is_admin){showToast(t('lock.admin_only'),'err');return;}
+  if(!(await openConfirm(t('log.clear_confirm'),t('log.clear'),true)))return;
   const j=await api('/api/admin/op-log',{method:'DELETE'});
-  if(j.ok)loadOpLog(1); else alert(j.error||t('app.op_failed'));
+  if(j.ok)loadOpLog(1); else showToast(j.error||t('app.op_failed'),'err');
 };
 document.querySelectorAll('[data-srvlog]').forEach(b=>b.onclick=async()=>{
   const lines=$('srvlog-lines').value;
@@ -3000,13 +3131,13 @@ async function loadLocks(){
   if(!rows.length){ $('locks-list').innerHTML='<p class="muted">'+t('lock.empty')+'</p>'; return; }
   window.__LOCKS=rows;
   $('locks-list').innerHTML=tableOpen(t('lock.title'),[t('lock.kind'),t('lock.key'),t('lock.until'),t('lock.level'),t('usr.actions')],680,'','<colgroup><col style="width:12%"><col style="width:30%"><col style="width:24%"><col style="width:10%"><col style="width:24%"></colgroup>')+
-  rows.map((x,i)=>'<tr><td>'+(x.kind==='ip'?t('lock.kind_ip'):t('lock.kind_account'))+'</td><td class="trunc" title="'+esc(x.key)+'">'+esc(x.key)+'</td><td class="trunc" title="'+esc(new Date(x.until*1000).toLocaleString())+'">'+new Date(x.until*1000).toLocaleString()+'</td><td>'+x.level+'</td><td><button class="ghost" onclick="unlockLock('+i+')">'+t('lock.unlock')+'</button></td></tr>').join('')+TABLE_CLOSE;
+  rows.map((x,i)=>'<tr><td>'+(x.kind==='ip'?t('lock.kind_ip'):t('lock.kind_account'))+'</td><td class="trunc" title="'+esc(x.key)+'">'+esc(x.key)+'</td><td class="trunc" title="'+esc(fmtTime(x.until))+'">'+fmtTime(x.until)+'</td><td>'+x.level+'</td><td><button class="ghost" onclick="unlockLock('+i+')">'+t('lock.unlock')+'</button></td></tr>').join('')+TABLE_CLOSE;
 }
 async function unlockLock(i){
-  if(!ME||!ME.is_admin){showToast(t('lock.admin_only'));return;}
+  if(!ME||!ME.is_admin){showToast(t('lock.admin_only'),'err');return;}
   const x=window.__LOCKS[i]; if(!x)return;
   const j=await api('/api/admin/locks/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:x.kind,key:x.key})});
-  if(j.ok)loadLocks(); else alert(j.error||t('app.op_failed'));
+  if(j.ok)loadLocks(); else showToast(j.error||t('app.op_failed'),'err');
 }
 
 async function loadOverview(){
@@ -3014,18 +3145,24 @@ async function loadOverview(){
   let j; try{ j=await api('/api/admin/overview'); }catch(e){ if(e.message!=='unauth')$('ov-err').textContent=t('ov.load_fail'); return; }
   if(!j.ok){ $('ov-err').textContent=t('ov.load_fail2')+(j.error||t('app.unknown_err')); return; }
   $('ov-err').textContent='';
-  $('stat-users').textContent=j.users; $('stat-devices').textContent=j.devices; $('stat-peers').textContent=j.peers;
+  $('stat-users').textContent=j.users; $('stat-peers').textContent=j.peers; if(DEV_CACHE)renderDevStat(); else $('stat-devices').textContent=j.devices;
 }
 async function loadDevices(){
   let j; try{ j=await api('/api/devices'); }catch(e){ if(e.message!=='unauth')loadFail($('dev-list'),'loadDevices'); return; }
   if(!j.ok){ loadFail($('dev-list'),'loadDevices',j.error); return; }
-  $('dev-updated').textContent=t('dev.updated')+new Date().toLocaleTimeString();
-  if(!j.devices.length){$('dev-list').innerHTML='<p class="muted">'+t('dev.empty')+'</p>';}
-  else{$('dev-list').innerHTML=tableOpen(t('dev.title'),[t('dev.id'),t('dev.status'),t('dev.hostname'),t('dev.os'),t('dev.owner'),t('dev.version'),t('dev.last_seen'),t('dev.last_relay')],820,'','<colgroup><col style="width:10%"><col style="width:8%"><col style="width:18%"><col style="width:13%"><col style="width:9%"><col style="width:7%"><col style="width:18%"><col style="width:17%"></colgroup>')+
-    j.devices.map(d=>`<tr><td>${esc(d.device_id)}</td><td>${(j.now-d.last_seen)<300?'<span class="pill on">'+t('dev.online')+'</span>':'<span class="pill off">'+t('dev.offline')+'</span>'}</td><td class="trunc" title="${esc(d.hostname||'')}">${esc(d.hostname||'')}</td><td class="trunc" title="${esc(d.os||'')}"><span class="os-chip">${esc(d.os||'')}</span></td><td class="trunc" title="${esc(d.username||t('dev.unbound'))}">${d.username?esc(d.username):'<span class=muted>'+t('dev.unbound')+'</span>'}</td><td>${esc(d.version||'')}</td><td class="trunc" title="${esc(new Date(d.last_seen*1000).toLocaleString())}">${new Date(d.last_seen*1000).toLocaleString()}</td><td class="trunc" title="${esc(d.last_relay||'-')}">${esc(d.last_relay||'-')}</td></tr>`).join('')+TABLE_CLOSE;}
+  DEV_CACHE=j; DEV_LAST_LOAD=Date.now();
+  const st=$('dev-stale'); if(st)st.hidden=true;
+  $('dev-updated').textContent=t('dev.updated')+fmtClock(new Date());
+  renderDevices();
+  renderDevStat();
   renderRelays(j.relays||[]);
   if(ME&&ME.is_admin)loadRelayLinks();
 }
+function goSection(s){if(location.hash==='#/'+s)routeFromHash();else location.hash='#/'+s;}
+$('stat-card-users').onclick=()=>goSection('users');
+$('stat-card-devices').onclick=()=>{DEV_FILTER='online';document.querySelectorAll('[data-devfilter]').forEach(x=>x.classList.toggle('active',x.dataset.devfilter==='online'));goSection('devices');};
+$('stat-card-peers').onclick=()=>goSection('logs');
+document.querySelectorAll('.stat-card').forEach(c=>c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click();}}));
 let AUDIT_PAGE=1;
 function fmtDur(sec){
   if(sec==null||isNaN(sec))return '-';
@@ -3082,7 +3219,7 @@ async function loadAuditFiles(page){
   else{$('aud-list-file').innerHTML=tableOpen(t('aud.tab_file'),[t('aud.col_time'),t('aud.col_controlled'),t('aud.col_controller'),t('audf.col_dir'),t('audf.col_path'),t('audf.col_files')],780,'','<colgroup><col style="width:16%"><col style="width:17%"><col style="width:17%"><col style="width:8%"><col style="width:20%"><col style="width:22%"></colgroup>')+
     j.records.map(r=>{
       const fnames=(r.files||[]).map(f=>esc(f[0]||'')+(f[1]?' ('+f[1]+')':'')).join(', ');
-      return `<tr><td class="trunc" title="${esc(new Date(r.received_at*1000).toLocaleString())}">${new Date(r.received_at*1000).toLocaleString()}</td><td>${whoCell(r.device_id,r.hostname,r.username)}</td><td>${whoCell(r.peer_id,r.peer_name,r.peer_username)}</td><td>${r.typ===0?t('audf.send'):r.typ===1?t('audf.recv'):r.typ}</td><td class="trunc" title="${esc(r.path||'-')}">${esc(r.path||'-')}</td><td class="trunc" title="${esc(fnames)}"><span class="muted">${r.num}</span>${fnames?' · '+fnames:''}</td></tr>`;
+      return `<tr><td class="trunc" title="${esc(fmtTime(r.received_at))}">${fmtTime(r.received_at)}</td><td>${whoCell(r.device_id,r.hostname,r.username)}</td><td>${whoCell(r.peer_id,r.peer_name,r.peer_username)}</td><td>${r.typ===0?t('audf.send'):r.typ===1?t('audf.recv'):r.typ}</td><td class="trunc" title="${esc(r.path||'-')}">${esc(r.path||'-')}</td><td class="trunc" title="${esc(fnames)}"><span class="muted">${r.num}</span>${fnames?' · '+fnames:''}</td></tr>`;
     }).join('')+TABLE_CLOSE;}
   auditPager($('aud-pager-file'),AUDITF_PAGE,j.total,j.per_page,loadAuditFiles);
 }
@@ -3097,7 +3234,7 @@ async function loadAuditAlarms(page){
       const info=r.info||{};
       const detail=info.message||info.conn_type||'';
       const raw=JSON.stringify(info);
-      return `<tr><td class="trunc" title="${esc(new Date(r.received_at*1000).toLocaleString())}">${new Date(r.received_at*1000).toLocaleString()}</td><td>${whoCell(r.device_id,r.hostname,r.username)}</td><td>${esc(alarmTypeName(r.typ))}</td><td>${whoCell(r.peer_id,r.peer_name,r.peer_username)}${r.ip?'<br><span class="muted">'+esc(r.ip)+'</span>':''}</td><td class="trunc" title="${esc(raw)}">${detail?esc(detail):'<span class="muted">'+esc(raw)+'</span>'}</td></tr>`;
+      return `<tr><td class="trunc" title="${esc(fmtTime(r.received_at))}">${fmtTime(r.received_at)}</td><td>${whoCell(r.device_id,r.hostname,r.username)}</td><td>${esc(alarmTypeName(r.typ))}</td><td>${whoCell(r.peer_id,r.peer_name,r.peer_username)}${r.ip?'<br><span class="muted">'+esc(r.ip)+'</span>':''}</td><td class="trunc" title="${esc(raw)}">${detail?esc(detail):'<span class="muted">'+esc(raw)+'</span>'}</td></tr>`;
     }).join('')+TABLE_CLOSE;}
   auditPager($('aud-pager-alarm'),AUDITA_PAGE,j.total,j.per_page,loadAuditAlarms);
 }
@@ -3107,8 +3244,8 @@ async function exportAudit(){
   let url='/api/audit/export?type='+AUDIT_TAB+'&q='+encodeURIComponent(q)+'&days='+encodeURIComponent(days);
   if(from)url+='&from='+encodeURIComponent(from);
   if(to)url+='&to='+encodeURIComponent(to);
-  let r; try{ r=await fetch(url); }catch(e){ alert(t('app.network_err')); return; }
-  if(!r.ok){ let msg=t('app.op_failed'); try{ const j=await r.json(); if(j.error)msg=j.error; }catch(e){} alert(msg); return; }
+  let r; try{ r=await fetch(url); }catch(e){ showToast(t('app.network_err'),'err'); return; }
+  if(!r.ok){ let msg=t('app.op_failed'); try{ const j=await r.json(); if(j.error)msg=j.error; }catch(e){} showToast(msg,'err'); return; }
   const blob=await r.blob();
   const cd=r.headers.get('Content-Disposition')||'';
   const m=cd.match(/filename="([^"]+)"/);
@@ -3120,9 +3257,9 @@ async function exportAudit(){
 }
 $('aud-export').onclick=exportAudit;
 async function disconnectSession(deviceId,connId){
-  if(!confirm(t('aud.disconnect_confirm')))return;
+  if(!(await openConfirm(t('aud.disconnect_confirm'),t('aud.disconnect'),true)))return;
   const j=await api('/api/audit/disconnect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device_id:deviceId,conn_id:connId})});
-  if(j.ok){ showToast(t('aud.disconnect_sent')); loadAudit(AUDIT_PAGE); } else alert(j.error||t('app.op_failed'));
+  if(j.ok){ showToast(t('aud.disconnect_sent'),'ok'); loadAudit(AUDIT_PAGE); } else showToast(j.error||t('app.op_failed'),'err');
 }
 async function loadAudit(page){
   AUDIT_PAGE=Math.max(1,page||1);
@@ -3137,7 +3274,7 @@ async function loadAudit(page){
       const relay=s.relayed===true?t('aud.relayed'):s.relayed===false?t('aud.direct'):t('aud.unknown');
       const closedMark=s.closed_by==='stale'?' <span class="muted">'+t('aud.closed_stale')+'</span>':s.closed_by==='offline'?' <span class="muted">'+t('aud.closed_offline')+'</span>':'';
       const statusCell=open?'<span class="pill on">'+t('aud.open')+'</span> <button class="ghost" data-disc-did="'+esc(s.device_id)+'" data-disc-cid="'+s.conn_id+'">'+t('aud.disconnect')+'</button>':'<span class="pill off">'+t('aud.closed')+'</span>'+closedMark;
-      return `<tr><td class="trunc" title="${esc(new Date(s.started_at*1000).toLocaleString())}">${new Date(s.started_at*1000).toLocaleString()}</td><td>${whoCell(s.controller_id,s.controller_name,s.controller_username)}</td><td>${whoCell(s.device_id,s.controlled_hostname,s.controlled_username)}</td><td class="trunc" title="${esc(s.controller_ip||'-')}">${esc(s.controller_ip||'-')}</td><td>${relay}</td><td class="nowrap">${dur}</td><td>${statusCell}</td></tr>`;
+      return `<tr><td class="trunc" title="${esc(fmtTime(s.started_at))}">${fmtTime(s.started_at)}</td><td>${whoCell(s.controller_id,s.controller_name,s.controller_username)}</td><td>${whoCell(s.device_id,s.controlled_hostname,s.controlled_username)}</td><td class="trunc" title="${esc(s.controller_ip||'-')}">${esc(s.controller_ip||'-')}</td><td>${relay}</td><td class="nowrap">${dur}</td><td>${statusCell}</td></tr>`;
     }).join('')+TABLE_CLOSE;}
   const pages=Math.max(1,Math.ceil(j.total/j.per_page));
   $('aud-pager').innerHTML='<button class="ghost" id="aud-prev"'+(AUDIT_PAGE<=1?' disabled':'')+'>'+t('aud.prev')+'</button> <span class="muted">'+t('aud.page').replace('{p}',AUDIT_PAGE).replace('{n}',pages).replace('{t}',j.total)+'</span> <button class="ghost" id="aud-next"'+(AUDIT_PAGE>=pages?' disabled':'')+'>'+t('aud.next')+'</button>';
@@ -3167,7 +3304,7 @@ function renderRelays(relays){
   const el=$('relay-list'); if(!el)return;
   if(!relays.length){el.innerHTML='<p class="muted">'+t('relay.empty')+'</p>';return;}
   el.innerHTML=tableOpen(t('relay.title'),[t('relay.node'),t('relay.status'),t('relay.address'),t('relay.port'),t('relay.sessions'),t('relay.throughput'),t('relay.last_hb')],760,'','<colgroup><col style="width:17%"><col style="width:10%"><col style="width:22%"><col style="width:9%"><col style="width:10%"><col style="width:13%"><col style="width:19%"></colgroup>')+
-    relays.map(r=>`<tr><td><a href="javascript:void(0)" onclick="showRelay(${r.id})">${esc(r.name)}</a><span class="badge">${t('relay.badge')}</span></td><td>${r.online?'<span class="pill on">'+t('relay.online')+'</span>':'<span class="pill off">'+t('relay.offline')+'</span>'}</td><td class="trunc" title="${esc(r.address||r.public_ip||r.last_ip||'')}">${esc(r.address||r.public_ip||r.last_ip||'')}</td><td>${r.listen_port||'-'}</td><td>${r.sessions}</td><td>${r.total_kbps} kb/s</td><td class="trunc" title="${r.last_heartbeat?esc(new Date(r.last_heartbeat*1000).toLocaleString()):t('relay.never')}">${r.last_heartbeat?new Date(r.last_heartbeat*1000).toLocaleString():t('relay.never')}</td></tr>`).join('')+TABLE_CLOSE;
+    relays.map(r=>`<tr><td><a href="javascript:void(0)" onclick="showRelay(${r.id})">${esc(r.name)}</a><span class="badge">${t('relay.badge')}</span></td><td>${r.online?'<span class="pill on">'+t('relay.online')+'</span>':'<span class="pill off">'+t('relay.offline')+'</span>'}</td><td class="trunc" title="${esc(r.address||r.public_ip||r.last_ip||'')}">${esc(r.address||r.public_ip||r.last_ip||'')}</td><td>${r.listen_port||'-'}</td><td>${r.sessions}</td><td>${r.total_kbps} kb/s</td><td class="trunc" title="${r.last_heartbeat?esc(fmtTime(r.last_heartbeat)):t('relay.never')}">${r.last_heartbeat?fmtTime(r.last_heartbeat):t('relay.never')}</td></tr>`).join('')+TABLE_CLOSE;
 }
 async function loadRelayLinks(){
   let j; try{ j=await api('/api/admin/relays/reg-tokens'); }catch(e){ if(e.message!=='unauth')$('relay-links').innerHTML='<p class="err">'+t('relay.load_fail')+'</p>'; return; }
@@ -3175,12 +3312,12 @@ async function loadRelayLinks(){
   const open=j.tokens.filter(x=>!x.used_at);
   if(!open.length){$('relay-links').innerHTML='<p class="muted">'+t('relay.links_empty')+'</p>';return;}
   $('relay-links').innerHTML=tableOpen(t('relay.links_title'),[t('relay.label'),t('relay.links_created'),t('relay.links_expires'),''],560,'','<colgroup><col style="width:30%"><col style="width:25%"><col style="width:25%"><col style="width:20%"></colgroup>')+
-    open.map(x=>`<tr><td class="trunc" title="${esc(x.label||x.token_id.slice(0,8))}">${esc(x.label||x.token_id.slice(0,8))}</td><td class="trunc" title="${esc(new Date(x.created_at*1000).toLocaleString())}">${new Date(x.created_at*1000).toLocaleString()}</td><td class="trunc" title="${esc(new Date(x.expires_at*1000).toLocaleString())}">${new Date(x.expires_at*1000).toLocaleString()}</td><td><button class="danger" onclick="relayRevokeLink('${esc(x.token_id)}')">${t('relay.links_revoke')}</button></td></tr>`).join('')+TABLE_CLOSE;
+    open.map(x=>`<tr><td class="trunc" title="${esc(x.label||x.token_id.slice(0,8))}">${esc(x.label||x.token_id.slice(0,8))}</td><td class="trunc" title="${esc(fmtTime(x.created_at))}">${fmtTime(x.created_at)}</td><td class="trunc" title="${esc(fmtTime(x.expires_at))}">${fmtTime(x.expires_at)}</td><td><button class="danger" onclick="relayRevokeLink('${esc(x.token_id)}')">${t('relay.links_revoke')}</button></td></tr>`).join('')+TABLE_CLOSE;
 }
 async function relayRevokeLink(tokenId){
-  if(!confirm(t('relay.links_revoke_confirm')))return;
+  if(!(await openConfirm(t('relay.links_revoke_confirm'),t('relay.links_revoke'),true)))return;
   const j=await api('/api/admin/relays/reg-tokens/'+encodeURIComponent(tokenId),{method:'DELETE'});
-  if(j.ok)loadRelayLinks(); else alert(j.error||t('app.op_failed'));
+  if(j.ok)loadRelayLinks(); else showToast(j.error||t('app.op_failed'),'err');
 }
 $('relay-gen').onclick=async()=>{
   const btn=$('relay-gen'); if(btn.disabled)return; btn.disabled=true;
@@ -3190,7 +3327,7 @@ $('relay-gen').onclick=async()=>{
     if(j.ok){
       $('relay-err').textContent='';
       const cmd='relay-agent register --link '+j.link;
-      $('relay-new').innerHTML='<p class="ok">'+t('relay.link_once')+'</p><div class="dl" style="margin-top:6px"><input readonly value="'+esc(j.link)+'"><button class="ghost" onclick="copyText(this.closest(\'.dl\').querySelector(\'input\').value,this)">'+t('app.copy')+'</button></div><p class="muted">'+t('relay.link_expires')+new Date(j.expires_at*1000).toLocaleString()+'</p><p class="muted">'+t('relay.cmd_label')+'</p><div class="dl"><input readonly value="'+esc(cmd)+'"><button class="ghost" onclick="copyText(this.closest(\'.dl\').querySelector(\'input\').value,this)">'+t('app.copy')+'</button></div>';
+      $('relay-new').innerHTML='<p class="ok">'+t('relay.link_once')+'</p><div class="dl" style="margin-top:6px"><input readonly value="'+esc(j.link)+'"><button class="ghost" onclick="copyText(this.closest(\'.dl\').querySelector(\'input\').value,this)">'+t('app.copy')+'</button></div><p class="muted">'+t('relay.link_expires')+fmtTime(j.expires_at)+'</p><p class="muted">'+t('relay.cmd_label')+'</p><div class="dl"><input readonly value="'+esc(cmd)+'"><button class="ghost" onclick="copyText(this.closest(\'.dl\').querySelector(\'input\').value,this)">'+t('app.copy')+'</button></div>';
       loadRelayLinks();
     }else{$('relay-err').textContent=j.error||t('relay.gen_fail');}
   }catch(e){ if(e.message!=='unauth')$('relay-err').textContent=t('app.network_err'); }
@@ -3199,8 +3336,8 @@ $('relay-gen').onclick=async()=>{
 let RELAY_DETAIL_ID=null;
 let RELAY_DETAIL_NAME='';
 async function showRelay(id){
-  let j; try{ j=await api('/api/admin/relays/'+id); }catch(e){ if(e.message!=='unauth')alert(t('relay.load_fail')); return; }
-  if(!j.ok){ alert(j.error||t('relay.load_fail')); if(location.hash==='#/relays/relay-'+id)location.hash='#/relays'; return; }
+  let j; try{ j=await api('/api/admin/relays/'+id); }catch(e){ if(e.message!=='unauth')showToast(t('relay.load_fail'),'err'); return; }
+  if(!j.ok){ showToast(j.error||t('relay.load_fail'),'err'); if(location.hash==='#/relays/relay-'+id)location.hash='#/relays'; return; }
   const active=document.querySelector('nav button.active');
   if(!active||active.dataset.s!=='relays')return;
   RELAY_DETAIL_ID=id;
@@ -3220,8 +3357,8 @@ async function showRelay(id){
     '<tr><th>'+t('relay.agent_ver')+'</th><td>'+esc(n.agent_version||t('relay.unknown_time'))+'</td></tr>'+
     '<tr><th>'+t('relay.hbbr_ver')+'</th><td>'+esc(n.hbbr_version||t('relay.unknown_time'))+'</td></tr>'+
     '<tr><th>'+t('relay.hbbr_running')+'</th><td>'+(n.hbbr_running?'<span class="ok">'+t('relay.hbbr_running')+'</span>':'<span class="muted">'+t('relay.hbbr_down')+'</span>')+'</td></tr>'+
-    '<tr><th>'+t('relay.started_at')+'</th><td>'+(n.hbbr_started_at?new Date(n.hbbr_started_at*1000).toLocaleString():t('relay.unknown_time'))+'</td></tr>'+
-    '<tr><th>'+t('relay.last_hb')+'</th><td>'+(n.last_heartbeat?new Date(n.last_heartbeat*1000).toLocaleString():t('relay.never'))+'</td></tr>'+
+    '<tr><th>'+t('relay.started_at')+'</th><td>'+(n.hbbr_started_at?fmtTime(n.hbbr_started_at):t('relay.unknown_time'))+'</td></tr>'+
+    '<tr><th>'+t('relay.last_hb')+'</th><td>'+(n.last_heartbeat?fmtTime(n.last_heartbeat):t('relay.never'))+'</td></tr>'+
     '<tr><th>'+t('relay.sessions')+'</th><td>'+n.sessions+'</td></tr>'+
     '<tr><th>'+t('relay.throughput')+'</th><td>'+n.total_kbps+' kb/s</td></tr>'+
     '<tr><th>'+t('relay.key_done')+'</th><td>'+(n.key_delivered?'<span class="ok">'+t('relay.key_done')+'</span>':'<span class="muted">'+t('relay.key_pending')+'</span>')+'</td></tr>'+
@@ -3252,18 +3389,18 @@ async function relayPushCfg(id){
   btn.disabled=false;
 }
 async function relayRestart(id){
-  if(!confirm(t('relay.restart_confirm')))return;
+  if(!(await openConfirm(t('relay.restart_confirm'),t('relay.restart'),true)))return;
   const j=await api('/api/admin/relays/'+id+'/restart',{method:'POST'});
-  if(j.ok){alert(t('relay.restart_ok'));showRelay(id);}else alert(j.error||t('app.op_failed'));
+  if(j.ok){showToast(t('relay.restart_ok'),'ok');showRelay(id);}else showToast(j.error||t('app.op_failed'),'err');
 }
 async function relayToggleRotation(id,inRotation){
   const j=await api('/api/admin/relays/'+id+'/rotation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({in_rotation:!inRotation})});
-  if(j.ok){if(!j.live_updated)alert(t('relay.rotation_restart_hint'));showRelay(id);}else alert(j.error||t('app.op_failed'));
+  if(j.ok){if(!j.live_updated)showToast(t('relay.rotation_restart_hint'));showRelay(id);}else showToast(j.error||t('app.op_failed'),'err');
 }
 async function relayDelete(id){
-  if(!confirm(t('relay.delete_confirm').replace('{n}',RELAY_DETAIL_NAME)))return;
+  if(!(await openConfirm(t('relay.delete_confirm').replace('{n}',RELAY_DETAIL_NAME),t('relay.delete'),true)))return;
   const j=await api('/api/admin/relays/'+id,{method:'DELETE'});
-  if(j.ok){if(j.rotation_warning)alert(j.rotation_warning);backRelay();loadDevices();}else alert(j.error||t('app.op_failed'));
+  if(j.ok){if(j.rotation_warning)showToast(j.rotation_warning);backRelay();loadDevices();}else showToast(j.error||t('app.op_failed'),'err');
 }
 let USERS=[];
 async function loadUsers(){
@@ -3271,20 +3408,23 @@ async function loadUsers(){
   if(!j.ok){ loadFail($('user-list'),'loadUsers',j.error); return; }
   USERS=j.users;
   $('user-list').innerHTML=tableOpen(t('usr.title'),[t('usr.username'),t('usr.role'),t('usr.status'),t('usr.created'),t('usr.actions')],720,'','<colgroup><col style="width:18%"><col style="width:10%"><col style="width:10%"><col style="width:20%"><col style="width:42%"></colgroup>')+
-    j.users.map((u,i)=>`<tr><td class="trunc" title="${esc(u.username)}">${avatarHtml(u.avatar,26)} ${esc(u.username)}</td><td>${u.is_admin?t('usr.admin'):t('usr.regular')}</td><td>${u.disabled?t('usr.disabled'):t('usr.active')}</td><td class="trunc" title="${esc(new Date(u.created_at*1000).toLocaleString())}">${new Date(u.created_at*1000).toLocaleString()}</td>
+    j.users.map((u,i)=>`<tr><td class="trunc" title="${esc(u.username)}">${avatarHtml(u.avatar,26)} ${esc(u.username)}</td><td>${u.is_admin?t('usr.admin'):t('usr.regular')}</td><td>${u.disabled?t('usr.disabled'):t('usr.active')}</td><td class="trunc" title="${esc(fmtTime(u.created_at))}">${fmtTime(u.created_at)}</td>
     <td><button class="ghost" onclick="uact(USERS[${i}].username,'${u.disabled?'enable':'disable'}')">${u.disabled?t('usr.enable'):t('usr.disable')}</button>
     <button class="ghost" onclick="uact(USERS[${i}].username,'${u.is_admin?'unadmin':'admin'}')">${u.is_admin?t('usr.unadmin'):t('usr.make_admin')}</button>
     <button class="ghost" onclick="upwd(USERS[${i}].username)">${t('usr.reset_pwd')}</button>
     <button class="danger" onclick="uact(USERS[${i}].username,'delete')">${t('app.delete')}</button></td></tr>`).join('')+TABLE_CLOSE;
 }
 async function uact(name,act){
-  if(act==='delete'&&!confirm(t('usr.delete_confirm').replace('{n}',name)))return;
-  const j=await api('/api/admin/users/'+encodeURIComponent(name)+'/'+act,{method:'POST'}); if(j.ok)loadUsers(); else alert(j.error||t('app.op_failed'));
+  if(act==='delete'&&!(await openConfirm(t('usr.delete_confirm').replace('{n}',name),t('app.delete'),true)))return;
+  if(act==='disable'&&!(await openConfirm(t('usr.disable_confirm').replace('{n}',name),t('usr.disable'),true)))return;
+  if(act==='admin'&&!(await openConfirm(t('usr.admin_confirm').replace('{n}',name),t('usr.make_admin'),true)))return;
+  if(act==='unadmin'&&!(await openConfirm(t('usr.unadmin_confirm').replace('{n}',name),t('usr.unadmin'),true)))return;
+  const j=await api('/api/admin/users/'+encodeURIComponent(name)+'/'+act,{method:'POST'}); if(j.ok)loadUsers(); else showToast(j.error||t('app.op_failed'),'err');
 }
 async function upwd(name){
-  const pw=prompt(t('usr.pwd_prompt').replace('{n}',name)); if(!pw)return;
+  const pw=await openPwdDialog(name); if(!pw)return;
   const j=await api('/api/admin/users/'+encodeURIComponent(name)+'/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
-  alert(j.ok?t('usr.pwd_reset'):(j.error||t('app.failed')));
+  if(j.ok)showToast(t('usr.pwd_reset'),'ok'); else showToast(j.error||t('app.failed'),'err');
 }
 $('usr-new-toggle').onclick=()=>{
   const f=$('usr-new-form');
@@ -3312,7 +3452,7 @@ async function loadTokens(){
   if(!j.ok){ loadFail($('tok-list'),'loadTokens',j.error); return; }
   TOKENS=j.tokens;
   $('tok-list').innerHTML=j.tokens.length?tableOpen(t('tok.title'),[t('tok.remark'),t('tok.created'),t('tok.last_used'),''],560,'','<colgroup><col style="width:30%"><col style="width:25%"><col style="width:25%"><col style="width:20%"></colgroup>')+
-    j.tokens.map((t,i)=>`<tr><td class="trunc" title="${esc(t.name)}">${esc(t.name)}</td><td class="trunc" title="${esc(new Date(t.created_at*1000).toLocaleString())}">${new Date(t.created_at*1000).toLocaleString()}</td><td class="trunc" title="${t.last_used_at?esc(new Date(t.last_used_at*1000).toLocaleString()):'-'}">${t.last_used_at?new Date(t.last_used_at*1000).toLocaleString():'-'}</td><td><button class="danger" onclick="tdel(${i})">${window.t('tok.revoke')}</button></td></tr>`).join('')+TABLE_CLOSE:'<p class="muted">'+t('tok.empty')+'</p>';
+    j.tokens.map((t,i)=>`<tr><td class="trunc" title="${esc(t.name)}">${esc(t.name)}</td><td class="trunc" title="${esc(fmtTime(t.created_at))}">${fmtTime(t.created_at)}</td><td class="trunc" title="${t.last_used_at?esc(fmtTime(t.last_used_at)):'-'}">${t.last_used_at?fmtTime(t.last_used_at):'-'}</td><td><button class="danger" onclick="tdel(${i})">${window.t('tok.revoke')}</button></td></tr>`).join('')+TABLE_CLOSE:'<p class="muted">'+t('tok.empty')+'</p>';
 }
 $('tok-create').onclick=async()=>{
   const btn=$('tok-create'); if(btn.disabled)return; btn.disabled=true;
@@ -3324,8 +3464,8 @@ $('tok-create').onclick=async()=>{
 };
 async function tdel(i){
   const t=TOKENS[i]; if(!t)return;
-  if(!confirm(window.t('tok.revoke_confirm').replace('{n}',t.name)))return;
-  const j=await api('/api/tokens/'+t.id,{method:'DELETE'}); if(j.ok)loadTokens(); else alert(j.error||window.t('tok.revoke_failed'));
+  if(!(await openConfirm(window.t('tok.revoke_confirm').replace('{n}',t.name),window.t('tok.revoke'),true)))return;
+  const j=await api('/api/tokens/'+t.id,{method:'DELETE'}); if(j.ok)loadTokens(); else showToast(j.error||window.t('tok.revoke_failed'),'err');
 }
 async function tren(id){
   const j=await api('/api/tokens/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('tok-new-remark').value})});
@@ -3336,8 +3476,8 @@ async function loadGen(){
   let j; try{ j=await api('/api/admin/gen-clients'); }catch(e){ if(e.message!=='unauth')loadFail($('gen-list'),'loadGen'); return; }
   if(!j.ok){ loadFail($('gen-list'),'loadGen',j.error); return; }
   GEN=j.clients;
-  $('gen-list').innerHTML=j.clients.length?tableOpen(t('gen.title'),[t('gen.file'),t('gen.remark'),t('gen.by'),t('gen.time'),t('gen.link'),''],760,'class="gent"','<colgroup><col style="width:21%"><col style="width:9%"><col style="width:9%"><col style="width:17%"><col style="width:28%"><col style="width:16%"></colgroup>')+
-    j.clients.map((c,i)=>`<tr><td class="fname">${esc(c.filename)}</td><td class="trunc" title="${esc(c.label||'')}">${esc(c.label||'')}</td><td class="trunc" title="${esc(c.created_by||'')}">${esc(c.created_by||'')}</td><td class="trunc" title="${esc(new Date(c.created_at*1000).toLocaleString())}">${new Date(c.created_at*1000).toLocaleString()}</td>
+  $('gen-list').innerHTML=j.clients.length?tableOpen(t('gen.title'),[t('gen.file'),t('gen.remark'),t('gen.by'),t('gen.time'),t('gen.link'),t('usr.actions')],760,'class="gent"','<colgroup><col style="width:21%"><col style="width:9%"><col style="width:9%"><col style="width:17%"><col style="width:28%"><col style="width:16%"></colgroup>')+
+    j.clients.map((c,i)=>`<tr><td class="fname">${esc(c.filename)}</td><td class="trunc" title="${esc(c.label||'')}">${esc(c.label||'')}</td><td class="trunc" title="${esc(c.created_by||'')}">${esc(c.created_by||'')}</td><td class="trunc" title="${esc(fmtTime(c.created_at))}">${fmtTime(c.created_at)}</td>
     <td><div class="dl"><input readonly value="${esc(c.download_url)}"><button class="ghost" onclick="copyText(this.closest('.dl').querySelector('input').value,this)">${t('app.copy')}</button><button class="ghost" onclick="window.open(this.closest('.dl').querySelector('input').value,'_blank')">${t('app.download')}</button></div></td>
     <td class="nowrap"><button class="danger" onclick="gdel(${i})">${t('app.delete')}</button></td></tr>`).join('')+TABLE_CLOSE:'<p class="muted">'+(ME.is_admin?t('gen.empty_admin'):t('gen.empty_user'))+'</p>';
 }
@@ -3393,8 +3533,8 @@ $('gen-btn').onclick=async()=>{
 };
 async function gdel(i){
   const c=GEN[i]; if(!c)return;
-  if(!confirm(t('gen.delete_confirm').replace('{n}',(c.label||c.filename))))return;
-  const j=await api('/api/admin/gen-clients/'+c.id,{method:'DELETE'}); if(j.ok)loadGen(); else alert(j.error||t('gen.delete_failed'));
+  if(!(await openConfirm(t('gen.delete_confirm').replace('{n}',(c.label||c.filename)),t('app.delete'),true)))return;
+  const j=await api('/api/admin/gen-clients/'+c.id,{method:'DELETE'}); if(j.ok)loadGen(); else showToast(j.error||t('gen.delete_failed'),'err');
 }
 async function loadSettings(){
   let j; try{ j=await api('/api/admin/settings'); }catch(e){ if(e.message!=='unauth')$('set-err').textContent=t('set.load_fail'); return; }
@@ -3414,21 +3554,27 @@ async function loadSettings(){
   $('set-lock-ip-secs').value=j.settings.lock_ip_secs||'';
   $('set-lock-acct-secs').value=j.settings.lock_account_secs||'';
   $('set-oplog-ret').value=j.settings.op_log_retention_days||'90';
+  clearSettingsDirty();
   if(j.ports){let pl=t('set.ports_rendezvous')+j.ports.rendezvous+t('set.ports_nat')+j.ports.nat_test+t('set.ports_ws')+j.ports.ws_rendezvous+t('set.ports_relay')+j.ports.relay+t('set.ports_ws')+j.ports.ws_relay+t('set.ports_api')+j.ports.api; if(j.ports.console){pl+=t('set.ports_console')+j.ports.console_listen;}else{pl+=t('set.ports_same');} if(j.ports.tls){pl+=t('set.ports_tls');} $('ports-line').textContent=pl;}
   $('tpl-status').textContent=j.template_ready?(t('set.tpl_ready')+(j.template_version||'')):t('set.tpl_not_dl');
   pollTpl();
   loadUpdate();
 }
-$('set-save').onclick=async()=>{
-  const btn=$('set-save'); if(btn.disabled)return; btn.disabled=true;
+async function saveSettings(){
+  const btn=$('set-save'); const btnTop=$('set-save-top'); if(btn.disabled)return; btn.disabled=true; if(btnTop)btnTop.disabled=true;
   $('set-ok').textContent=''; $('set-err').textContent='';
   try{
     const numOrUndef=(id)=>{const v=$(id).value.trim();if(v==='')return undefined;const n=parseInt(v,10);return isNaN(n)?undefined:n;};
     const j=await api('/api/admin/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({public_host:$('set-host').value,api_url_override:$('set-api').value,github_mirror:$('set-mirror').value,hide_server_settings:$('set-hide').checked,allow_register:$('set-allowreg').checked,allow_remote_config:$('set-allowrc').checked,must_login:$('set-mustlogin').checked,lock_strategy:$('set-lock-strategy').value,lock_ip_enabled:$('set-lock-ip-en').checked,lock_account_enabled:$('set-lock-acct-en').checked,lock_ip_max:numOrUndef('set-lock-ip-max'),lock_account_max:numOrUndef('set-lock-acct-max'),lock_window_secs:numOrUndef('set-lock-window'),lock_ip_secs:numOrUndef('set-lock-ip-secs'),lock_account_secs:numOrUndef('set-lock-acct-secs'),op_log_retention_days:numOrUndef('set-oplog-ret')})});
-    if(j.ok){$('set-ok').textContent=t('set.saved');}else{$('set-err').textContent=j.error||t('app.failed');}
+    if(j.ok){$('set-ok').textContent=t('set.saved');clearSettingsDirty();}else{$('set-err').textContent=j.error||t('app.failed');}
   }catch(e){ if(e.message!=='unauth')$('set-err').textContent=t('app.network_err'); }
-  btn.disabled=false;
-};
+  btn.disabled=false; if(btnTop)btnTop.disabled=false;
+}
+$('set-save').onclick=saveSettings;
+$('set-save-top').onclick=saveSettings;
+function clearSettingsDirty(){const bar=$('set-savebar');if(bar)bar.classList.remove('dirty');}
+function markSettingsDirty(){const bar=$('set-savebar');if(bar)bar.classList.add('dirty');$('set-ok').textContent='';}
+document.querySelectorAll('#s-settings .card:first-child input, #s-settings .card:first-child select').forEach(el=>{el.addEventListener('change',markSettingsDirty);el.addEventListener('input',markSettingsDirty);});
 let tplTimer=null, tplLastBytes=0, tplLastTime=0, tplSpeed=0;
 function fmtMB(n){return (n/1048576).toFixed(2)+' MB';}
 function fmtSpeed(bps){return bps>=1048576?(bps/1048576).toFixed(2)+' MB/s':(bps/1024).toFixed(0)+' KB/s';}
@@ -3504,8 +3650,8 @@ $('upd-check').onclick=async()=>{
     else { notesHtml='<div class="changelog" id="upd-notes"></div>'; }
     $('upd-result').innerHTML='<p>'+t('set.upd_found')+'<b>'+esc(j.latest)+'</b>'+(j.published_at?(t('set.upd_released')+esc(j.published_at.slice(0,10))+t('app.pc')):'')+'</p>'+notesHtml+'<p><button id="upd-dl">'+t('set.upd_to')+esc(j.latest)+'</button></p>';
     const notesEl=$('upd-notes'); if(notesEl) notesEl.textContent=j.release_notes;
-    $('upd-dl').onclick=()=>{
-      if(!confirm(t('set.upd_confirm').replace('{v}',UPD.latest)))return;
+    $('upd-dl').onclick=async()=>{
+      if(!(await openConfirm(t('set.upd_confirm').replace('{v}',UPD.latest),t('set.upd_to')+UPD.latest,false)))return;
       startUpdDownload(UPD.latest);
     };
   }catch(e){ if(e.message!=='unauth')$('upd-err').textContent=t('set.upd_check_netfail'); }
@@ -3551,7 +3697,7 @@ function showStaged(version){
   $('upd-result').style.display='block';
   $('upd-result').innerHTML='<p class="ok">'+t('set.upd_staged_msg').replace('{v}',esc(version))+'</p><p><button id="upd-restart">'+t('set.upd_restart')+'</button></p><p class="muted">'+t('set.upd_restart_note')+'</p>';
   $('upd-restart').onclick=async()=>{
-    if(!confirm(t('set.upd_restart_confirm').replace('{v}',version)))return;
+    if(!(await openConfirm(t('set.upd_restart_confirm').replace('{v}',version),t('set.upd_restart'),false)))return;
     const j=await api('/api/admin/update/restart',{method:'POST'});
     if(!j.ok){$('upd-err').textContent=j.error||t('set.upd_restart_failed');return;}
     sessionStorage.setItem('upd-just-restarted','1');
