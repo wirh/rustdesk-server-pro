@@ -240,7 +240,7 @@ tbody tr.srch-hit td{background:var(--accent-soft)}
 #who{display:none}
 .search-wrap{order:10;flex-basis:100%}
 .search-wrap input{width:100%}
-#dev-details-toggle{display:inline-block}
+button#dev-details-toggle{display:inline-block}
 /* Phone: the sidebar becomes a drawer (navigation-drawer guide):
    off-canvas until the topbar menu button opens it, with a scrim. */
 .sidebar{position:fixed;inset-inline-start:0;top:0;z-index:40;width:250px;transform:translateX(-105%);transition:transform .2s ease}
@@ -2515,11 +2515,11 @@ var qrcode = function() {
 <input id="set-mirror" placeholder="如 https://gh-proxy.com" data-i18n-ph="set.mirror_ph">
 <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="set-hide"> <span data-i18n="set.hide">在客户端隐藏服务器/密钥设置（通过心跳下发）</span></label>
 <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="set-allowreg"> <span data-i18n="set.allowreg">允许开放注册（任何人可自助注册账号）</span></label>
-<p class="muted" data-i18n="set.allowreg_note">关闭后，任何人无法自助注册；管理员在「用户管理」可建号。公网部署建议关闭。</p>
+<p class="muted" data-i18n="set.allowreg_note">关闭后仅管理员可建号；公网部署建议关闭。</p>
 <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="set-allowrc"> <span data-i18n="set.allowrc">允许远程修改配置（通过心跳下发到所有客户端）</span></label>
-<p class="muted" data-i18n="set.allowrc_note">开启后，控制端可以操作被控端的 RustDesk 客户端界面与设置（包括改密码、改配置），不用再逐台到被控端本地勾选。仅在自有设备上开启；已在本机手动改过这一项的客户端以本机设置为准。</p>
+<p class="muted" data-i18n="set.allowrc_note">开启后控制端可改被控端密码与配置，仅限自有设备开启。</p>
 <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="set-mustlogin"> <span data-i18n="set.mustlogin">必须登录（所有客户端必须登录后才能连接）</span></label>
-<p class="muted" data-i18n="set.mustlogin_note">开启后，未登录的客户端（没有账号登录或登录已失效）无法发起任何连接，包括直连与中继；纯 ID+Key（无账号）部署请勿开启。</p>
+<p class="muted" data-i18n="set.mustlogin_note">开启后未登录的客户端无法连接；纯 ID+Key 部署请勿开启。</p>
 <h2 style="margin-top:20px" data-i18n="lset.title">登录锁定</h2>
 <label data-i18n="lset.strategy">锁定策略</label>
 <select id="set-lock-strategy"><option value="ip_first" data-i18n="lset.ip_first">优先锁 IP（公网来源计 IP，内网来源计账号）</option><option value="both" data-i18n="lset.both">IP 与账号都计</option></select>
@@ -3195,7 +3195,7 @@ function loadAuditCurrent(page){
 }
 function setAuditTab(tab){
   AUDIT_TAB=tab;
-  document.querySelectorAll('.aud-tab').forEach(b=>b.classList.toggle('active',b.dataset.atab===tab));
+  document.querySelectorAll('[data-atab]').forEach(b=>b.classList.toggle('active',b.dataset.atab===tab));
   $('aud-list').style.display=tab==='conn'?'':'none';
   $('aud-pager').style.display=tab==='conn'?'':'none';
   $('aud-list-file').style.display=tab==='file'?'':'none';
@@ -3204,7 +3204,7 @@ function setAuditTab(tab){
   $('aud-pager-alarm').style.display=tab==='alarm'?'':'none';
   loadAuditCurrent(1);
 }
-document.querySelectorAll('.aud-tab').forEach(b=>b.onclick=()=>setAuditTab(b.dataset.atab));
+document.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>setAuditTab(b.dataset.atab));
 function auditPager(el,page,total,perPage,fn){
   const pages=Math.max(1,Math.ceil(total/perPage));
   el.innerHTML='<button class="ghost" data-pg="prev"'+(page<=1?' disabled':'')+'>'+t('aud.prev')+'</button> <span class="muted">'+t('aud.page').replace('{p}',page).replace('{n}',pages).replace('{t}',total)+'</span> <button class="ghost" data-pg="next"'+(page>=pages?' disabled':'')+'>'+t('aud.next')+'</button>';
