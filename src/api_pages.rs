@@ -23,11 +23,15 @@ pub const CSS: &str = r#"
    (surface-2 midway between surface and border, accent-soft a deep
    blue tint of the dark surface). Legacy names are kept as aliases
    (--muted = --text-2, --inset / --hover / --thead = --surface-2,
-   --badge-bg = --accent-soft) so existing rules keep working. */
-html[data-theme="light"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1d5fd6;--accent-hover:#174eb4;--accent-soft:#e7effd;--link:#1d5fd6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e7effd;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
-html[data-theme="dark"]{--bg:#0c1015;--surface:#141a21;--surface-2:#1c242e;--border:#232c37;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2f6fe0;--accent-hover:#2659b8;--accent-soft:#1d2b45;--link:#2f6fe0;--muted:#9aa7b4;--inset:#1c242e;--hover:#1c242e;--thead:#1c242e;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--danger:#b62324;--danger-hover:#8e1b1c;--switch-off:#2a3542;--topbar-bg:rgba(12,16,21,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:14px;color-scheme:dark}
-html[data-theme="system"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1d5fd6;--accent-hover:#174eb4;--accent-soft:#e7effd;--link:#1d5fd6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e7effd;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
-@media (prefers-color-scheme: dark){html[data-theme="system"]{--bg:#0c1015;--surface:#141a21;--surface-2:#1c242e;--border:#232c37;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2f6fe0;--accent-hover:#2659b8;--accent-soft:#1d2b45;--link:#2f6fe0;--muted:#9aa7b4;--inset:#1c242e;--hover:#1c242e;--thead:#1c242e;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--danger:#b62324;--danger-hover:#8e1b1c;--switch-off:#2a3542;--topbar-bg:rgba(12,16,21,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:14px;color-scheme:dark}}
+   --badge-bg = --accent-soft) so existing rules keep working.
+   --link / --accent-text are decoupled from the button --accent:
+   in dark mode the accent blue as text on surface / accent-soft
+   falls below WCAG AA 4.5:1, so text uses a brighter blue while
+   buttons keep the accent fill. */
+html[data-theme="light"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1d5fd6;--accent-hover:#174eb4;--accent-soft:#e7effd;--link:#1d5fd6;--accent-text:#1d5fd6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e7effd;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
+html[data-theme="dark"]{--bg:#0c1015;--surface:#141a21;--surface-2:#1c242e;--border:#232c37;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2f6fe0;--accent-hover:#2659b8;--accent-soft:#1d2b45;--link:#6ea8fe;--accent-text:#6ea8fe;--muted:#9aa7b4;--inset:#1c242e;--hover:#1c242e;--thead:#1c242e;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--danger:#b62324;--danger-hover:#8e1b1c;--switch-off:#2a3542;--topbar-bg:rgba(12,16,21,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:14px;color-scheme:dark}
+html[data-theme="system"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1d5fd6;--accent-hover:#174eb4;--accent-soft:#e7effd;--link:#1d5fd6;--accent-text:#1d5fd6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e7effd;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
+@media (prefers-color-scheme: dark){html[data-theme="system"]{--bg:#0c1015;--surface:#141a21;--surface-2:#1c242e;--border:#232c37;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2f6fe0;--accent-hover:#2659b8;--accent-soft:#1d2b45;--link:#6ea8fe;--accent-text:#6ea8fe;--muted:#9aa7b4;--inset:#1c242e;--hover:#1c242e;--thead:#1c242e;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--danger:#b62324;--danger-hover:#8e1b1c;--switch-off:#2a3542;--topbar-bg:rgba(12,16,21,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:14px;color-scheme:dark}}
 /* Self-hosted Manrope (variable, wght 200..800) served by hbbs at
    /fonts/manrope.woff2; no external font CDN is ever referenced. */
 @font-face{font-family:"Manrope";src:url("/fonts/manrope.woff2") format("woff2");font-weight:200 800;font-display:swap}
@@ -84,7 +88,7 @@ tbody tr:hover td,tbody tr:hover th{background:var(--accent-soft)}
 .stat-card{cursor:pointer}
 .stat-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-nav button{background:var(--surface-2);border:1px solid var(--border)}nav button.active{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+nav button{background:var(--surface-2);border:1px solid var(--border)}nav button.active{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
 section{display:none}section.active{display:block}
 .dl{display:flex;gap:8px;align-items:center}.dl input{margin:0;min-width:0;flex:1}
 table.gent{table-layout:fixed}
@@ -149,7 +153,7 @@ code{background:var(--inset);padding:2px 6px;border-radius:6px;font-size:13px}
 .changelog{white-space:pre-wrap;word-break:break-word;max-height:280px;overflow-y:auto;background:var(--inset);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:13px;line-height:1.6}
 .langrow{display:flex;gap:6px;justify-content:flex-end;margin-bottom:12px}
 button.langbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
-.badge{display:inline-block;background:var(--badge-bg);color:var(--accent);border-radius:999px;padding:1px 8px;font-size:11.5px;margin-left:6px;white-space:nowrap}
+.badge{display:inline-block;background:var(--badge-bg);color:var(--accent-text);border-radius:999px;padding:1px 8px;font-size:11.5px;margin-left:6px;white-space:nowrap}
 footer{border-top:1px solid var(--border);margin-top:8px;padding:16px 0 8px}
 footer h2{font-size:14px}
 /* v46: sidebar layout (modern-web-guidance navigation-drawer guide,
@@ -168,7 +172,7 @@ footer h2{font-size:14px}
 .nav-group-label{padding:10px 10px 4px;font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sidebar nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:9px 10px;color:var(--text);font-size:14.5px;font-weight:500}
 .sidebar nav button:hover{background:var(--hover)}
-.sidebar nav button.active{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.sidebar nav button.active{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
 .sidebar nav button.active:hover{background:var(--accent-soft)}
 .nav-ic{flex-shrink:0;width:16px;height:16px}
 .nav-ic svg{width:16px;height:16px;display:block}
@@ -274,7 +278,7 @@ html[data-theme="dark"] .dev-stale{color:#fbbf24}
 .pill.on{background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}
 .pill.off{background:var(--surface-2);color:var(--text-2)}
 .os-chip{display:inline-block;background:var(--surface-2);color:var(--text-2);border-radius:6px;padding:1px 8px;font-size:12.5px;white-space:nowrap;vertical-align:middle}
-.aud-tab.active{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.aud-tab.active{background:var(--accent-soft);color:var(--accent-text);border-color:transparent}
 dialog::backdrop{background:rgba(10,14,20,.45)}
 "#;
 
@@ -316,17 +320,17 @@ const I18N={zh:{
 'theme.light':'浅色','theme.dark':'深色','theme.system':'跟随系统',
 'av.title':'修改头像','av.upload':'上传图片','av.bad_image':'图片读取失败',
 'log.op_title':'操作日志','log.presence_title':'设备日志','log.presence_ph':'设备 ID / 用户名','log.event':'事件','log.user_ph':'账号','log.all_actions':'全部动作','log.clear':'清空','log.clear_confirm':'清空全部操作日志？删除不可恢复。','log.empty':'暂无记录','log.time':'时间','log.ip':'来源 IP','log.action':'动作','log.detail':'详情','log.srv_title':'服务端日志','log.srv_pick':'选择要查看的日志文件',
-'log.act.login_ok':'登录成功','log.act.login_fail':'登录失败','log.act.logout':'退出','log.act.change_password':'修改密码','log.act.reset_password':'重置密码','log.act.create_user':'新建用户','log.act.delete_user':'删除用户','log.act.settings_save':'修改设置','log.act.gen_client':'生成客户端','log.act.delete_gen_client':'删除生成记录','log.act.delete_token':'删除 API key','log.act.delete_relay':'删除中继节点','log.act.unlock':'解除锁定','log.act.oplog_clear':'清空操作日志',
+'log.act.login_ok':'登录成功','log.act.login_fail':'登录失败','log.act.logout':'退出','log.act.change_password':'修改密码','log.act.reset_password':'重置密码','log.act.create_user':'新建用户','log.act.delete_user':'删除用户','log.act.settings_save':'修改设置','log.act.gen_client':'生成客户端','log.act.delete_gen_client':'删除生成记录','log.act.delete_token':'删除 API key','log.act.delete_relay':'删除中继节点','log.act.unlock':'解除锁定','log.act.oplog_clear':'清空操作日志','log.act.device_bind':'绑定设备','log.act.device_unbind':'解绑设备',
 'lock.title':'被锁定 IP 与账号','lock.empty':'当前没有被锁定的 IP 或账号','lock.kind':'类型','lock.kind_ip':'IP','lock.kind_account':'账号','lock.key':'IP / 账号','lock.until':'到期时间','lock.level':'锁定级别','lock.unlock':'解除锁定','lock.admin_only':'权限不足！',
 'lset.title':'登录锁定','lset.strategy':'锁定策略','lset.ip_first':'优先锁 IP（公网来源计 IP，内网来源计账号）','lset.both':'IP 与账号都计','lset.ip_en':'启用 IP 锁定','lset.ip_max':'IP 失败次数上限','lset.ip_secs':'IP 锁定时长（秒）','lset.acct_en':'启用账号锁定','lset.acct_max':'账号失败次数上限','lset.acct_secs':'账号锁定基础时长（秒，连续触发翻倍）','lset.window':'失败计数窗口（秒）','lset.retention':'操作日志保留天数（0 = 不自动清理）',
 'ov.users':'注册用户','ov.devices':'已绑定设备','ov.dev_online':'在线 {o} / 全部 {t}','ov.peers':'已注册终端（hbbs）',
 'ov.about':'说明','ov.about_text':'客户端在「设置 → 网络」填入本服务器地址，或直接使用「生成客户端」里预绑定配置的安装包，即可配合账号登录使用。设备在客户端登录账号后会通过心跳自动绑定到所属用户。',
 'ov.load_fail':'概览加载失败，请刷新重试','ov.load_fail2':'概览加载失败：',
 'dev.title':'设备','dev.refresh':'刷新','dev.updated':'更新于 ',
-'dev.empty':'暂无设备。设备在客户端登录账号后会出现在这里。','dev.id':'设备 ID',
+'dev.empty':'暂无设备。','dev.id':'设备 ID',
 'dev.status':'状态','dev.hostname':'主机名','dev.os':'系统','dev.owner':'所属用户',
 'dev.version':'版本','dev.last_seen':'最近在线','dev.last_relay':'最近使用的中继','dev.online':'● 在线','dev.offline':'● 离线',
-'dev.unbound':'未绑定','dev.filter_all':'全部','dev.filter_online':'在线','dev.filter_offline':'离线','dev.filter_unbound':'未绑定','dev.stale':'数据可能过期','dev.show_details':'详情','dev.hide_details':'收起',
+'dev.unbound':'未绑定','dev.manual':'手动','dev.owner_edit':'修改','dev.owner_title':'修改所属用户','dev.save':'保存','dev.filter_all':'全部','dev.filter_online':'在线','dev.filter_offline':'离线','dev.filter_unbound':'未绑定','dev.stale':'数据可能过期','dev.show_details':'详情','dev.hide_details':'收起',
 'usr.title':'用户管理','usr.username':'用户名','usr.role':'角色','usr.status':'状态',
 'usr.created':'注册时间','usr.actions':'操作','usr.admin':'管理员','usr.regular':'普通',
 'usr.disabled':'已禁用','usr.active':'正常','usr.enable':'启用','usr.disable':'禁用',
@@ -457,7 +461,7 @@ const I18N={zh:{
 'aud.range_today':'今天','aud.range_7d':'7 天','aud.range_30d':'30 天','aud.range_all':'全部',
 'aud.from':'起始日期','aud.to':'结束日期',
 'aud.col_started':'开始时间','aud.col_controller':'控制端','aud.col_controlled':'被控端',
-'aud.col_ip':'控制端 IP','aud.col_relay':'中继/直连','aud.col_duration':'时长','aud.col_status':'状态',
+'aud.col_ip':'控制端 IP','aud.col_relay':'中继/直连','aud.col_relay_server':'中继服务器','aud.col_duration':'时长','aud.col_status':'状态',
 'aud.relayed':'中继','aud.direct':'直连','aud.unknown':'—','aud.open':'进行中','aud.closed':'已结束','aud.closed_stale':'（无关闭记录）','aud.closed_offline':'（设备离线）',
 'aud.empty':'暂无审计记录。','aud.page':'第 {p} / {n} 页（共 {t} 条）','aud.prev':'上一页','aud.next':'下一页',
 'about.title':'关于项目','about.intro':'自托管远程桌面服务端，内置账号体系、网页控制台、客户端生成、中继节点管理与连接审计。基于开源 RustDesk Server。','about.home_label':'项目主页：'
@@ -494,17 +498,17 @@ const I18N={zh:{
 'theme.light':'Light','theme.dark':'Dark','theme.system':'System',
 'av.title':'Change Avatar','av.upload':'Upload Image','av.bad_image':'Could not read the image',
 'log.op_title':'Operation Log','log.presence_title':'Device Log','log.presence_ph':'Device ID / username','log.event':'Event','log.user_ph':'Account','log.all_actions':'All actions','log.clear':'Clear','log.clear_confirm':'Clear the whole operation log? This cannot be undone.','log.empty':'No records','log.time':'Time','log.ip':'Source IP','log.action':'Action','log.detail':'Detail','log.srv_title':'Server Logs','log.srv_pick':'Pick a log file to view',
-'log.act.login_ok':'Login OK','log.act.login_fail':'Login failed','log.act.logout':'Logout','log.act.change_password':'Change password','log.act.reset_password':'Reset password','log.act.create_user':'Create user','log.act.delete_user':'Delete user','log.act.settings_save':'Save settings','log.act.gen_client':'Generate client','log.act.delete_gen_client':'Delete generated client','log.act.delete_token':'Delete API key','log.act.delete_relay':'Delete relay node','log.act.unlock':'Unlock','log.act.oplog_clear':'Clear operation log',
+'log.act.login_ok':'Login OK','log.act.login_fail':'Login failed','log.act.logout':'Logout','log.act.change_password':'Change password','log.act.reset_password':'Reset password','log.act.create_user':'Create user','log.act.delete_user':'Delete user','log.act.settings_save':'Save settings','log.act.gen_client':'Generate client','log.act.delete_gen_client':'Delete generated client','log.act.delete_token':'Delete API key','log.act.delete_relay':'Delete relay node','log.act.unlock':'Unlock','log.act.oplog_clear':'Clear operation log','log.act.device_bind':'Bind device','log.act.device_unbind':'Unbind device',
 'lock.title':'Locked IPs & Accounts','lock.empty':'No IPs or accounts are locked','lock.kind':'Type','lock.kind_ip':'IP','lock.kind_account':'Account','lock.key':'IP / Account','lock.until':'Locked Until','lock.level':'Level','lock.unlock':'Unlock','lock.admin_only':'Insufficient permissions!',
 'lset.title':'Login Lockout','lset.strategy':'Lockout strategy','lset.ip_first':'IP first (public sources count toward IP, private toward account)','lset.both':'Count both IP and account','lset.ip_en':'Enable IP lockout','lset.ip_max':'IP failure limit','lset.ip_secs':'IP lock duration (seconds)','lset.acct_en':'Enable account lockout','lset.acct_max':'Account failure limit','lset.acct_secs':'Account base lock duration (seconds, doubles on repeat)','lset.window':'Failure counting window (seconds)','lset.retention':'Operation log retention days (0 = never auto-clean)',
 'ov.users':'Registered users','ov.devices':'Bound devices','ov.dev_online':'Online {o} / {t} total','ov.peers':'Registered endpoints (hbbs)',
 'ov.about':'About','ov.about_text':'In the client, fill in this server address under Settings → Network, or use a pre-configured installer from Generate Client, then sign in with an account. Devices are bound to their owner automatically via heartbeat after signing in.',
 'ov.load_fail':'Failed to load the overview. Refresh and retry.','ov.load_fail2':'Failed to load the overview: ',
 'dev.title':'Devices','dev.refresh':'Refresh','dev.updated':'Updated at ',
-'dev.empty':'No devices yet. Devices appear here after signing in with an account in the client.',
+'dev.empty':'No devices yet.',
 'dev.id':'Device ID','dev.status':'Status','dev.hostname':'Hostname','dev.os':'OS',
 'dev.owner':'Owner','dev.version':'Version','dev.last_seen':'Last seen','dev.last_relay':'Last relay used','dev.online':'● Online',
-'dev.offline':'● Offline','dev.unbound':'Unbound','dev.filter_all':'All','dev.filter_online':'Online','dev.filter_offline':'Offline','dev.filter_unbound':'Unbound','dev.stale':'Data may be stale','dev.show_details':'Details','dev.hide_details':'Hide',
+'dev.offline':'● Offline','dev.unbound':'Unbound','dev.manual':'Manual','dev.owner_edit':'Edit','dev.owner_title':'Change Owner','dev.save':'Save','dev.filter_all':'All','dev.filter_online':'Online','dev.filter_offline':'Offline','dev.filter_unbound':'Unbound','dev.stale':'Data may be stale','dev.show_details':'Details','dev.hide_details':'Hide',
 'usr.title':'User Management','usr.username':'Username','usr.role':'Role','usr.status':'Status',
 'usr.created':'Registered','usr.actions':'Actions','usr.admin':'Admin','usr.regular':'Regular',
 'usr.disabled':'Disabled','usr.active':'Active','usr.enable':'Enable','usr.disable':'Disable',
@@ -636,7 +640,7 @@ const I18N={zh:{
 'aud.range_today':'Today','aud.range_7d':'7 days','aud.range_30d':'30 days','aud.range_all':'All',
 'aud.from':'From','aud.to':'To',
 'aud.col_started':'Started','aud.col_controller':'Controller','aud.col_controlled':'Controlled',
-'aud.col_ip':'Controller IP','aud.col_relay':'Relay/Direct','aud.col_duration':'Duration','aud.col_status':'Status',
+'aud.col_ip':'Controller IP','aud.col_relay':'Relay/Direct','aud.col_relay_server':'Relay Server','aud.col_duration':'Duration','aud.col_status':'Status',
 'aud.relayed':'Relay','aud.direct':'Direct','aud.unknown':'—','aud.open':'In progress','aud.closed':'Ended','aud.closed_stale':'(no close record)','aud.closed_offline':'(device offline)',
 'aud.empty':'No audit records yet.','aud.page':'Page {p} / {n} ({t} total)','aud.prev':'Previous','aud.next':'Next',
 'about.title':'About','about.intro':'Self-hosted remote desktop server with built-in accounts, web console, client generation, relay management, and connection audit. Based on open-source RustDesk Server.','about.home_label':'Project homepage: '
@@ -2396,6 +2400,16 @@ var qrcode = function() {
 <div class="err" id="pwd-dialog-err"></div>
 <p style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 0"><button class="ghost" id="pwd-dialog-cancel" data-i18n="app.cancel">取消</button><button id="pwd-dialog-ok" data-i18n="usr.reset_pwd">重置密码</button></p>
 </dialog>
+<dialog id="dev-owner-dialog" aria-labelledby="dev-owner-title" style="border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);max-width:420px;width:92vw;padding:20px">
+<h2 id="dev-owner-title" style="margin-top:0" data-i18n="dev.owner_title">修改所属用户</h2>
+<p class="muted" id="dev-owner-device" style="margin:0"></p>
+<form id="dev-owner-form" method="post">
+<label for="dev-owner-select" data-i18n="dev.owner">所属用户</label>
+<select id="dev-owner-select" name="username"></select>
+<div class="err" id="dev-owner-err"></div>
+<p style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 0"><button type="button" class="ghost" id="dev-owner-cancel" data-i18n="app.cancel">取消</button><button type="submit" id="dev-owner-save" data-i18n="dev.save">保存</button></p>
+</form>
+</dialog>
 <div class="card" id="pwd-card" style="display:none"><h2 data-i18n="pwd.title">修改密码</h2>
 <div class="err" id="pwd-err"></div><div class="ok" id="pwd-ok"></div>
 <label data-i18n="pwd.old">旧密码</label><input id="pwd-old" type="password" placeholder="当前使用的密码" data-i18n-ph="pwd.old_ph">
@@ -2737,7 +2751,7 @@ $('dev-refresh').onclick=()=>loadDevices();
 // Device list state: cached payload for client-side filters, a 30 s
 // auto-refresh (only while the devices section is visible), and a
 // stale flag when the data is over 60 s old.
-let DEV_CACHE=null,DEV_FILTER='all',DEV_TIMER=null,DEV_LAST_LOAD=0;
+let DEV_CACHE=null,DEV_FILTER='all',DEV_TIMER=null,DEV_LAST_LOAD=0,DEV_RENDERED=[];
 function devIsOnline(d,now){return (now-d.last_seen)<300;}
 function renderDevStat(){
   if(!ME||!ME.is_admin||!DEV_CACHE)return;
@@ -2751,11 +2765,47 @@ function renderDevices(){
   if(DEV_FILTER==='online')list=list.filter(d=>devIsOnline(d,j.now));
   else if(DEV_FILTER==='offline')list=list.filter(d=>!devIsOnline(d,j.now));
   else if(DEV_FILTER==='unbound')list=list.filter(d=>!d.username);
+  DEV_RENDERED=list;
   if(!list.length){$('dev-list').innerHTML='<p class="muted">'+t('dev.empty')+'</p>';return;}
-  $('dev-list').innerHTML=tableOpen(t('dev.title'),[t('dev.id'),t('dev.status'),t('dev.hostname'),t('dev.os'),t('dev.owner'),t('dev.version'),t('dev.last_seen'),t('dev.last_relay')],820,'','<colgroup><col style="width:10%"><col style="width:8%"><col style="width:18%"><col style="width:13%"><col style="width:9%"><col style="width:7%"><col style="width:18%"><col style="width:17%"></colgroup>')+
-    list.map(d=>`<tr><td>${esc(d.device_id)}</td><td>${devIsOnline(d,j.now)?'<span class="pill on">'+t('dev.online')+'</span>':'<span class="pill off">'+t('dev.offline')+'</span>'}</td><td class="trunc" title="${esc(d.hostname||'')}">${esc(d.hostname||'')}</td><td class="trunc" title="${esc(d.os||'')}"><span class="os-chip">${esc(d.os||'')}</span></td><td class="trunc" title="${esc(d.username||t('dev.unbound'))}">${d.username?esc(d.username):'<span class=muted>'+t('dev.unbound')+'</span>'}</td><td>${esc(d.version||'')}</td><td class="trunc" title="${esc(fmtTime(d.last_seen))}">${fmtTime(d.last_seen)}</td><td class="trunc" title="${esc(d.last_relay||'-')}">${esc(d.last_relay||'-')}</td></tr>`).join('')+TABLE_CLOSE;
+  const admin=!!(ME&&ME.is_admin);
+  $('dev-list').innerHTML=tableOpen(t('dev.title'),[t('dev.id'),t('dev.status'),t('dev.hostname'),t('dev.os'),t('dev.owner'),t('dev.version'),t('dev.last_seen'),t('dev.last_relay')],820,'','<colgroup><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:13%"><col style="width:14%"><col style="width:7%"><col style="width:16%"><col style="width:17%"></colgroup>')+
+    list.map((d,i)=>`<tr><td>${esc(d.device_id)}</td><td>${devIsOnline(d,j.now)?'<span class="pill on">'+t('dev.online')+'</span>':'<span class="pill off">'+t('dev.offline')+'</span>'}</td><td class="trunc" title="${esc(d.hostname||'')}">${esc(d.hostname||'')}</td><td class="trunc" title="${esc(d.os||'')}"><span class="os-chip">${esc(d.os||'')}</span></td>${devOwnerCell(d,i,admin)}<td>${esc(d.version||'')}</td><td class="trunc" title="${esc(d.last_seen?fmtTime(d.last_seen):'-')}">${d.last_seen?fmtTime(d.last_seen):'-'}</td><td class="trunc" title="${esc(d.last_relay||'-')}">${esc(d.last_relay||'-')}</td></tr>`).join('')+TABLE_CLOSE;
   syncDevDetailsToggle();
 }
+function devOwnerCell(d,i,admin){
+  const name=d.username?esc(d.username):'<span class=muted>'+t('dev.unbound')+'</span>';
+  const badge=d.owner_source==='manual'?'<span class="badge">'+t('dev.manual')+'</span>':'';
+  if(!admin)return '<td class="trunc" title="'+esc(d.username||t('dev.unbound'))+'">'+name+badge+'</td>';
+  return '<td>'+name+badge+' <button type="button" class="ghost" onclick="openDevOwner('+i+')">'+t('dev.owner_edit')+'</button></td>';
+}
+let DEV_OWNER_TARGET=null;
+async function openDevOwner(i){
+  const d=DEV_RENDERED[i]; if(!d)return;
+  let j; try{ j=await api('/api/admin/users'); }catch(e){ if(e.message!=='unauth')showToast(t('app.network_err'),'err'); return; }
+  if(!j.ok){ showToast(j.error||t('app.op_failed'),'err'); return; }
+  DEV_OWNER_TARGET=d;
+  $('dev-owner-device').textContent=(d.hostname?d.hostname+' · ':'')+d.device_id;
+  $('dev-owner-err').textContent='';
+  const sel=$('dev-owner-select'); sel.innerHTML='';
+  const unbound=document.createElement('option'); unbound.value=''; unbound.textContent=t('dev.unbound'); sel.appendChild(unbound);
+  (j.users||[]).filter(u=>!u.disabled).forEach(u=>{const o=document.createElement('option');o.value=u.username;o.textContent=u.username;sel.appendChild(o);});
+  sel.value=d.username||'';
+  if(sel.value!==(d.username||''))sel.value='';
+  $('dev-owner-dialog').showModal();
+  sel.focus();
+}
+$('dev-owner-cancel').onclick=()=>$('dev-owner-dialog').close();
+$('dev-owner-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const d=DEV_OWNER_TARGET; if(!d)return;
+  const btn=$('dev-owner-save'); if(btn.disabled)return; btn.disabled=true;
+  try{
+    const j=await api('/api/admin/devices/owner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device_id:d.device_id,uuid:d.uuid,username:$('dev-owner-select').value})});
+    if(j.ok){ $('dev-owner-dialog').close(); showToast(t('set.saved'),'ok'); loadDevices(); }
+    else $('dev-owner-err').textContent=j.error||t('app.op_failed');
+  }catch(err){ if(err.message!=='unauth')$('dev-owner-err').textContent=t('app.network_err'); }
+  btn.disabled=false;
+});
 function syncDevDetailsToggle(){
   const b=$('dev-details-toggle'); if(!b)return;
   const wrap=document.querySelector('#dev-list .table-wrapper');
@@ -3061,7 +3111,7 @@ $('av-file').onchange=()=>{
 
 // ---- log management ----
 let LOG_PAGE=1;
-const OP_ACTIONS=['login_ok','login_fail','logout','change_password','reset_password','create_user','delete_user','settings_save','gen_client','delete_gen_client','delete_token','delete_relay','unlock','oplog_clear'];
+const OP_ACTIONS=['login_ok','login_fail','logout','change_password','reset_password','create_user','delete_user','settings_save','gen_client','delete_gen_client','delete_token','delete_relay','unlock','oplog_clear','device_bind','device_unbind'];
 (function(){
   const sel=$('log-action');
   OP_ACTIONS.forEach(a=>{const o=document.createElement('option');o.value=a;o.textContent='';o.dataset.i18n='log.act.'+a;sel.appendChild(o);});
@@ -3267,14 +3317,14 @@ async function loadAudit(page){
   let j; try{ j=await api(url); }catch(e){ if(e.message!=='unauth')loadFail($('aud-list'),'loadAudit'); return; }
   if(!j.ok){ loadFail($('aud-list'),'loadAudit',j.error); return; }
   if(!j.sessions.length){$('aud-list').innerHTML='<p class="muted">'+t('aud.empty')+'</p>';}
-  else{$('aud-list').innerHTML=tableOpen(t('aud.title'),[t('aud.col_started'),t('aud.col_controller'),t('aud.col_controlled'),t('aud.col_ip'),t('aud.col_relay'),t('aud.col_duration'),t('aud.col_status')],780,'','<colgroup><col style="width:18%"><col style="width:19%"><col style="width:19%"><col style="width:13%"><col style="width:9%"><col style="width:9%"><col style="width:13%"></colgroup>')+
+  else{$('aud-list').innerHTML=tableOpen(t('aud.title'),[t('aud.col_started'),t('aud.col_controller'),t('aud.col_controlled'),t('aud.col_ip'),t('aud.col_relay'),t('aud.col_relay_server'),t('aud.col_duration'),t('aud.col_status')],860,'','<colgroup><col style="width:16%"><col style="width:16%"><col style="width:16%"><col style="width:11%"><col style="width:8%"><col style="width:15%"><col style="width:8%"><col style="width:10%"></colgroup>')+
     j.sessions.map(s=>{
       const open=s.ended_at==null;
       const dur=open?fmtDur(Date.now()/1000-s.started_at):fmtDur(s.duration_sec);
       const relay=s.relayed===true?t('aud.relayed'):s.relayed===false?t('aud.direct'):t('aud.unknown');
       const closedMark=s.closed_by==='stale'?' <span class="muted">'+t('aud.closed_stale')+'</span>':s.closed_by==='offline'?' <span class="muted">'+t('aud.closed_offline')+'</span>':'';
       const statusCell=open?'<span class="pill on">'+t('aud.open')+'</span> <button class="ghost" data-disc-did="'+esc(s.device_id)+'" data-disc-cid="'+s.conn_id+'">'+t('aud.disconnect')+'</button>':'<span class="pill off">'+t('aud.closed')+'</span>'+closedMark;
-      return `<tr><td class="trunc" title="${esc(fmtTime(s.started_at))}">${fmtTime(s.started_at)}</td><td>${whoCell(s.controller_id,s.controller_name,s.controller_username)}</td><td>${whoCell(s.device_id,s.controlled_hostname,s.controlled_username)}</td><td class="trunc" title="${esc(s.controller_ip||'-')}">${esc(s.controller_ip||'-')}</td><td>${relay}</td><td class="nowrap">${dur}</td><td>${statusCell}</td></tr>`;
+      return `<tr><td class="trunc" title="${esc(fmtTime(s.started_at))}">${fmtTime(s.started_at)}</td><td>${whoCell(s.controller_id,s.controller_name,s.controller_username)}</td><td>${whoCell(s.device_id,s.controlled_hostname,s.controlled_username)}</td><td class="trunc" title="${esc(s.controller_ip||'-')}">${esc(s.controller_ip||'-')}</td><td>${relay}</td><td class="trunc" title="${esc(s.relay_server||'—')}">${esc(s.relay_server||'—')}</td><td class="nowrap">${dur}</td><td>${statusCell}</td></tr>`;
     }).join('')+TABLE_CLOSE;}
   const pages=Math.max(1,Math.ceil(j.total/j.per_page));
   $('aud-pager').innerHTML='<button class="ghost" id="aud-prev"'+(AUDIT_PAGE<=1?' disabled':'')+'>'+t('aud.prev')+'</button> <span class="muted">'+t('aud.page').replace('{p}',AUDIT_PAGE).replace('{n}',pages).replace('{t}',j.total)+'</span> <button class="ghost" id="aud-next"'+(AUDIT_PAGE>=pages?' disabled':'')+'>'+t('aud.next')+'</button>';
@@ -3512,7 +3562,7 @@ function renderDl(){
     let href=p.url, label=t('dl.official');
     if(p.id==='ios'){label=t('dl.appstore');}
     else if(DL_MIRROR&&p.mirrors&&p.mirrors.length){href=p.mirrors[0];label=t('dl.mirror_link');}
-    return '<tr><td>'+esc(p.name)+'</td><td class="fname">'+esc(p.file||'App Store')+'</td><td class="nowrap"><a href="'+esc(href)+'" target="_blank" rel="noopener">'+label+'</a></td></tr>';
+    return '<tr><td>'+esc(curLang()==='en'?(p.name_en||p.name):p.name)+'</td><td class="fname">'+esc(p.file||'App Store')+'</td><td class="nowrap"><a href="'+esc(href)+'" target="_blank" rel="noopener">'+label+'</a></td></tr>';
   };
   $('dl-body').innerHTML='<p class="muted">'+t('dl.latest')+esc(j.version)+'</p>'+tableOpen(t('dl.title'),[t('dl.platform'),t('dl.file'),t('dl.download')],520,'','<colgroup><col style="width:20%"><col style="width:55%"><col style="width:25%"></colgroup>')+j.platforms.map(row).join('')+TABLE_CLOSE;
 }

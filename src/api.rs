@@ -615,7 +615,7 @@ async fn init_db(path: &str) -> Result<SqlitePool, String> {
         "create table if not exists client_tokens(token text primary key, username text not null, device_id text not null default '', uuid text not null default '', created_at integer not null)",
         "create table if not exists oidc_codes(code text primary key, device_id text not null, uuid text not null, username text, created_at integer not null)",
         "create table if not exists api_tokens(id integer primary key autoincrement, username text not null, name text not null, token_hash text not null, created_at integer not null, last_used_at integer)",
-        "create table if not exists devices(device_id text not null, uuid text not null, username text, hostname text not null default '', os text not null default '', os_username text not null default '', version text not null default '', last_seen integer not null, sysinfo text not null default '', last_relay text not null default '', last_relay_at integer not null default 0, conns text not null default '[]', conns_updated_at integer not null default 0, primary key(device_id, uuid))",
+        "create table if not exists devices(device_id text not null, uuid text not null, username text, hostname text not null default '', os text not null default '', os_username text not null default '', version text not null default '', last_seen integer not null, sysinfo text not null default '', last_relay text not null default '', last_relay_at integer not null default 0, conns text not null default '[]', conns_updated_at integer not null default 0, owner_source text not null default 'auto', primary key(device_id, uuid))",
         "create table if not exists settings(key text primary key, value text not null)",
         "create table if not exists gen_clients(id integer primary key autoincrement, filename text not null, token text not null, label text not null default '', created_by text not null, created_at integer not null)",
         "create table if not exists ab_store(username text primary key, data text not null)",
@@ -734,6 +734,19 @@ async fn init_db(path: &str) -> Result<SqlitePool, String> {
     // spelling. Same duplicate-column tolerance as the migrations
     // above.
     for s in ["alter table relay_nodes add column rotation_entry text not null default ''"] {
+        if let Err(e) = sqlx::query(s).execute(&pool).await {
+            let msg = e.to_string();
+            if !msg.contains("duplicate column name") {
+                return Err(msg);
+            }
+        }
+    }
+    // v50.1: manual device binding. owner_source is 'manual' when an
+    // admin bound the device (console or the official client's
+    // --assign CLI); heartbeat/sysinfo auto-binding must never
+    // overwrite a manual owner. Existing rows default to 'auto'.
+    // Same duplicate-column tolerance as the migrations above.
+    for s in ["alter table devices add column owner_source text not null default 'auto'"] {
         if let Err(e) = sqlx::query(s).execute(&pool).await {
             let msg = e.to_string();
             if !msg.contains("duplicate column name") {
@@ -1353,7 +1366,7 @@ async fn upsert_device(
         "insert into devices(device_id, uuid, username, hostname, os, os_username, version, last_seen, sysinfo)
          values(?, ?, ?, ?, ?, ?, ?, ?, ?)
          on conflict(device_id, uuid) do update set
-           username=coalesce(excluded.username, devices.username),
+           username=case when devices.owner_source='manual' then devices.username else coalesce(excluded.username, devices.username) end,
            hostname=case when excluded.hostname='' then devices.hostname else excluded.hostname end,
            os=case when excluded.os='' then devices.os else excluded.os end,
            os_username=case when excluded.os_username='' then devices.os_username else excluded.os_username end,
@@ -2753,7 +2766,7 @@ async fn admin_user_action(
                 .bind(&name)
                 .execute(&st.pool)
                 .await;
-            let _ = sqlx::query("update devices set username=null where username=?")
+            let _ = sqlx::query("update devices set username=null, owner_source='auto' where username=?")
                 .bind(&name)
                 .execute(&st.pool)
                 .await;
@@ -2857,13 +2870,13 @@ async fn devices_list(Extension(st): Extension<Arc<ApiState>>, headers: HeaderMa
     };
     let rows = if u.is_admin {
         sqlx::query(
-            "select device_id, uuid, username, hostname, os, version, last_seen, last_relay, last_relay_at from devices order by last_seen desc",
+            "select device_id, uuid, username, owner_source, hostname, os, version, last_seen, last_relay, last_relay_at from devices order by last_seen desc",
         )
         .fetch_all(&st.pool)
         .await
     } else {
         sqlx::query(
-            "select device_id, uuid, username, hostname, os, version, last_seen, last_relay, last_relay_at from devices where username=? order by last_seen desc",
+            "select device_id, uuid, username, owner_source, hostname, os, version, last_seen, last_relay, last_relay_at from devices where username=? order by last_seen desc",
         )
         .bind(&u.username)
         .fetch_all(&st.pool)
@@ -2880,6 +2893,7 @@ async fn devices_list(Extension(st): Extension<Arc<ApiState>>, headers: HeaderMa
                 "device_id": r.try_get::<String, _>("device_id").unwrap_or_default(),
                 "uuid": r.try_get::<String, _>("uuid").unwrap_or_default(),
                 "username": r.try_get::<Option<String>, _>("username").ok().flatten(),
+                "owner_source": r.try_get::<String, _>("owner_source").unwrap_or_else(|_| "auto".to_string()),
                 "hostname": r.try_get::<String, _>("hostname").unwrap_or_default(),
                 "os": r.try_get::<String, _>("os").unwrap_or_default(),
                 "version": r.try_get::<String, _>("version").unwrap_or_default(),
@@ -2908,6 +2922,197 @@ async fn devices_list(Extension(st): Extension<Arc<ApiState>>, headers: HeaderMa
         StatusCode::OK,
         json!({ "ok": true, "now": t, "devices": devices, "relays": relays }),
     )
+}
+
+
+// --------------------- manual device binding (v50.1) ---------------------
+// An admin can bind a device row to an account by hand (console
+// device list, or the official client's `--assign` CLI below).
+// Manual binding only decides ownership: it issues no token, logs
+// nobody in, and bypasses no controlled-side password/confirmation.
+// owner_source='manual' wins over every automatic source (heartbeat
+// / sysinfo with a login token or a historical client_tokens row)
+// until an admin rebinds or unbinds; unbinding clears the owner and
+// restores automatic binding on the next heartbeat/sysinfo.
+
+/// A bind target must exist and not be disabled.
+async fn check_bind_target(
+    pool: &SqlitePool,
+    username: &str,
+) -> Result<(), (StatusCode, String)> {
+    let row = sqlx::query("select disabled from users where username=?")
+        .bind(username)
+        .fetch_optional(pool)
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    match row {
+        None => Err((StatusCode::NOT_FOUND, "用户不存在".to_string())),
+        Some(r) if r.try_get::<i64, _>("disabled").unwrap_or(0) != 0 => {
+            Err((StatusCode::BAD_REQUEST, "账号已被禁用".to_string()))
+        }
+        Some(_) => Ok(()),
+    }
+}
+
+/// Console: bind the exact (device_id, uuid) row to `username`, or
+/// unbind it when `username` is empty. Admin only; the device row
+/// must already exist (it appears via heartbeat/sysinfo) — no ID
+/// pre-binding from the console.
+async fn admin_device_owner(
+    Extension(st): Extension<Arc<ApiState>>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    body: String,
+) -> Response {
+    let u = match resolve_user(&st, &headers).await {
+        Some(u) => u,
+        None => return unauthorized(),
+    };
+    if !u.is_admin {
+        return forbidden();
+    }
+    let v = parse_body(&body);
+    let device_id = sfield(&v, "device_id");
+    let uuid = sfield(&v, "uuid");
+    let username = sfield(&v, "username");
+    if device_id.is_empty() || uuid.is_empty() {
+        return err_resp(StatusCode::BAD_REQUEST, "参数错误");
+    }
+    if !username.is_empty() {
+        if let Err((status, msg)) = check_bind_target(&st.pool, &username).await {
+            return err_resp(status, &msg);
+        }
+    }
+    let r = if username.is_empty() {
+        sqlx::query(
+            "update devices set username=null, owner_source='auto' where device_id=? and uuid=?",
+        )
+        .bind(&device_id)
+        .bind(&uuid)
+        .execute(&st.pool)
+        .await
+    } else {
+        sqlx::query(
+            "update devices set username=?, owner_source='manual' where device_id=? and uuid=?",
+        )
+        .bind(&username)
+        .bind(&device_id)
+        .bind(&uuid)
+        .execute(&st.pool)
+        .await
+    };
+    match r {
+        Ok(res) if res.rows_affected() > 0 => {
+            if username.is_empty() {
+                log_op(&st, &u.username, &addr.ip().to_string(), "device_unbind", &device_id)
+                    .await;
+            } else {
+                log_op(
+                    &st,
+                    &u.username,
+                    &addr.ip().to_string(),
+                    "device_bind",
+                    &format!("{device_id} -> {username}"),
+                )
+                .await;
+            }
+            jresp(StatusCode::OK, json!({ "ok": true }))
+        }
+        Ok(_) => err_resp(StatusCode::NOT_FOUND, "设备不存在"),
+        Err(e) => err_resp(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+    }
+}
+
+fn text_resp(status: StatusCode, msg: &str) -> Response {
+    (status, msg.to_string()).into_response()
+}
+
+/// Official client `--assign` compatibility (client 1.5.5:
+/// `rustdesk --assign --token <API token> --user_name <account>`,
+/// installed and run as admin/root). The client POSTs its own id +
+/// uuid to {api-server}/api/devices/cli with the token as Bearer and
+/// prints the response body verbatim ("Done!" when empty), so every
+/// reply here is short plain text and success is 200 with an empty
+/// body. Only an admin's rdt_ API token is accepted. Only user_name
+/// is supported: a request carrying any other assignment field
+/// (strategy_name, address_book_*, device_group_name, note,
+/// device_username, device_name) is rejected whole instead of
+/// silently reporting Done. A device row that does not exist yet is
+/// created as a placeholder (last_seen=0, never falsely online);
+/// the next heartbeat fills in the rest without touching the manual
+/// owner. An existing row keeps all its other fields.
+async fn devices_cli(
+    Extension(st): Extension<Arc<ApiState>>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    body: String,
+) -> Response {
+    match bearer(&headers) {
+        Some(tok) if tok.starts_with("rdt_") => {}
+        _ => return text_resp(StatusCode::UNAUTHORIZED, "需要管理员 API token"),
+    }
+    let u = match resolve_user(&st, &headers).await {
+        Some(u) => u,
+        None => return text_resp(StatusCode::UNAUTHORIZED, "API token 无效"),
+    };
+    if !u.is_admin {
+        return text_resp(StatusCode::FORBIDDEN, "需要管理员权限");
+    }
+    let v = parse_body(&body);
+    let obj = match v.as_object() {
+        Some(o) => o,
+        None => return text_resp(StatusCode::BAD_REQUEST, "参数错误"),
+    };
+    for key in obj.keys() {
+        if matches!(
+            key.as_str(),
+            "strategy_name"
+                | "device_group_name"
+                | "note"
+                | "device_username"
+                | "device_name"
+        ) || key.starts_with("address_book_")
+        {
+            return text_resp(
+                StatusCode::BAD_REQUEST,
+                &format!("不支持的字段: {key}"),
+            );
+        }
+    }
+    let device_id = jstr(&v, "id");
+    let uuid = sfield(&v, "uuid");
+    let username = sfield(&v, "user_name");
+    if device_id.is_empty() || uuid.is_empty() || username.is_empty() {
+        return text_resp(StatusCode::BAD_REQUEST, "参数错误");
+    }
+    if let Err((status, msg)) = check_bind_target(&st.pool, &username).await {
+        return text_resp(status, &msg);
+    }
+    let r = sqlx::query(
+        "insert into devices(device_id, uuid, username, owner_source, last_seen)
+         values(?, ?, ?, 'manual', 0)
+         on conflict(device_id, uuid) do update set
+           username=excluded.username, owner_source='manual'",
+    )
+    .bind(&device_id)
+    .bind(&uuid)
+    .bind(&username)
+    .execute(&st.pool)
+    .await;
+    match r {
+        Ok(_) => {
+            log_op(
+                &st,
+                &u.username,
+                &addr.ip().to_string(),
+                "device_bind",
+                &format!("{device_id} -> {username} (cli)"),
+            )
+            .await;
+            (StatusCode::OK, "").into_response()
+        }
+        Err(e) => text_resp(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+    }
 }
 
 // ------------------------------ connection audit (v40) ------------------------------
@@ -3058,42 +3263,163 @@ fn relay_ips_union(
     set
 }
 
-/// Cached relay IPs: (fetched_at, key, Some(set)) when the union
-/// resolved to at least one IP, None when both sources are
-/// empty/unresolvable (relay detection then reports unknown instead
-/// of guessing). Refreshed at most every 5 minutes for unchanged
-/// inputs; the key is (relay-servers, public_host), so an admin
-/// changing public_host in the console takes effect on the next
+/// One configured relay address for the audit「中继服务器」column:
+/// the display form (configured host:port) and every IP it stands
+/// for, so a session's relay IP can be shown as the configured
+/// address instead of a bare IP.
+#[derive(Clone)]
+struct RelayDisplay {
+    display: String,
+    ips: std::collections::HashSet<std::net::IpAddr>,
+}
+
+/// `host:port` display form; IPv6 literals are bracketed.
+fn relay_display_addr(host: &str, port: u16) -> String {
+    let host = host_part(host).trim();
+    let host = host
+        .strip_prefix('[')
+        .and_then(|h| h.strip_suffix(']'))
+        .unwrap_or(host);
+    match norm_ip(host) {
+        Some(ip) if ip.is_ipv6() => format!("[{}]:{port}", peer_ip_string(ip)),
+        _ => format!("{host}:{port}"),
+    }
+}
+
+/// Cached relay audit info: the relay-IP union for relayed/direct
+/// detection (Some(set), or None when both sources are
+/// empty/unresolvable — detection then reports unknown instead of
+/// guessing) plus the configured relay addresses for display.
+/// Refreshed at most every 5 minutes for unchanged inputs; the key
+/// covers relay-servers, public_host and the relay-node addresses,
+/// so an admin changing any of them takes effect on the next
 /// request instead of waiting out the TTL. A re-pointed relay
 /// domain takes up to 5 minutes to show up.
-static RELAY_IPS_CACHE: std::sync::OnceLock<
+static RELAY_AUDIT_CACHE: std::sync::OnceLock<
     std::sync::Mutex<
         Option<(
             std::time::Instant,
             String,
             Option<std::collections::HashSet<std::net::IpAddr>>,
+            Vec<RelayDisplay>,
         )>,
     >,
 > = std::sync::OnceLock::new();
 
-async fn relay_ips_cached(pool: &SqlitePool) -> Option<std::collections::HashSet<std::net::IpAddr>> {
+async fn relay_audit_info_cached(
+    pool: &SqlitePool,
+) -> (
+    Option<std::collections::HashSet<std::net::IpAddr>>,
+    Vec<RelayDisplay>,
+) {
     let relay_servers = crate::common::get_arg("relay-servers");
     let public_host = get_setting(pool, "public_host").await;
-    let key = format!("{relay_servers}\0{public_host}");
-    let cache = RELAY_IPS_CACHE.get_or_init(|| std::sync::Mutex::new(None));
+    // Relay nodes contribute display addresses only; the relayed /
+    // direct signal stays the relay-servers + public_host union.
+    let node_rows = sqlx::query(
+        "select address, public_ip, last_ip, listen_port, config_json, rotation_entry \
+         from relay_nodes order by id",
+    )
+    .fetch_all(pool)
+    .await
+    .unwrap_or_default();
+    let nodes: Vec<(String, String, String, i64, String, String)> = node_rows
+        .iter()
+        .map(|r| {
+            (
+                r.try_get::<String, _>("address").unwrap_or_default(),
+                r.try_get::<String, _>("public_ip").unwrap_or_default(),
+                r.try_get::<String, _>("last_ip").unwrap_or_default(),
+                r.try_get::<i64, _>("listen_port").unwrap_or(0),
+                r.try_get::<String, _>("config_json").unwrap_or_default(),
+                r.try_get::<String, _>("rotation_entry").unwrap_or_default(),
+            )
+        })
+        .collect();
+    let key = format!("{relay_servers}\0{public_host}\0{nodes:?}");
+    let cache = RELAY_AUDIT_CACHE.get_or_init(|| std::sync::Mutex::new(None));
     let mut guard = match cache.lock() {
         Ok(g) => g,
         Err(p) => p.into_inner(),
     };
-    if let Some((at, k, ips)) = guard.as_ref() {
+    if let Some((at, k, ips, displays)) = guard.as_ref() {
         if *k == key && at.elapsed() < std::time::Duration::from_secs(300) {
-            return ips.clone();
+            return (ips.clone(), displays.clone());
         }
     }
     let set = relay_ips_union(&relay_servers, &public_host);
-    let out = if set.is_empty() { None } else { Some(set) };
-    *guard = Some((std::time::Instant::now(), key, out.clone()));
-    out
+    let ips = if set.is_empty() { None } else { Some(set) };
+    // Display sources in priority order: rotation entries, relay
+    // nodes, then the server's own public host.
+    let mut displays: Vec<RelayDisplay> = Vec::new();
+    let mut push_display = |display: String, ips: std::collections::HashSet<IpAddr>| {
+        if !displays.iter().any(|d: &RelayDisplay| d.display == display) {
+            displays.push(RelayDisplay { display, ips });
+        }
+    };
+    for entry in relay_servers.split(',') {
+        let entry = entry.trim();
+        if entry.is_empty() {
+            continue;
+        }
+        let port = port_suffix(entry).unwrap_or(DEFAULT_RELAY_PORT);
+        push_display(relay_display_addr(entry, port), resolve_relay_ips(entry));
+    }
+    for (address, public_ip, last_ip, listen_port, cfg, rotation_entry) in &nodes {
+        let Some(host) = resolve_rotation_host(address, public_ip, last_ip) else {
+            continue;
+        };
+        let mut node_ips = resolve_relay_ips(address);
+        node_ips.extend(resolve_relay_ips(rotation_entry));
+        for ip in [public_ip, last_ip] {
+            if let Some(ip) = norm_ip(ip) {
+                node_ips.insert(ip);
+            }
+        }
+        let port = relay_node_port(*listen_port, cfg);
+        push_display(relay_display_addr(&host, port), node_ips);
+    }
+    let host = host_part(&public_host);
+    if !host.is_empty() {
+        push_display(
+            relay_display_addr(host, relay_port(&relay_servers)),
+            resolve_relay_ips(host),
+        );
+    }
+    *guard = Some((
+        std::time::Instant::now(),
+        key,
+        ips.clone(),
+        displays.clone(),
+    ));
+    (ips, displays)
+}
+
+/// The「中继服务器」cell for one session: for a relayed session, the
+/// configured host:port whose addresses contain the session IP, or
+/// the raw IP when no configured relay matches; direct and unknown
+/// sessions show '—'.
+fn relay_server_display(
+    ip: &str,
+    relayed: Option<bool>,
+    displays: &[RelayDisplay],
+) -> String {
+    if relayed != Some(true) {
+        return "—".to_string();
+    }
+    if let Some(addr) = norm_ip(ip) {
+        for d in displays {
+            if d.ips.contains(&addr) {
+                return d.display.clone();
+            }
+        }
+    }
+    let ip = ip.trim();
+    if ip.is_empty() {
+        "—".to_string()
+    } else {
+        ip.to_string()
+    }
 }
 
 /// Relay or direct, from the 'new' event's IP: for a relayed session
@@ -3132,6 +3458,9 @@ struct AuditSessionRow {
     controller_name: String,
     controller_username: Option<String>,
     relayed: Option<bool>,
+    /// Configured relay host:port for a relayed session (raw IP when
+    /// unmatched), '—' for direct/unknown. See relay_server_display.
+    relay_server: String,
     conn_type: String,
 }
 
@@ -3314,7 +3643,7 @@ async fn audit_session_rows_range(
         let ended_at = r.try_get::<i64, _>("ended_at").unwrap_or(0);
         stale.insert((device_id, conn_id), ended_at);
     }
-    let relay_ips = relay_ips_cached(pool).await;
+    let (relay_ips, relay_displays) = relay_audit_info_cached(pool).await;
     let t = now();
     let mut out: Vec<AuditSessionRow> = groups
         .into_iter()
@@ -3355,8 +3684,10 @@ async fn audit_session_rows_range(
                     }
                 }
             }
+            let relayed = relayed_for_ip(&acc.ip, &relay_ips);
             AuditSessionRow {
-                relayed: relayed_for_ip(&acc.ip, &relay_ips),
+                relay_server: relay_server_display(&acc.ip, relayed, &relay_displays),
+                relayed,
                 device_id,
                 controlled_hostname,
                 controlled_username,
@@ -3405,6 +3736,7 @@ fn audit_session_json(r: &AuditSessionRow) -> Value {
         "controller_name": r.controller_name,
         "controller_username": r.controller_username,
         "relayed": r.relayed,
+        "relay_server": r.relay_server,
         "conn_type": r.conn_type,
     })
 }
@@ -4251,6 +4583,7 @@ async fn audit_export(
                 "controller_username".into(),
                 "controller_ip".into(),
                 "relayed".into(),
+                "relay_server".into(),
                 "duration_sec".into(),
                 "conn_type".into(),
             ]));
@@ -4277,6 +4610,7 @@ async fn audit_export(
                         Some(false) => "direct".to_string(),
                         None => String::new(),
                     },
+                    r.relay_server.clone(),
                     r.ended_at
                         .map(|e| (e - r.started_at).to_string())
                         .unwrap_or_default(),
@@ -5230,6 +5564,7 @@ fn resolve_latest(custom: &str) -> Result<(String, u64), String> {
 struct ClientDownload {
     id: &'static str,
     name: &'static str,
+    name_en: &'static str,
     file: String,
     url: String,
 }
@@ -5255,22 +5590,69 @@ const LOGO_PNG: &[u8] = include_bytes!("../ui/icons/console-favicon-512.png");
 /// font CDN being reachable from the deployment network.
 const MANROPE_WOFF2: &[u8] = include_bytes!("../ui/fonts/manrope.woff2");
 
-/// (id, display name, filename suffix) for the other-platform downloads,
-/// in display order. Suffixes are matched against the release's actual
-/// asset names with a `rustdesk-{version}-` prefix (verified against the
-/// real 1.5.3 asset list). Windows is deliberately absent: generated
-/// clients are the Windows path.
-const CLIENT_DOWNLOAD_SUFFIXES: &[(&str, &str, &str)] = &[
-    ("macos-x64", "macOS（Intel）", "x86_64.dmg"),
-    ("macos-arm64", "macOS（Apple 芯片）", "aarch64.dmg"),
-    ("linux-deb-x64", "Linux x86_64（.deb）", "x86_64.deb"),
-    ("linux-deb-arm64", "Linux ARM64（.deb）", "aarch64.deb"),
-    ("linux-appimage-x64", "Linux x86_64（AppImage）", "x86_64.AppImage"),
-    ("linux-appimage-arm64", "Linux ARM64（AppImage）", "aarch64.AppImage"),
-    ("android-arm64", "Android（arm64）", "aarch64-signed.apk"),
-    ("android-x64", "Android（x86_64）", "x86_64-signed.apk"),
-    ("android-armv7", "Android（armv7）", "armv7-signed.apk"),
-    ("android-universal", "Android（通用）", "universal-signed.apk"),
+/// (id, Chinese display name, English display name, filename suffix)
+/// for the other-platform downloads, in display order. Suffixes are
+/// matched against the release's actual asset names with a
+/// `rustdesk-{version}-` prefix (verified against the real 1.5.3 asset
+/// list). Windows is deliberately absent: generated clients are the
+/// Windows path. Both names ship to the console, which picks by UI
+/// language — the English names must stay free of Chinese text.
+const CLIENT_DOWNLOAD_SUFFIXES: &[(&str, &str, &str, &str)] = &[
+    ("macos-x64", "macOS（Intel）", "macOS (Intel)", "x86_64.dmg"),
+    (
+        "macos-arm64",
+        "macOS（Apple 芯片）",
+        "macOS (Apple Silicon)",
+        "aarch64.dmg",
+    ),
+    (
+        "linux-deb-x64",
+        "Linux x86_64（.deb）",
+        "Linux x86_64 (.deb)",
+        "x86_64.deb",
+    ),
+    (
+        "linux-deb-arm64",
+        "Linux ARM64（.deb）",
+        "Linux ARM64 (.deb)",
+        "aarch64.deb",
+    ),
+    (
+        "linux-appimage-x64",
+        "Linux x86_64（AppImage）",
+        "Linux x86_64 (AppImage)",
+        "x86_64.AppImage",
+    ),
+    (
+        "linux-appimage-arm64",
+        "Linux ARM64（AppImage）",
+        "Linux ARM64 (AppImage)",
+        "aarch64.AppImage",
+    ),
+    (
+        "android-arm64",
+        "Android（arm64）",
+        "Android (arm64)",
+        "aarch64-signed.apk",
+    ),
+    (
+        "android-x64",
+        "Android（x86_64）",
+        "Android (x86_64)",
+        "x86_64-signed.apk",
+    ),
+    (
+        "android-armv7",
+        "Android（armv7）",
+        "Android (armv7)",
+        "armv7-signed.apk",
+    ),
+    (
+        "android-universal",
+        "Android（通用）",
+        "Android (Universal)",
+        "universal-signed.apk",
+    ),
 ];
 
 /// Pick the other-platform downloads out of a releases/latest JSON
@@ -5287,7 +5669,7 @@ fn parse_client_downloads(v: &Value) -> Result<(String, Vec<ClientDownload>), St
     let assets = v.get("assets").and_then(|a| a.as_array());
     let mut out: Vec<ClientDownload> = Vec::new();
     // Iterate the table in display order so the list is stable.
-    for (id, name, suffix) in CLIENT_DOWNLOAD_SUFFIXES {
+    for (id, name, name_en, suffix) in CLIENT_DOWNLOAD_SUFFIXES {
         let file = format!("{prefix}{suffix}");
         let mut url = String::new();
         if let Some(assets) = assets {
@@ -5308,6 +5690,7 @@ fn parse_client_downloads(v: &Value) -> Result<(String, Vec<ClientDownload>), St
         out.push(ClientDownload {
             id,
             name,
+            name_en,
             file,
             url,
         });
@@ -6804,6 +7187,7 @@ async fn client_downloads(
             json!({
                 "id": d.id,
                 "name": d.name,
+                "name_en": d.name_en,
                 "file": d.file,
                 "url": d.url,
                 "mirrors": mirrors,
@@ -6813,6 +7197,7 @@ async fn client_downloads(
     platforms.push(json!({
         "id": "ios",
         "name": "iOS",
+        "name_en": "iOS",
         "file": "",
         "url": IOS_APP_STORE_URL,
         "mirrors": [],
@@ -7542,6 +7927,90 @@ fn rotation_entries_match(a: &str, b: &str) -> bool {
     }
 }
 
+/// Resolved IPs per normalized rotation host, for domain/IP
+/// equivalence checks. A host mapped to an empty set failed (or
+/// timed out) resolving: matching then falls back to the string
+/// comparison above.
+type ResolvedHosts = HashMap<String, std::collections::HashSet<IpAddr>>;
+
+/// The IP set a normalized host stands for: itself for an IP literal,
+/// its resolved addresses for a domain (empty when unresolved).
+fn rotation_host_ips(
+    host: &str,
+    resolved: &ResolvedHosts,
+) -> std::collections::HashSet<IpAddr> {
+    match norm_ip(host) {
+        Some(ip) => std::collections::HashSet::from([ip]),
+        None => resolved.get(host).cloned().unwrap_or_default(),
+    }
+}
+
+/// `rotation_entries_match`, plus domain/IP equivalence: same port
+/// and intersecting resolved IP sets also name the same relay (a
+/// relay listed once by domain and once by its own public IP is one
+/// relay, not two rotation seats). Different ports never match.
+fn rotation_entries_match_with(a: &str, b: &str, resolved: &ResolvedHosts) -> bool {
+    if rotation_entries_match(a, b) {
+        return true;
+    }
+    let (Some((ha, pa)), Some((hb, pb))) =
+        (normalize_rotation_entry(a), normalize_rotation_entry(b))
+    else {
+        return false;
+    };
+    if pa != pb {
+        return false;
+    }
+    let ips_a = rotation_host_ips(&ha, resolved);
+    !ips_a.is_empty() && !ips_a.is_disjoint(&rotation_host_ips(&hb, resolved))
+}
+
+/// Resolve the domain hosts among `entries` plus `extra` entries
+/// into `resolved`, concurrently and with a per-host timeout, so a
+/// slow DNS answer cannot stall the rotation request. IP literals
+/// need no lookup; failures and timeouts record an empty set (the
+/// string-match fallback then decides).
+async fn resolve_rotation_hosts(
+    entries: &[String],
+    extra: &[&str],
+    resolved: &mut ResolvedHosts,
+) {
+    let mut hosts: Vec<String> = Vec::new();
+    for entry in entries.iter().map(|e| e.as_str()).chain(extra.iter().copied()) {
+        if let Some((host, _)) = normalize_rotation_entry(entry) {
+            if norm_ip(&host).is_none()
+                && !resolved.contains_key(&host)
+                && !hosts.contains(&host)
+            {
+                hosts.push(host);
+            }
+        }
+    }
+    let mut set = tokio::task::JoinSet::new();
+    for host in hosts {
+        set.spawn(async move {
+            let lookup = tokio::net::lookup_host((host.as_str(), 0));
+            let ips = match tokio::time::timeout(
+                std::time::Duration::from_secs(2),
+                lookup,
+            )
+            .await
+            {
+                Ok(Ok(addrs)) => addrs
+                    .filter_map(|a| norm_ip(&a.ip().to_string()))
+                    .collect(),
+                _ => std::collections::HashSet::new(),
+            };
+            (host, ips)
+        });
+    }
+    while let Some(done) = set.join_next().await {
+        if let Ok((host, ips)) = done {
+            resolved.insert(host, ips);
+        }
+    }
+}
+
 /// Remove a node's rotation entries from the list: the stored entry
 /// (exact or normalized match) and, as a fallback for nodes added
 /// before v46.2, the entry resolved from its current addresses.
@@ -7552,13 +8021,27 @@ fn remove_rotation_entries(
     stored: &str,
     candidate: Option<&str>,
 ) -> (Vec<String>, bool) {
+    remove_rotation_entries_with(entries, stored, candidate, &ResolvedHosts::new())
+}
+
+/// `remove_rotation_entries` with domain/IP equivalence, so removing
+/// a node clears both spellings of the same relay.
+fn remove_rotation_entries_with(
+    entries: &[String],
+    stored: &str,
+    candidate: Option<&str>,
+    resolved: &ResolvedHosts,
+) -> (Vec<String>, bool) {
     let stored = stored.trim();
     let mut removed = false;
     let kept: Vec<String> = entries
         .iter()
         .filter(|e| {
-            let drop = (!stored.is_empty() && rotation_entries_match(e, stored))
-                || candidate.map(|c| rotation_entries_match(e, c)).unwrap_or(false);
+            let drop = (!stored.is_empty()
+                && rotation_entries_match_with(e, stored, resolved))
+                || candidate
+                    .map(|c| rotation_entries_match_with(e, c, resolved))
+                    .unwrap_or(false);
             if drop {
                 removed = true;
             }
@@ -7573,10 +8056,22 @@ fn remove_rotation_entries(
 /// console's management view): the stored entry, or the entry
 /// resolved from its current addresses.
 fn node_in_rotation(stored: &str, candidate: Option<&str>, env_entries: &[String]) -> bool {
+    node_in_rotation_with(stored, candidate, env_entries, &ResolvedHosts::new())
+}
+
+/// `node_in_rotation` with domain/IP equivalence.
+fn node_in_rotation_with(
+    stored: &str,
+    candidate: Option<&str>,
+    env_entries: &[String],
+    resolved: &ResolvedHosts,
+) -> bool {
     let stored = stored.trim();
     env_entries.iter().any(|e| {
-        (!stored.is_empty() && rotation_entries_match(e, stored))
-            || candidate.map(|c| rotation_entries_match(e, c)).unwrap_or(false)
+        (!stored.is_empty() && rotation_entries_match_with(e, stored, resolved))
+            || candidate
+                .map(|c| rotation_entries_match_with(e, c, resolved))
+                .unwrap_or(false)
     })
 }
 
@@ -8224,7 +8719,21 @@ async fn relays_detail(
             Vec::new()
         }
     };
-    node["in_rotation"] = json!(node_in_rotation(&stored, candidate.as_deref(), &env_entries));
+    // Domain/IP equivalence: a node listed by its public IP while its
+    // address is a domain (or the reverse) is still in rotation.
+    let mut resolved = ResolvedHosts::new();
+    resolve_rotation_hosts(
+        &env_entries,
+        &[stored.as_str(), candidate.as_deref().unwrap_or("")],
+        &mut resolved,
+    )
+    .await;
+    node["in_rotation"] = json!(node_in_rotation_with(
+        &stored,
+        candidate.as_deref(),
+        &env_entries,
+        &resolved
+    ));
     node["rotation_entry"] = json!(stored);
     jresp(StatusCode::OK, json!({ "ok": true, "node": node }))
 }
@@ -8277,13 +8786,22 @@ async fn relays_rotation(
     // the node may have been added while its address was public.
     let candidate = resolve_rotation_host(&address, &public_ip, &last_ip)
         .map(|h| build_rotation_entry(&h, port));
+    // Domain/IP equivalence for every match below: the same relay
+    // listed by domain and by its public IP is one rotation seat.
+    let mut resolved = ResolvedHosts::new();
+    resolve_rotation_hosts(
+        &entries,
+        &[stored.as_str(), candidate.as_deref().unwrap_or("")],
+        &mut resolved,
+    )
+    .await;
     if want {
         // Already in the list under the stored entry: no-op even when
         // the node's current address would no longer validate.
         if !stored.trim().is_empty() {
             if let Some(in_file) = entries
                 .iter()
-                .find(|e| rotation_entries_match(e, &stored))
+                .find(|e| rotation_entries_match_with(e, &stored, &resolved))
             {
                 return jresp(
                     StatusCode::OK,
@@ -8299,9 +8817,13 @@ async fn relays_rotation(
             Err(e) => return err_resp(StatusCode::BAD_REQUEST, &e),
         };
         // Already in the list under the resolved entry (e.g. added by
-        // hand before v46.2): no-op, but remember the spelling
-        // actually in the file so removal later deletes exactly that.
-        if let Some(in_file) = entries.iter().find(|e| rotation_entries_match(e, &entry)) {
+        // hand before v46.2, or under the domain/IP other spelling):
+        // no-op, but remember the spelling actually in the file.
+        resolve_rotation_hosts(&[], &[entry.as_str()], &mut resolved).await;
+        if let Some(in_file) = entries
+            .iter()
+            .find(|e| rotation_entries_match_with(e, &entry, &resolved))
+        {
             let in_file = in_file.clone();
             if in_file != stored {
                 if let Err(e) = sqlx::query("update relay_nodes set rotation_entry=? where id=?")
@@ -8343,7 +8865,9 @@ async fn relays_rotation(
             }),
         )
     } else {
-        let (next, removed) = remove_rotation_entries(&entries, &stored, candidate.as_deref());
+        // Both spellings (domain + its IP) go together.
+        let (next, removed) =
+            remove_rotation_entries_with(&entries, &stored, candidate.as_deref(), &resolved);
         if !removed {
             return jresp(
                 StatusCode::OK,
@@ -8424,8 +8948,20 @@ async fn relays_delete(
                 let env_path = server_env_path(&st.exe_dir);
                 match read_relay_servers_env(&env_path) {
                     Ok(entries) => {
-                        let (next, removed) =
-                            remove_rotation_entries(&entries, &stored, candidate.as_deref());
+                        // Both spellings (domain + its IP) go together.
+                        let mut resolved = ResolvedHosts::new();
+                        resolve_rotation_hosts(
+                            &entries,
+                            &[stored.as_str(), candidate.as_deref().unwrap_or("")],
+                            &mut resolved,
+                        )
+                        .await;
+                        let (next, removed) = remove_rotation_entries_with(
+                            &entries,
+                            &stored,
+                            candidate.as_deref(),
+                            &resolved,
+                        );
                         if removed {
                             match apply_relay_servers(&env_path, &next) {
                                 Ok((_, true)) => {}
@@ -8569,6 +9105,7 @@ fn build_router_part(state: Arc<ApiState>, part: RouterPart) -> Router {
             .route("/api/heartbeat", post(heartbeat))
             .route("/api/sysinfo", post(sysinfo))
             .route("/api/sysinfo_ver", post(sysinfo_ver).get(sysinfo_ver))
+            .route("/api/devices/cli", post(devices_cli))
             .route("/api/device-group/accessible", get(device_group_accessible))
             .route("/api/users", get(client_users))
             .route("/api/peers", get(client_peers))
@@ -8605,6 +9142,7 @@ fn build_router_part(state: Arc<ApiState>, part: RouterPart) -> Router {
             .route("/api/admin/users/:name/password", post(admin_user_password))
             .route("/api/admin/users/:name/:action", post(admin_user_action))
             .route("/api/devices", get(devices_list))
+            .route("/api/admin/devices/owner", post(admin_device_owner))
             .route("/api/audit/sessions", get(audit_sessions))
             .route("/api/audit/files", get(audit_files))
             .route("/api/audit/alarms", get(audit_alarms))
@@ -9834,6 +10372,15 @@ mod tests {
         assert_eq!(downloads[0].url, "https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.dmg");
         assert_eq!(downloads[2].file, "rustdesk-1.5.3-x86_64.deb");
         assert_eq!(downloads[9].file, "rustdesk-1.5.3-universal-signed.apk");
+        // Display names ship in both languages; Chinese unchanged,
+        // English free of Chinese text (incl. fullwidth parens).
+        assert_eq!(downloads[1].name, "macOS（Apple 芯片）");
+        assert_eq!(downloads[1].name_en, "macOS (Apple Silicon)");
+        assert_eq!(downloads[9].name, "Android（通用）");
+        assert_eq!(downloads[9].name_en, "Android (Universal)");
+        assert!(downloads
+            .iter()
+            .all(|d| d.name_en.is_ascii() && !d.name_en.is_empty()));
         // The unattended-wayland and sciter debs must not have matched.
         assert!(downloads
             .iter()
@@ -10292,6 +10839,96 @@ mod tests {
         assert!(!node_in_rotation("", Some("other.example.com"), &entries));
         assert!(!node_in_rotation("", None, &entries));
         assert!(!node_in_rotation("relay.example.com", None, &[]));
+    }
+
+    #[test]
+    fn rotation_domain_ip_equivalence() {
+        // relay.example.com resolves to 203.0.113.7 (fabricated: the
+        // match logic takes the resolved map, no live DNS in tests).
+        let mut resolved = ResolvedHosts::new();
+        resolved.insert(
+            "relay.example.com".to_string(),
+            std::collections::HashSet::from(["203.0.113.7".parse().unwrap()]),
+        );
+        // Domain and its IP, same (default) port: same relay.
+        assert!(rotation_entries_match_with(
+            "relay.example.com",
+            "203.0.113.7",
+            &resolved
+        ));
+        assert!(rotation_entries_match_with(
+            "203.0.113.7:21117",
+            "RELAY.example.com",
+            &resolved
+        ));
+        // Different port: not equivalent, even for the same host.
+        assert!(!rotation_entries_match_with(
+            "relay.example.com:22000",
+            "203.0.113.7",
+            &resolved
+        ));
+        assert!(!rotation_entries_match_with(
+            "relay.example.com",
+            "203.0.113.7:22000",
+            &resolved
+        ));
+        // A different IP is a different relay.
+        assert!(!rotation_entries_match_with(
+            "relay.example.com",
+            "203.0.113.8",
+            &resolved
+        ));
+        // Resolution failure (empty set / absent host): fall back to
+        // string matching — domain vs IP no longer matches, the
+        // identical spelling still does.
+        let mut failed = ResolvedHosts::new();
+        failed.insert(
+            "relay.example.com".to_string(),
+            std::collections::HashSet::new(),
+        );
+        assert!(!rotation_entries_match_with(
+            "relay.example.com",
+            "203.0.113.7",
+            &failed
+        ));
+        assert!(rotation_entries_match_with(
+            "relay.example.com",
+            "relay.example.com:21117",
+            &failed
+        ));
+        assert!(!rotation_entries_match_with(
+            "relay.example.com",
+            "203.0.113.7",
+            &ResolvedHosts::new()
+        ));
+        // Removal clears both spellings, keeps other relays and the
+        // same host on a different port.
+        let entries = vec![
+            "27.45.254.164".to_string(),
+            "relay.example.com".to_string(),
+            "203.0.113.7".to_string(),
+            "relay.example.com:22000".to_string(),
+        ];
+        let (kept, removed) =
+            remove_rotation_entries_with(&entries, "relay.example.com", None, &resolved);
+        assert!(removed);
+        assert_eq!(kept, vec!["27.45.254.164", "relay.example.com:22000"]);
+        // Same via the candidate spelling alone (no stored entry).
+        let (kept, removed) = remove_rotation_entries_with(
+            &entries,
+            "",
+            Some("203.0.113.7"),
+            &resolved,
+        );
+        assert!(removed);
+        assert_eq!(kept, vec!["27.45.254.164", "relay.example.com:22000"]);
+        // In-rotation judgement sees the other spelling too.
+        assert!(node_in_rotation_with(
+            "relay.example.com",
+            None,
+            &["203.0.113.7".to_string()],
+            &resolved
+        ));
     }
 
     // ---- v39: admin create-user (issue #6) ----
@@ -10961,6 +11598,13 @@ mod tests {
                 let (s, b, _) = audit_export_call(&st, v39_sid_headers(&admin_sid), q).await;
                 assert_eq!(s, StatusCode::OK, "{t}");
                 assert!(b.len() > 10, "{t} csv too small");
+                if t == "conn" {
+                    // relay_server column rides along; no relay config
+                    // in the test env, so the cell is '—'.
+                    let text = String::from_utf8_lossy(&b).to_string();
+                    assert!(text.contains("relayed,relay_server"), "csv header: {text}");
+                    assert!(text.contains(",—,"), "csv relay_server cell: {text}");
+                }
             }
             // Carol sees nothing: her file export has only the header.
             let carol_sid = new_web_session(&st, "carol").await.expect("carol sid");
@@ -11148,6 +11792,56 @@ mod tests {
         assert_eq!(relayed_for_ip("203.0.113.1", &None), None);
         assert!(resolve_relay_ips("").is_empty());
         assert!(resolve_relay_ips("   ").is_empty());
+    }
+
+    #[test]
+    fn relay_server_display_matching() {
+        // Configured relays as relay_audit_info_cached builds them:
+        // a rotation domain, a relay node, the public host.
+        let displays = vec![
+            RelayDisplay {
+                display: relay_display_addr("relay.example.com", 21117),
+                ips: std::collections::HashSet::from([
+                    "203.0.113.7".parse().unwrap()
+                ]),
+            },
+            RelayDisplay {
+                display: relay_display_addr("198.51.100.2", 22000),
+                ips: std::collections::HashSet::from([
+                    "198.51.100.2".parse().unwrap()
+                ]),
+            },
+            RelayDisplay {
+                display: relay_display_addr("192.0.2.1", 21117),
+                ips: std::collections::HashSet::from(["192.0.2.1".parse().unwrap()]),
+            },
+        ];
+        // Relayed + matched: configured host:port, not the bare IP.
+        assert_eq!(
+            relay_server_display("203.0.113.7", Some(true), &displays),
+            "relay.example.com:21117"
+        );
+        assert_eq!(
+            relay_server_display("198.51.100.2", Some(true), &displays),
+            "198.51.100.2:22000"
+        );
+        assert_eq!(
+            relay_server_display("::ffff:192.0.2.1", Some(true), &displays),
+            "192.0.2.1:21117"
+        );
+        // Relayed but no configured relay matches: raw IP.
+        assert_eq!(
+            relay_server_display("203.0.113.99", Some(true), &displays),
+            "203.0.113.99"
+        );
+        // Direct and unknown: '—', even if the IP happens to match.
+        assert_eq!(relay_server_display("192.0.2.55", Some(false), &displays), "—");
+        assert_eq!(relay_server_display("203.0.113.7", None, &displays), "—");
+        // IPv6 display form is bracketed.
+        assert_eq!(
+            relay_display_addr("[2001:db8::1]:21117", 21117),
+            "[2001:db8::1]:21117"
+        );
     }
 
     #[test]
@@ -11608,6 +12302,7 @@ mod tests {
             let rows = audit_session_rows(&st.pool, None).await.expect("assemble");
             assert_eq!(rows.len(), 2);
             assert!(rows.iter().all(|r| r.relayed.is_none()));
+            assert!(rows.iter().all(|r| r.relay_server == "—"));
             // public_host set to the relay IP: the session whose
             // new-event IP matches is relayed, the other is direct.
             set_setting(&st.pool, "public_host", "203.0.113.1")
@@ -11616,8 +12311,15 @@ mod tests {
             let rows = audit_session_rows(&st.pool, None).await.expect("assemble");
             let relayed = rows.iter().find(|r| r.conn_id == 7).expect("relayed");
             assert_eq!(relayed.relayed, Some(true));
+            // public_host match shows the configured host:port.
+            assert_eq!(relayed.relay_server, "203.0.113.1:21117");
+            assert_eq!(
+                audit_session_json(relayed)["relay_server"],
+                "203.0.113.1:21117"
+            );
             let direct = rows.iter().find(|r| r.conn_id == 8).expect("direct");
             assert_eq!(direct.relayed, Some(false));
+            assert_eq!(direct.relay_server, "—");
             let _ = std::fs::remove_file(&path);
         });
     }
@@ -12430,6 +13132,398 @@ mod tests {
                 "auth pages must use the logo image"
             );
         }
+    }
+
+    // ---- v50.1: manual device binding (console + --assign CLI) ----
+
+    fn v501_bearer_headers(token: &str) -> HeaderMap {
+        let mut h = HeaderMap::new();
+        if let Ok(v) = format!("Bearer {token}").parse::<header::HeaderValue>() {
+            h.insert(header::AUTHORIZATION, v);
+        }
+        h
+    }
+
+    async fn v501_bind_call(st: &Arc<ApiState>, headers: HeaderMap, body: &str) -> StatusCode {
+        admin_device_owner(
+            Extension(st.clone()),
+            ConnectInfo(SocketAddr::from(([127, 0, 0, 1], 54321))),
+            headers,
+            body.to_string(),
+        )
+        .await
+        .status()
+    }
+
+    async fn v501_cli_call(
+        st: &Arc<ApiState>,
+        headers: HeaderMap,
+        body: &str,
+    ) -> (StatusCode, String) {
+        let resp = devices_cli(
+            Extension(st.clone()),
+            ConnectInfo(SocketAddr::from(([127, 0, 0, 1], 54321))),
+            headers,
+            body.to_string(),
+        )
+        .await;
+        let status = resp.status();
+        let bytes = hyper::body::to_bytes(resp.into_body())
+            .await
+            .unwrap_or_default();
+        (status, String::from_utf8_lossy(&bytes).to_string())
+    }
+
+    /// (username, owner_source, last_seen, hostname) of one exact row.
+    async fn v501_device(
+        st: &Arc<ApiState>,
+        id: &str,
+        uuid: &str,
+    ) -> Option<(Option<String>, String, i64, String)> {
+        let row = sqlx::query(
+            "select username, owner_source, last_seen, hostname from devices where device_id=? and uuid=?",
+        )
+        .bind(id)
+        .bind(uuid)
+        .fetch_optional(&st.pool)
+        .await
+        .expect("device query")?;
+        Some((
+            row.try_get::<Option<String>, _>("username").ok().flatten(),
+            row.try_get::<String, _>("owner_source").unwrap_or_default(),
+            row.try_get::<i64, _>("last_seen").unwrap_or(-1),
+            row.try_get::<String, _>("hostname").unwrap_or_default(),
+        ))
+    }
+
+    async fn v501_api_token(st: &Arc<ApiState>, username: &str) -> String {
+        let token = format!("rdt_{}", rand_hex(16));
+        sqlx::query(
+            "insert into api_tokens(username, name, token_hash, created_at) values(?, 'test', ?, ?)",
+        )
+        .bind(username)
+        .bind(sha256_hex(token.as_bytes()))
+        .bind(now())
+        .execute(&st.pool)
+        .await
+        .expect("api token");
+        token
+    }
+
+    #[test]
+    fn manual_bind_survives_auto_sources_and_unbind_restores() {
+        v39_block(async {
+            let (st, path) = v39_test_state("v501-manual").await;
+            create_user(&st.pool, "admin", "admin123").await.expect("admin");
+            create_user(&st.pool, "alice", "alice123").await.expect("alice");
+            create_user(&st.pool, "bob", "bob12345").await.expect("bob");
+            let admin_sid = new_web_session(&st, "admin").await.expect("admin sid");
+            // Unlogged device appears via heartbeat, unbound + auto.
+            heartbeat_call(&st, "{\"id\":\"111\",\"uuid\":\"uuid1\"}").await;
+            let d = v501_device(&st, "111", "uuid1").await.expect("row");
+            assert_eq!(d.0, None);
+            assert_eq!(d.1, "auto");
+            // Admin binds it to alice by hand.
+            let status = v501_bind_call(
+                &st,
+                v39_sid_headers(&admin_sid),
+                "{\"device_id\":\"111\",\"uuid\":\"uuid1\",\"username\":\"alice\"}",
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK);
+            let d = v501_device(&st, "111", "uuid1").await.expect("row");
+            assert_eq!(d.0.as_deref(), Some("alice"));
+            assert_eq!(d.1, "manual");
+            assert_eq!(
+                v39_count(&st.pool, "select count(*) as c from op_log where action=?", "device_bind").await,
+                1
+            );
+            // devices_list exposes owner_source.
+            let resp = devices_list(Extension(st.clone()), v39_sid_headers(&admin_sid)).await;
+            let bytes = hyper::body::to_bytes(resp.into_body()).await.unwrap_or_default();
+            let v: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+            assert_eq!(v["devices"][0]["owner_source"], "manual");
+            // Bob logs in on the device: his token (live, then
+            // historical) must not steal the manual binding, via
+            // heartbeat or sysinfo.
+            let bob_tok = issue_client_token(&st, "bob", "111", "uuid1")
+                .await
+                .expect("bob token");
+            heartbeat(
+                Extension(st.clone()),
+                v501_bearer_headers(&bob_tok),
+                "{\"id\":\"111\",\"uuid\":\"uuid1\"}".to_string(),
+            )
+            .await;
+            sysinfo(
+                Extension(st.clone()),
+                v501_bearer_headers(&bob_tok),
+                "{\"id\":\"111\",\"uuid\":\"uuid1\",\"hostname\":\"host-111\",\"os\":\"windows\",\"username\":\"osuser\",\"version\":\"1.5.5\"}".to_string(),
+            )
+            .await;
+            heartbeat_call(&st, "{\"id\":\"111\",\"uuid\":\"uuid1\"}").await;
+            let d = v501_device(&st, "111", "uuid1").await.expect("row");
+            assert_eq!(d.0.as_deref(), Some("alice"), "manual owner survives");
+            assert_eq!(d.1, "manual");
+            assert_eq!(d.3, "host-111", "sysinfo still fills other fields");
+            // Unbind: owner cleared, automatic binding restored —
+            // the next unauthenticated heartbeat rebinds via bob's
+            // historical client token.
+            let status = v501_bind_call(
+                &st,
+                v39_sid_headers(&admin_sid),
+                "{\"device_id\":\"111\",\"uuid\":\"uuid1\",\"username\":\"\"}",
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK);
+            let d = v501_device(&st, "111", "uuid1").await.expect("row");
+            assert_eq!(d.0, None);
+            assert_eq!(d.1, "auto");
+            assert_eq!(
+                v39_count(&st.pool, "select count(*) as c from op_log where action=?", "device_unbind").await,
+                1
+            );
+            heartbeat_call(&st, "{\"id\":\"111\",\"uuid\":\"uuid1\"}").await;
+            let d = v501_device(&st, "111", "uuid1").await.expect("row");
+            assert_eq!(d.0.as_deref(), Some("bob"), "auto binding restored");
+            assert_eq!(d.1, "auto");
+            let _ = std::fs::remove_file(&path);
+        });
+    }
+
+    #[test]
+    fn manual_bind_validation_exact_uuid_and_delete_user() {
+        v39_block(async {
+            let (st, path) = v39_test_state("v501-valid").await;
+            create_user(&st.pool, "admin", "admin123").await.expect("admin");
+            create_user(&st.pool, "alice", "alice123").await.expect("alice");
+            create_user(&st.pool, "bob", "bob12345").await.expect("bob");
+            sqlx::query("update users set disabled=1 where username='bob'")
+                .execute(&st.pool)
+                .await
+                .expect("disable bob");
+            let admin_sid = new_web_session(&st, "admin").await.expect("admin sid");
+            let alice_sid = new_web_session(&st, "alice").await.expect("alice sid");
+            // Same device ID, two uuid rows.
+            v40_seed_device(&st, "111", "uuid1", None).await;
+            v40_seed_device(&st, "111", "uuid2", None).await;
+            let bind = |user: &str| {
+                format!("{{\"device_id\":\"111\",\"uuid\":\"uuid1\",\"username\":\"{user}\"}}")
+            };
+            // Non-admin and unauthenticated are rejected.
+            assert_eq!(
+                v501_bind_call(&st, v39_sid_headers(&alice_sid), &bind("alice")).await,
+                StatusCode::FORBIDDEN
+            );
+            assert_eq!(
+                v501_bind_call(&st, HeaderMap::new(), &bind("alice")).await,
+                StatusCode::UNAUTHORIZED
+            );
+            // Nonexistent / disabled targets are rejected.
+            assert_eq!(
+                v501_bind_call(&st, v39_sid_headers(&admin_sid), &bind("nosuch")).await,
+                StatusCode::NOT_FOUND
+            );
+            assert_eq!(
+                v501_bind_call(&st, v39_sid_headers(&admin_sid), &bind("bob")).await,
+                StatusCode::BAD_REQUEST
+            );
+            // Unknown device row / wrong uuid: no pre-binding.
+            assert_eq!(
+                v501_bind_call(
+                    &st,
+                    v39_sid_headers(&admin_sid),
+                    "{\"device_id\":\"999\",\"uuid\":\"uuid1\",\"username\":\"alice\"}",
+                )
+                .await,
+                StatusCode::NOT_FOUND
+            );
+            assert_eq!(
+                v501_bind_call(
+                    &st,
+                    v39_sid_headers(&admin_sid),
+                    "{\"device_id\":\"111\",\"uuid\":\"uuidX\",\"username\":\"alice\"}",
+                )
+                .await,
+                StatusCode::NOT_FOUND
+            );
+            let d = v501_device(&st, "111", "uuid1").await.expect("row");
+            assert_eq!(d.0, None, "rejected binds change nothing");
+            // Exact-row bind: the other uuid row is untouched.
+            assert_eq!(
+                v501_bind_call(&st, v39_sid_headers(&admin_sid), &bind("alice")).await,
+                StatusCode::OK
+            );
+            let d1 = v501_device(&st, "111", "uuid1").await.expect("row1");
+            assert_eq!(d1.0.as_deref(), Some("alice"));
+            assert_eq!(d1.1, "manual");
+            let d2 = v501_device(&st, "111", "uuid2").await.expect("row2");
+            assert_eq!(d2.0, None, "same ID, other uuid not bound");
+            assert_eq!(d2.1, "auto");
+            // Deleting the owner clears username and the manual mark.
+            let resp = admin_user_action(
+                Extension(st.clone()),
+                ConnectInfo(SocketAddr::from(([127, 0, 0, 1], 54321))),
+                v39_sid_headers(&admin_sid),
+                Path(("alice".to_string(), "delete".to_string())),
+            )
+            .await;
+            assert_eq!(resp.status(), StatusCode::OK);
+            let d1 = v501_device(&st, "111", "uuid1").await.expect("row1");
+            assert_eq!(d1.0, None);
+            assert_eq!(d1.1, "auto");
+            let _ = std::fs::remove_file(&path);
+        });
+    }
+
+    #[test]
+    fn cli_assign_placeholder_existing_and_rejections() {
+        v39_block(async {
+            let (st, path) = v39_test_state("v501-cli").await;
+            create_user(&st.pool, "admin", "admin123").await.expect("admin");
+            create_user(&st.pool, "alice", "alice123").await.expect("alice");
+            create_user(&st.pool, "bob", "bob12345").await.expect("bob");
+            create_user(&st.pool, "carol", "carol123").await.expect("carol");
+            sqlx::query("update users set disabled=1 where username='carol'")
+                .execute(&st.pool)
+                .await
+                .expect("disable carol");
+            let admin_tok = v501_api_token(&st, "admin").await;
+            let alice_tok = v501_api_token(&st, "alice").await;
+            let body = "{\"id\":\"222\",\"uuid\":\"uuid9\",\"user_name\":\"alice\"}";
+            // Missing / invalid / non-admin / non-API tokens rejected.
+            let (s, t) = v501_cli_call(&st, HeaderMap::new(), body).await;
+            assert_eq!(s, StatusCode::UNAUTHORIZED);
+            assert!(!t.is_empty());
+            let (s, _) = v501_cli_call(&st, v501_bearer_headers("rdt_invalid"), body).await;
+            assert_eq!(s, StatusCode::UNAUTHORIZED);
+            let (s, _) = v501_cli_call(&st, v501_bearer_headers("client-token"), body).await;
+            assert_eq!(s, StatusCode::UNAUTHORIZED);
+            let (s, _) = v501_cli_call(&st, v501_bearer_headers(&alice_tok), body).await;
+            assert_eq!(s, StatusCode::FORBIDDEN);
+            assert!(v501_device(&st, "222", "uuid9").await.is_none());
+            // Admin token: placeholder row, 200 with empty body.
+            let (s, t) = v501_cli_call(&st, v501_bearer_headers(&admin_tok), body).await;
+            assert_eq!(s, StatusCode::OK);
+            assert_eq!(t, "", "success body must be empty (client prints Done!)");
+            let d = v501_device(&st, "222", "uuid9").await.expect("placeholder");
+            assert_eq!(d.0.as_deref(), Some("alice"));
+            assert_eq!(d.1, "manual");
+            assert_eq!(d.2, 0, "placeholder never looks online");
+            assert_eq!(
+                v39_count(&st.pool, "select count(*) as c from op_log where action=?", "device_bind").await,
+                1
+            );
+            // Heartbeat + sysinfo fill the row, owner untouched.
+            heartbeat_call(&st, "{\"id\":\"222\",\"uuid\":\"uuid9\"}").await;
+            sysinfo(
+                Extension(st.clone()),
+                HeaderMap::new(),
+                "{\"id\":\"222\",\"uuid\":\"uuid9\",\"hostname\":\"host-222\",\"os\":\"windows\",\"username\":\"osuser\",\"version\":\"1.5.5\"}".to_string(),
+            )
+            .await;
+            let d = v501_device(&st, "222", "uuid9").await.expect("row");
+            assert_eq!(d.0.as_deref(), Some("alice"));
+            assert!(d.2 > 0);
+            assert_eq!(d.3, "host-222");
+            let seen = d.2;
+            // Reassign an existing row: other fields preserved.
+            let (s, t) = v501_cli_call(
+                &st,
+                v501_bearer_headers(&admin_tok),
+                "{\"id\":\"222\",\"uuid\":\"uuid9\",\"user_name\":\"bob\"}",
+            )
+            .await;
+            assert_eq!(s, StatusCode::OK);
+            assert_eq!(t, "");
+            let d = v501_device(&st, "222", "uuid9").await.expect("row");
+            assert_eq!(d.0.as_deref(), Some("bob"));
+            assert_eq!(d.1, "manual");
+            assert_eq!(d.2, seen);
+            assert_eq!(d.3, "host-222");
+            // Unsupported assignment fields reject the whole request
+            // and create nothing.
+            for field in [
+                "strategy_name",
+                "address_book_name",
+                "device_group_name",
+                "note",
+                "device_username",
+                "device_name",
+            ] {
+                let b = format!(
+                    "{{\"id\":\"333\",\"uuid\":\"uuid3\",\"user_name\":\"alice\",\"{field}\":\"x\"}}"
+                );
+                let (s, t) = v501_cli_call(&st, v501_bearer_headers(&admin_tok), &b).await;
+                assert_eq!(s, StatusCode::BAD_REQUEST, "{field}");
+                assert!(t.contains(field), "{field}: {t}");
+            }
+            assert!(v501_device(&st, "333", "uuid3").await.is_none());
+            // Nonexistent / disabled target, missing user_name.
+            let (s, t) = v501_cli_call(
+                &st,
+                v501_bearer_headers(&admin_tok),
+                "{\"id\":\"444\",\"uuid\":\"uuid4\",\"user_name\":\"nosuch\"}",
+            )
+            .await;
+            assert_eq!(s, StatusCode::NOT_FOUND);
+            assert!(!t.is_empty());
+            let (s, _) = v501_cli_call(
+                &st,
+                v501_bearer_headers(&admin_tok),
+                "{\"id\":\"444\",\"uuid\":\"uuid4\",\"user_name\":\"carol\"}",
+            )
+            .await;
+            assert_eq!(s, StatusCode::BAD_REQUEST);
+            let (s, _) = v501_cli_call(
+                &st,
+                v501_bearer_headers(&admin_tok),
+                "{\"id\":\"444\",\"uuid\":\"uuid4\"}",
+            )
+            .await;
+            assert_eq!(s, StatusCode::BAD_REQUEST);
+            assert!(v501_device(&st, "444", "uuid4").await.is_none());
+            let _ = std::fs::remove_file(&path);
+        });
+    }
+
+    #[test]
+    fn owner_source_migration_defaults_existing_rows_to_auto() {
+        v39_block(async {
+            let path = std::env::temp_dir().join(format!(
+                "rdp-v501-migrate-{}.sqlite3",
+                std::process::id()
+            ));
+            let _ = std::fs::remove_file(&path);
+            // Pre-v50.1 devices table (no owner_source column).
+            let mut opts = SqliteConnectOptions::new()
+                .filename(&path)
+                .create_if_missing(true);
+            opts.log_statements(log::LevelFilter::Off);
+            let pool = SqlitePoolOptions::new()
+                .max_connections(1)
+                .connect_with(opts)
+                .await
+                .expect("old db");
+            sqlx::query("create table devices(device_id text not null, uuid text not null, username text, hostname text not null default '', os text not null default '', os_username text not null default '', version text not null default '', last_seen integer not null, sysinfo text not null default '', primary key(device_id, uuid))")
+                .execute(&pool)
+                .await
+                .expect("old schema");
+            sqlx::query("insert into devices(device_id, uuid, username, last_seen) values('111', 'uuid1', 'alice', 1)")
+                .execute(&pool)
+                .await
+                .expect("old row");
+            pool.close().await;
+            let pool = init_db(path.to_str().unwrap_or("")).await.expect("init_db");
+            let row = sqlx::query("select username, owner_source from devices where device_id='111'")
+                .fetch_one(&pool)
+                .await
+                .expect("migrated row");
+            assert_eq!(row.try_get::<String, _>("username").unwrap_or_default(), "alice");
+            assert_eq!(row.try_get::<String, _>("owner_source").unwrap_or_default(), "auto");
+            pool.close().await;
+            let _ = std::fs::remove_file(&path);
+        });
     }
 
 }
