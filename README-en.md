@@ -154,6 +154,8 @@ Runtime data lives in the `/data` volume (all-in-one image) or the mounted direc
 ## Build
 
 ```bash
+git submodule update --init --recursive
+python3 scripts/patch_hbb_common_proto.py
 cargo build --release
 ```
 

@@ -1302,10 +1302,13 @@ async fn auth_query(
         None => return client_err("User is disabled"),
     };
     match issue_client_token(&st, &username, &device_id, &uuid).await {
-        Ok(token) => jresp(
-            StatusCode::OK,
-            auth_body(&username, user.is_admin, &token),
-        ),
+        Ok(token) => {
+            ab_add_login_device(&st, &username, &device_id, &uuid, &Value::Null).await;
+            jresp(
+                StatusCode::OK,
+                auth_body(&username, user.is_admin, &token),
+            )
+        }
         Err(e) => client_err(&e),
     }
 }
@@ -1352,10 +1355,15 @@ async fn password_login(
             let device_id = sfield(&v, "id");
             let uuid = sfield(&v, "uuid");
             match issue_client_token(&st, &username, &device_id, &uuid).await {
-                Ok(token) => jresp(
-                    StatusCode::OK,
-                    auth_body(&username, user.is_admin, &token),
-                ),
+                Ok(token) => {
+                    let device_info = v.get("deviceInfo").cloned().unwrap_or(Value::Null);
+                    ab_add_login_device(&st, &username, &device_id, &uuid, &device_info)
+                        .await;
+                    jresp(
+                        StatusCode::OK,
+                        auth_body(&username, user.is_admin, &token),
+                    )
+                }
                 Err(e) => client_err(&e),
             }
         }
@@ -1940,60 +1948,25 @@ async fn client_peers(
 }
 
 // ------------------------------ address book ------------------------------
-// v40.1 (issue #8): auto-add the caller's bound devices to the address
-// book. The stored blob is opaque (ab_store keeps the client's `data`
-// string verbatim; the server never parses peer fields), so every peer
-// field the client knows — forceAlwaysRelay, rdpPort, rdpUsername,
-// loginName, same_server, password, and the rest — already round-trips
-// untouched; the only server-side work is the merge below.
-//
-// Merge-on-GET / strip-on-POST:
-// - ab_get merges the caller's bound devices (devices.username == caller)
-//   into the returned peers with the server-managed tag 登录设备. A
-//   device the user already has an entry for keeps the user's entry
-//   as-is (no tag added, no field touched).
-// - ab_post strips peers tagged 登录设备 before storing: they are
-//   re-added on GET from live binding state, so an unbind self-heals
-//   on the next GET. A user who manually tags a peer 登录设备 sees it
-//   stripped on the next sync; the tag is server-managed.
-// - No stored blob + bound devices: synthesize {"tags", "peers"}.
-//   No blob + no devices: keep the literal "null" contract.
-// - A malformed stored blob is returned verbatim (fail open).
-// Merged blobs are re-serialized through serde_json::Value, which
-// normalizes object key order (alphabetical); the JSON is semantically
-// identical and the client does not depend on key order. When nothing
-// is merged or stripped, the stored string is returned verbatim.
-const AB_LOGIN_DEVICES_TAG: &str = "登录设备";
+// v50.3: add-on-login. The stored blob is opaque (ab_store keeps the
+// client's `data` string verbatim), so every peer field the client
+// knows round-trips untouched, and GET/POST never rewrite it:
+// - ab_get returns the stored blob as-is (no blob: literal "null").
+// - ab_post stores exactly what the client sent, so a deletion in the
+//   client is final.
+// - A successful client login (password or OIDC) writes the logging-in
+//   device into the user's blob once, untagged, when it is not already
+//   there. An existing entry is never touched (alias, tags, password
+//   kept). A device the user deleted only comes back on its next login.
+// This replaces v40.1's merge-on-GET / strip-on-POST, where bound
+// devices were re-merged on every GET and could never be deleted.
 
-struct BoundDevice {
+/// Device fields used to build an auto-added address-book peer.
+struct LoginDevice {
     device_id: String,
     hostname: String,
     os: String,
     os_username: String,
-}
-
-async fn bound_devices(st: &ApiState, username: &str) -> Vec<BoundDevice> {
-    let rows = sqlx::query(
-        "select device_id, hostname, os, os_username from devices where username=? order by device_id",
-    )
-    .bind(username)
-    .fetch_all(&st.pool)
-    .await;
-    match rows {
-        Ok(rows) => rows
-            .iter()
-            .map(|r| BoundDevice {
-                device_id: r.try_get("device_id").unwrap_or_default(),
-                hostname: r.try_get("hostname").unwrap_or_default(),
-                os: r.try_get("os").unwrap_or_default(),
-                os_username: r.try_get("os_username").unwrap_or_default(),
-            })
-            .filter(|d| !d.device_id.is_empty())
-            .collect(),
-        // DB failure must never break the address book: fail open with
-        // no merge (the stored blob is returned as-is).
-        Err(_) => Vec::new(),
-    }
 }
 
 /// Map a sysinfo `os` string to the client's platform strings
@@ -2026,9 +1999,9 @@ fn ab_platform_from_os(os: &str) -> String {
     }
 }
 
-/// The peer object the server auto-adds for a bound device. No password
-/// or hash: the user sets those in the client.
-fn ab_peer_for_device(d: &BoundDevice) -> Value {
+/// The peer object the server auto-adds for a logging-in device. No
+/// password or hash (the user sets those in the client) and no tags.
+fn ab_peer_for_device(d: &LoginDevice) -> Value {
     json!({
         "id": d.device_id,
         "hash": "",
@@ -2037,7 +2010,7 @@ fn ab_peer_for_device(d: &BoundDevice) -> Value {
         "hostname": d.hostname,
         "platform": ab_platform_from_os(&d.os),
         "alias": "",
-        "tags": [AB_LOGIN_DEVICES_TAG],
+        "tags": [],
         "forceAlwaysRelay": "false",
         "rdpPort": "",
         "rdpUsername": "",
@@ -2056,68 +2029,120 @@ fn ab_peer_id(p: &Value) -> Option<String> {
     }
 }
 
-/// Merge bound devices into a stored address-book blob. Returns None
-/// when the blob is not a parseable JSON object (caller returns it
-/// verbatim). With no devices, the blob is returned unchanged.
-fn ab_merge_bound_devices(blob: &str, devices: &[BoundDevice]) -> Option<String> {
-    if devices.is_empty() {
-        return Some(blob.to_string());
-    }
-    let mut v: Value = serde_json::from_str(blob).ok()?;
+/// Add a device to an address-book blob. `None` blob (no row), an empty
+/// string or "null" start a fresh {"tags":[],"peers":[]}. Returns the
+/// new blob, or None when nothing changes: the device is already listed,
+/// or the blob is not a parseable JSON object (left untouched).
+fn ab_add_device(blob: Option<&str>, d: &LoginDevice) -> Option<String> {
+    let mut v: Value = match blob.map(str::trim) {
+        None | Some("") | Some("null") => json!({ "tags": [], "peers": [] }),
+        Some(s) => serde_json::from_str(s).ok()?,
+    };
     let obj = v.as_object_mut()?;
-    let tags = obj
-        .entry("tags")
+    obj.entry("tags")
         .or_insert_with(|| Value::Array(Vec::new()));
-    if let Value::Array(tags) = tags {
-        if !tags
-            .iter()
-            .any(|t| t.as_str() == Some(AB_LOGIN_DEVICES_TAG))
-        {
-            tags.push(Value::String(AB_LOGIN_DEVICES_TAG.to_string()));
-        }
-    }
     let peers = obj
         .entry("peers")
         .or_insert_with(|| Value::Array(Vec::new()));
-    if let Value::Array(peers) = peers {
-        for d in devices {
-            let exists = peers
-                .iter()
-                .any(|p| ab_peer_id(p).as_deref() == Some(d.device_id.as_str()));
-            if !exists {
-                peers.push(ab_peer_for_device(d));
-            }
-        }
+    let peers = peers.as_array_mut()?;
+    if peers
+        .iter()
+        .any(|p| ab_peer_id(p).as_deref() == Some(d.device_id.as_str()))
+    {
+        return None;
     }
+    peers.push(ab_peer_for_device(d));
     Some(v.to_string())
 }
 
-/// Strip server-managed peers (tagged 登录设备) from a posted blob
-/// before storing. Returns the blob to store: unchanged when nothing
-/// was stripped or the data is not parseable JSON (fail open).
-fn ab_strip_managed_peers(data: &str) -> String {
-    let mut v: Value = match serde_json::from_str(data) {
-        Ok(v) => v,
-        Err(_) => return data.to_string(),
+/// Best-effort device fields for a login: the login request's
+/// deviceInfo (name/os) first, then the devices table (sysinfo from an
+/// earlier heartbeat) for anything missing.
+async fn login_device_info(
+    st: &ApiState,
+    device_id: &str,
+    uuid: &str,
+    device_info: &Value,
+) -> LoginDevice {
+    let mut d = LoginDevice {
+        device_id: device_id.to_string(),
+        hostname: sfield(device_info, "name"),
+        os: sfield(device_info, "os"),
+        os_username: String::new(),
     };
-    let mut stripped = false;
-    if let Some(peers) = v.get_mut("peers").and_then(|p| p.as_array_mut()) {
-        let before = peers.len();
-        peers.retain(|p| {
-            !p.get("tags")
-                .and_then(|t| t.as_array())
-                .map(|tags| {
-                    tags.iter()
-                        .any(|t| t.as_str() == Some(AB_LOGIN_DEVICES_TAG))
-                })
-                .unwrap_or(false)
-        });
-        stripped = peers.len() != before;
+    let row = sqlx::query(
+        "select hostname, os, os_username from devices where device_id=? order by (uuid=?) desc, last_seen desc limit 1",
+    )
+    .bind(device_id)
+    .bind(uuid)
+    .fetch_optional(&st.pool)
+    .await
+    .ok()
+    .flatten();
+    if let Some(r) = row {
+        let hostname: String = r.try_get("hostname").unwrap_or_default();
+        let os: String = r.try_get("os").unwrap_or_default();
+        if d.hostname.is_empty() {
+            d.hostname = hostname;
+        }
+        // The heartbeat's "{distro} / {version}" is at least as precise
+        // as the login's bare platform name.
+        if !os.is_empty() {
+            d.os = os;
+        }
+        d.os_username = r.try_get("os_username").unwrap_or_default();
     }
-    if stripped {
-        v.to_string()
-    } else {
-        data.to_string()
+    d
+}
+
+/// Write the logging-in device into the user's address book once
+/// (add-on-login). Never fails the login: errors are swallowed. Uses a
+/// compare-and-swap on the stored blob so a concurrent client POST is
+/// never overwritten with a stale copy.
+async fn ab_add_login_device(
+    st: &ApiState,
+    username: &str,
+    device_id: &str,
+    uuid: &str,
+    device_info: &Value,
+) {
+    if username.is_empty() || device_id.is_empty() {
+        return;
+    }
+    let d = login_device_info(st, device_id, uuid, device_info).await;
+    for _ in 0..3 {
+        let current: Option<String> = match sqlx::query("select data from ab_store where username=?")
+            .bind(username)
+            .fetch_optional(&st.pool)
+            .await
+        {
+            Ok(row) => row.map(|r| r.try_get("data").unwrap_or_default()),
+            Err(_) => return,
+        };
+        let next = match ab_add_device(current.as_deref(), &d) {
+            Some(n) => n,
+            None => return,
+        };
+        let res = match &current {
+            None => sqlx::query(
+                "insert into ab_store(username, data) values(?, ?) on conflict(username) do nothing",
+            )
+            .bind(username)
+            .bind(&next)
+            .execute(&st.pool)
+            .await,
+            Some(old) => sqlx::query("update ab_store set data=? where username=? and data=?")
+                .bind(&next)
+                .bind(username)
+                .bind(old)
+                .execute(&st.pool)
+                .await,
+        };
+        match res {
+            Ok(r) if r.rows_affected() > 0 => return,
+            Ok(_) => continue,
+            Err(_) => return,
+        }
     }
 }
 
@@ -2132,35 +2157,16 @@ async fn ab_get(Extension(st): Extension<Arc<ApiState>>, headers: HeaderMap) -> 
         .await
         .ok()
         .flatten();
-    // Bound devices for the merge; empty on DB error (fail open).
-    let devices = bound_devices(&st, &caller.username).await;
     match row {
         Some(r) => {
             let data: String = r.try_get("data").unwrap_or_default();
-            // Malformed blob: merge returns None, return it verbatim.
-            let data = ab_merge_bound_devices(&data, &devices).unwrap_or(data);
             jresp(
                 StatusCode::OK,
                 json!({ "data": data, "licensed_devices": 0 }),
             )
         }
-        None => {
-            if devices.is_empty() {
-                // The client treats the literal body "null" as an empty address book.
-                (StatusCode::OK, "null").into_response()
-            } else {
-                let peers: Vec<Value> =
-                    devices.iter().map(ab_peer_for_device).collect();
-                let blob = json!({
-                    "tags": [AB_LOGIN_DEVICES_TAG],
-                    "peers": peers,
-                });
-                jresp(
-                    StatusCode::OK,
-                    json!({ "data": blob.to_string(), "licensed_devices": 0 }),
-                )
-            }
-        }
+        // The client treats the literal body "null" as an empty address book.
+        None => (StatusCode::OK, "null").into_response(),
     }
 }
 
@@ -2175,9 +2181,8 @@ async fn ab_post(
     };
     let v = parse_body(&body);
     let data = sfield(&v, "data");
-    // Strip server-managed peers: they are re-added on GET from live
-    // binding state, so an unbind self-heals on the next GET.
-    let data = ab_strip_managed_peers(&data);
+    // Stored verbatim: the client's copy is authoritative, so deletions
+    // stick.
     let r = sqlx::query(
         "insert into ab_store(username, data) values(?, ?) on conflict(username) do update set data=excluded.data",
     )
@@ -13016,10 +13021,10 @@ mod tests {
         });
     }
 
-    // ---------------- v40.1: address book auto-add bound devices --------
+    // ---------------- v50.3: address book add-on-login --------
 
-    fn v401_device(id: &str, host: &str, os: &str, user: &str) -> BoundDevice {
-        BoundDevice {
+    fn v401_device(id: &str, host: &str, os: &str, user: &str) -> LoginDevice {
+        LoginDevice {
             device_id: id.to_string(),
             hostname: host.to_string(),
             os: os.to_string(),
@@ -13045,92 +13050,44 @@ mod tests {
     }
 
     #[test]
-    fn ab_merge_adds_devices_and_tag() {
-        let blob = r#"{"tags":["work"],"peers":[{"id":"999","alias":"mine","forceAlwaysRelay":"true","rdpPort":"3389","extra_field":1}]}"#;
-        let devices = vec![
-            v401_device("111", "pc-1", "windows / Windows 10 Pro", "alice"),
-            v401_device("222", "pc-2", "ubuntu / Ubuntu 22.04", "bob"),
-        ];
-        let merged = ab_merge_bound_devices(blob, &devices).expect("merged");
-        let v: Value = serde_json::from_str(&merged).expect("json");
-        let tags = v["tags"].as_array().expect("tags");
-        assert!(tags.iter().any(|t| t.as_str() == Some("work")));
-        assert!(tags.iter().any(|t| t.as_str() == Some("登录设备")));
-        // Existing peer untouched, all its fields intact.
+    fn ab_add_device_cases() {
+        let d = v401_device("111", "pc-1", "windows / Windows 10 Pro", "alice");
+        // Existing blob: peer appended untagged, other peers and fields kept.
+        let blob = r#"{"tags":["work"],"peers":[{"id":"999","alias":"mine","forceAlwaysRelay":"true","extra_field":1}]}"#;
+        let added = ab_add_device(Some(blob), &d).expect("added");
+        let v: Value = serde_json::from_str(&added).expect("json");
+        assert_eq!(v["tags"], json!(["work"]));
         let peers = v["peers"].as_array().expect("peers");
-        assert_eq!(peers.len(), 3);
-        let mine = &peers[0];
-        assert_eq!(mine["id"].as_str(), Some("999"));
-        assert_eq!(mine["alias"].as_str(), Some("mine"));
-        assert_eq!(mine["forceAlwaysRelay"].as_str(), Some("true"));
-        assert_eq!(mine["rdpPort"].as_str(), Some("3389"));
-        assert_eq!(mine["extra_field"].as_i64(), Some(1));
-        // Added peers carry device fields + the tag.
-        let p1 = &peers[1];
-        assert_eq!(p1["id"].as_str(), Some("111"));
-        assert_eq!(p1["hostname"].as_str(), Some("pc-1"));
-        assert_eq!(p1["username"].as_str(), Some("alice"));
-        assert_eq!(p1["platform"].as_str(), Some("Windows"));
-        assert_eq!(p1["hash"].as_str(), Some(""));
-        assert_eq!(p1["password"].as_str(), Some(""));
-        assert_eq!(p1["forceAlwaysRelay"].as_str(), Some("false"));
-        assert!(p1["same_server"].is_null());
-        assert_eq!(p1["tags"].as_array().map(|a| a.len()).unwrap_or(0), 1);
-        assert_eq!(p1["tags"][0].as_str(), Some("登录设备"));
-        assert_eq!(peers[2]["platform"].as_str(), Some("Linux"));
-    }
-
-    #[test]
-    fn ab_merge_dedup_by_id() {
-        // The user's own entry for a bound device wins as-is: no tag
-        // added to it, no field touched, no duplicate peer.
-        let blob = r#"{"tags":[],"peers":[{"id":"111","alias":"renamed","tags":["work"],"password":"secret"}]}"#;
-        let devices = vec![v401_device("111", "pc-1", "windows", "alice")];
-        let merged = ab_merge_bound_devices(blob, &devices).expect("merged");
-        let v: Value = serde_json::from_str(&merged).expect("json");
-        let peers = v["peers"].as_array().expect("peers");
-        assert_eq!(peers.len(), 1);
-        assert_eq!(peers[0]["alias"].as_str(), Some("renamed"));
-        assert_eq!(peers[0]["password"].as_str(), Some("secret"));
-        let tags = peers[0]["tags"].as_array().expect("peer tags");
-        assert_eq!(tags.len(), 1);
-        assert_eq!(tags[0].as_str(), Some("work"));
-    }
-
-    #[test]
-    fn ab_merge_malformed_passthrough() {
-        let devices = vec![v401_device("111", "pc-1", "windows", "alice")];
-        // Not JSON at all.
-        assert_eq!(ab_merge_bound_devices("not json{", &devices), None);
-        // JSON but not an object.
-        assert_eq!(ab_merge_bound_devices("[1,2]", &devices), None);
-        // No devices: verbatim, no tag added.
-        let blob = r#"{"tags":[],"peers":[]}"#;
-        assert_eq!(ab_merge_bound_devices(blob, &[]).as_deref(), Some(blob));
-        // Blob without peers/tags keys: the keys are created.
-        let merged = ab_merge_bound_devices("{}", &devices).expect("merged");
-        let v: Value = serde_json::from_str(&merged).expect("json");
-        assert_eq!(v["peers"].as_array().map(|a| a.len()).unwrap_or(0), 1);
-        assert!(v["tags"]
-            .as_array()
-            .map(|a| a.iter().any(|t| t.as_str() == Some("登录设备")))
-            .unwrap_or(false));
-    }
-
-    #[test]
-    fn ab_strip_managed_peers_cases() {
-        // Tagged peer stripped, the rest kept.
-        let data = r#"{"tags":["登录设备"],"peers":[{"id":"111","tags":["登录设备"]},{"id":"999","tags":["work"]}]}"#;
-        let stripped = ab_strip_managed_peers(data);
-        let v: Value = serde_json::from_str(&stripped).expect("json");
-        let peers = v["peers"].as_array().expect("peers");
-        assert_eq!(peers.len(), 1);
-        assert_eq!(peers[0]["id"].as_str(), Some("999"));
-        // Nothing tagged: the exact input string comes back.
-        let plain = r#"{"tags":[],"peers":[{"id":"1"}]}"#;
-        assert_eq!(ab_strip_managed_peers(plain), plain);
-        // Not JSON: verbatim.
-        assert_eq!(ab_strip_managed_peers("garbage{"), "garbage{");
+        assert_eq!(peers.len(), 2);
+        assert_eq!(peers[0]["alias"].as_str(), Some("mine"));
+        assert_eq!(peers[0]["extra_field"].as_i64(), Some(1));
+        assert_eq!(peers[1]["id"].as_str(), Some("111"));
+        assert_eq!(peers[1]["hostname"].as_str(), Some("pc-1"));
+        assert_eq!(peers[1]["username"].as_str(), Some("alice"));
+        assert_eq!(peers[1]["platform"].as_str(), Some("Windows"));
+        assert_eq!(peers[1]["tags"], json!([]));
+        assert_eq!(peers[1]["password"].as_str(), Some(""));
+        // Already listed (string or numeric id): no change.
+        let listed = r#"{"tags":[],"peers":[{"id":"111","alias":"renamed","tags":["work"]}]}"#;
+        assert_eq!(ab_add_device(Some(listed), &d), None);
+        assert_eq!(
+            ab_add_device(Some(r#"{"tags":[],"peers":[{"id":111}]}"#), &d),
+            None
+        );
+        // No row / empty / "null": fresh blob.
+        for b in [None, Some(""), Some("null")] {
+            let fresh = ab_add_device(b, &d).expect("fresh");
+            let v: Value = serde_json::from_str(&fresh).expect("json");
+            assert_eq!(v["tags"], json!([]));
+            assert_eq!(v["peers"].as_array().map(|a| a.len()), Some(1));
+        }
+        // Object without keys: keys created.
+        let v: Value =
+            serde_json::from_str(&ab_add_device(Some("{}"), &d).expect("added")).expect("json");
+        assert_eq!(v["peers"].as_array().map(|a| a.len()), Some(1));
+        // Malformed / non-object: left untouched.
+        assert_eq!(ab_add_device(Some("not json{"), &d), None);
+        assert_eq!(ab_add_device(Some("[1,2]"), &d), None);
     }
 
     fn v401_bearer_headers(token: &str) -> HeaderMap {
@@ -13157,6 +13114,17 @@ mod tests {
         resp.status()
     }
 
+    async fn v401_ab_peers(st: &Arc<ApiState>, token: &str) -> Vec<Value> {
+        let (s, body) = v401_ab_get(st, v401_bearer_headers(token)).await;
+        assert_eq!(s, StatusCode::OK);
+        if body == b"null" {
+            return Vec::new();
+        }
+        let v: Value = serde_json::from_slice(&body).expect("json");
+        let blob: Value = serde_json::from_str(v["data"].as_str().unwrap_or("")).expect("blob");
+        blob["peers"].as_array().cloned().unwrap_or_default()
+    }
+
     async fn v401_seed_device(
         st: &Arc<ApiState>,
         id: &str,
@@ -13179,32 +13147,44 @@ mod tests {
         .await;
     }
 
+    async fn v401_login(st: &Arc<ApiState>, body: Value) -> String {
+        let addr: SocketAddr = "127.0.0.1:1".parse().expect("addr");
+        let resp = password_login(
+            Extension(st.clone()),
+            ConnectInfo(addr),
+            body.to_string(),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::OK);
+        let bytes = hyper::body::to_bytes(resp.into_body())
+            .await
+            .unwrap_or_default();
+        let v: Value = serde_json::from_slice(&bytes).expect("json");
+        v["access_token"].as_str().expect("token").to_string()
+    }
+
     #[test]
-    fn ab_get_no_blob_synthesizes_or_null() {
+    fn ab_get_post_verbatim_no_merge() {
         v39_block(async {
             let (st, path) = v39_test_state("ab-noblob").await;
             create_user(&st.pool, "alice", "alice123").await.expect("alice");
-            create_user(&st.pool, "bob", "bob12345").await.expect("bob");
             let alice_tok = issue_client_token(&st, "alice", "1", "u1")
                 .await
                 .expect("tok");
-            let bob_tok = issue_client_token(&st, "bob", "2", "u2").await.expect("tok");
+            // A bound device is NOT merged on GET any more.
             v401_seed_device(&st, "111", "alice", "alice-pc", "windows / Windows 10", "alice")
                 .await;
-            // Alice: no blob, one bound device -> synthesized blob.
             let (s, body) = v401_ab_get(&st, v401_bearer_headers(&alice_tok)).await;
             assert_eq!(s, StatusCode::OK);
-            let v: Value = serde_json::from_slice(&body).expect("json");
-            let blob: Value =
-                serde_json::from_str(v["data"].as_str().unwrap_or("")).expect("blob");
-            assert_eq!(blob["peers"].as_array().map(|a| a.len()).unwrap_or(0), 1);
-            assert_eq!(blob["peers"][0]["id"].as_str(), Some("111"));
-            assert_eq!(blob["peers"][0]["hostname"].as_str(), Some("alice-pc"));
-            assert_eq!(blob["peers"][0]["platform"].as_str(), Some("Windows"));
-            // Bob: no blob, no devices -> literal "null".
-            let (s, body) = v401_ab_get(&st, v401_bearer_headers(&bob_tok)).await;
-            assert_eq!(s, StatusCode::OK);
             assert_eq!(String::from_utf8_lossy(&body), "null");
+            // POST is stored verbatim, including a 登录设备-tagged peer.
+            let posted = r#"{"tags":["登录设备"],"peers":[{"id":"111","tags":["登录设备"]}]}"#;
+            let body = serde_json::to_string(&json!({ "data": posted })).expect("body");
+            let s = v401_ab_post(&st, v401_bearer_headers(&alice_tok), &body).await;
+            assert_eq!(s, StatusCode::OK);
+            let (_, resp) = v401_ab_get(&st, v401_bearer_headers(&alice_tok)).await;
+            let v: Value = serde_json::from_slice(&resp).expect("json");
+            assert_eq!(v["data"].as_str(), Some(posted));
             // Unauthenticated: 401.
             let (s, _) = v401_ab_get(&st, HeaderMap::new()).await;
             assert_eq!(s, StatusCode::UNAUTHORIZED);
@@ -13213,52 +13193,75 @@ mod tests {
     }
 
     #[test]
-    fn ab_handlers_merge_strip_and_scope() {
+    fn ab_login_adds_device_delete_sticks_until_relogin() {
         v39_block(async {
             let (st, path) = v39_test_state("ab-handlers").await;
             create_user(&st.pool, "alice", "alice123").await.expect("alice");
             create_user(&st.pool, "bob", "bob12345").await.expect("bob");
-            let alice_tok = issue_client_token(&st, "alice", "1", "u1")
-                .await
-                .expect("tok");
-            let bob_tok = issue_client_token(&st, "bob", "2", "u2").await.expect("tok");
-            v401_seed_device(&st, "111", "alice", "alice-pc", "windows", "alice").await;
-            v401_seed_device(&st, "222", "bob", "bob-pc", "ubuntu", "bob").await;
-            // Alice posts a blob containing a stale managed peer (111,
-            // as if synced from an older GET) plus her own peer.
-            let posted = r#"{"tags":["登录设备","work"],"peers":[{"id":"111","tags":["登录设备"],"hostname":"stale"},{"id":"999","tags":["work"],"alias":"mine"}]}"#;
-            let body = serde_json::to_string(&json!({ "data": posted })).expect("body");
-            let s = v401_ab_post(&st, v401_bearer_headers(&alice_tok), &body).await;
-            assert_eq!(s, StatusCode::OK);
-            // GET: the stale managed peer is gone, her own peer is
-            // intact, and 111 is re-added fresh from binding state.
-            let (s, resp) = v401_ab_get(&st, v401_bearer_headers(&alice_tok)).await;
-            assert_eq!(s, StatusCode::OK);
+            // Heartbeat-known device fields fill in os/os_username.
+            v401_seed_device(&st, "111", "alice", "alice-pc", "ubuntu / Ubuntu 22.04", "al")
+                .await;
+            let login = json!({
+                "username": "alice", "password": "alice123", "id": "111",
+                "uuid": "uuid-111",
+                "deviceInfo": { "os": "linux", "type": "client", "name": "alice-host" }
+            });
+            let tok = v401_login(&st, login.clone()).await;
+            let peers = v401_ab_peers(&st, &tok).await;
+            assert_eq!(peers.len(), 1);
+            assert_eq!(peers[0]["id"].as_str(), Some("111"));
+            assert_eq!(peers[0]["hostname"].as_str(), Some("alice-host"));
+            assert_eq!(peers[0]["platform"].as_str(), Some("Linux"));
+            assert_eq!(peers[0]["username"].as_str(), Some("al"));
+            assert_eq!(peers[0]["tags"], json!([]));
+            // User renames it; a second login does not touch the entry.
+            let renamed = r#"{"tags":["work"],"peers":[{"id":"111","alias":"mine","tags":["work"]}]}"#;
+            let body = serde_json::to_string(&json!({ "data": renamed })).expect("body");
+            assert_eq!(
+                v401_ab_post(&st, v401_bearer_headers(&tok), &body).await,
+                StatusCode::OK
+            );
+            let tok = v401_login(&st, login.clone()).await;
+            let (_, resp) = v401_ab_get(&st, v401_bearer_headers(&tok)).await;
+            let v: Value = serde_json::from_slice(&resp).expect("json");
+            assert_eq!(v["data"].as_str(), Some(renamed));
+            // Delete: stays deleted across GETs and heartbeats.
+            let empty = r#"{"tags":["work"],"peers":[]}"#;
+            let body = serde_json::to_string(&json!({ "data": empty })).expect("body");
+            assert_eq!(
+                v401_ab_post(&st, v401_bearer_headers(&tok), &body).await,
+                StatusCode::OK
+            );
+            v401_seed_device(&st, "111", "alice", "alice-pc", "ubuntu / Ubuntu 22.04", "al")
+                .await;
+            assert!(v401_ab_peers(&st, &tok).await.is_empty());
+            assert!(v401_ab_peers(&st, &tok).await.is_empty());
+            // Re-login brings it back, untagged; existing tags list kept.
+            let tok = v401_login(&st, login).await;
+            let (_, resp) = v401_ab_get(&st, v401_bearer_headers(&tok)).await;
             let v: Value = serde_json::from_slice(&resp).expect("json");
             let blob: Value =
                 serde_json::from_str(v["data"].as_str().unwrap_or("")).expect("blob");
-            let peers = blob["peers"].as_array().expect("peers");
-            assert_eq!(peers.len(), 2);
-            let mine = peers
-                .iter()
-                .find(|p| p["id"].as_str() == Some("999"))
-                .expect("mine");
-            assert_eq!(mine["alias"].as_str(), Some("mine"));
-            let auto = peers
-                .iter()
-                .find(|p| p["id"].as_str() == Some("111"))
-                .expect("auto");
-            assert_eq!(auto["hostname"].as_str(), Some("alice-pc"));
-            assert_ne!(auto["hostname"].as_str(), Some("stale"));
-            // Bob sees none of Alice's devices.
-            let (s, resp) = v401_ab_get(&st, v401_bearer_headers(&bob_tok)).await;
-            assert_eq!(s, StatusCode::OK);
-            let v: Value = serde_json::from_slice(&resp).expect("json");
-            let blob: Value =
-                serde_json::from_str(v["data"].as_str().unwrap_or("")).expect("blob");
-            let peers = blob["peers"].as_array().expect("peers");
+            assert_eq!(blob["tags"], json!(["work"]));
+            assert_eq!(blob["peers"].as_array().map(|a| a.len()), Some(1));
+            // Bob: login without deviceInfo or a known device still adds
+            // a bare entry, and sees none of Alice's devices.
+            let bob = v401_login(
+                &st,
+                json!({ "username": "bob", "password": "bob12345", "id": "222", "uuid": "u2" }),
+            )
+            .await;
+            let peers = v401_ab_peers(&st, &bob).await;
             assert_eq!(peers.len(), 1);
             assert_eq!(peers[0]["id"].as_str(), Some("222"));
+            // Login without a device id adds nothing.
+            create_user(&st.pool, "carol", "carol123").await.expect("carol");
+            let carol = v401_login(
+                &st,
+                json!({ "username": "carol", "password": "carol123" }),
+            )
+            .await;
+            assert!(v401_ab_peers(&st, &carol).await.is_empty());
             let _ = std::fs::remove_file(&path);
         });
     }
