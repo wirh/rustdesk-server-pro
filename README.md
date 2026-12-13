@@ -93,7 +93,7 @@
 
 ## 快速开始
 
-部署、升级与各版本变更说明见 [docs/DEPLOY.md](docs/DEPLOY.md)。
+部署、升级与各版本变更说明见 [docs/DEPLOY.md](docs/DEPLOY.md)。Ubuntu 注册系统服务（开机自启、崩溃自动重启）：在程序目录执行 `sudo ./install-service.sh`，移除用 `sudo ./uninstall-service.sh`，状态与日志用 `systemctl status rustdesk-server-pro` / `journalctl -u rustdesk-server-pro -f`。
 
 ## 中继节点与分布式部署
 

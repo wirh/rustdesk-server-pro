@@ -93,7 +93,7 @@ A self-hosted remote desktop server based on the official open-source [rustdesk-
 
 ## Quick start
 
-See [docs/DEPLOY-en.md](docs/DEPLOY-en.md) for deployment, upgrades, and per-version change notes.
+See [docs/DEPLOY-en.md](docs/DEPLOY-en.md) for deployment, upgrades, and per-version change notes. On Ubuntu, register the system service (start on boot, restart on crash) with `sudo ./install-service.sh` in the program directory; remove it with `sudo ./uninstall-service.sh`; check status and logs with `systemctl status rustdesk-server-pro` / `journalctl -u rustdesk-server-pro -f`.
 
 ## Relay nodes and distributed deployment
 

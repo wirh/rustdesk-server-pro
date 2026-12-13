@@ -28,9 +28,9 @@ pub const CSS: &str = r#"
    in dark mode the accent blue as text on surface / accent-soft
    falls below WCAG AA 4.5:1, so text uses a brighter blue while
    buttons keep the accent fill. */
-html[data-theme="light"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1d5fd6;--accent-hover:#174eb4;--accent-soft:#e7effd;--link:#1d5fd6;--accent-text:#1d5fd6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e7effd;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
+html[data-theme="light"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1c64d8;--accent-hover:#174eb4;--accent-soft:#e3edfc;--link:#1d5fd6;--accent-text:#1d5fd6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e3edfc;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
 html[data-theme="dark"]{--bg:#0c1015;--surface:#141a21;--surface-2:#1c242e;--border:#232c37;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2f6fe0;--accent-hover:#2659b8;--accent-soft:#1d2b45;--link:#6ea8fe;--accent-text:#6ea8fe;--muted:#9aa7b4;--inset:#1c242e;--hover:#1c242e;--thead:#1c242e;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--danger:#b62324;--danger-hover:#8e1b1c;--switch-off:#2a3542;--topbar-bg:rgba(12,16,21,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:14px;color-scheme:dark}
-html[data-theme="system"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1d5fd6;--accent-hover:#174eb4;--accent-soft:#e7effd;--link:#1d5fd6;--accent-text:#1d5fd6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e7effd;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
+html[data-theme="system"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1c64d8;--accent-hover:#174eb4;--accent-soft:#e3edfc;--link:#1d5fd6;--accent-text:#1d5fd6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e3edfc;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
 @media (prefers-color-scheme: dark){html[data-theme="system"]{--bg:#0c1015;--surface:#141a21;--surface-2:#1c242e;--border:#232c37;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2f6fe0;--accent-hover:#2659b8;--accent-soft:#1d2b45;--link:#6ea8fe;--accent-text:#6ea8fe;--muted:#9aa7b4;--inset:#1c242e;--hover:#1c242e;--thead:#1c242e;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--danger:#b62324;--danger-hover:#8e1b1c;--switch-off:#2a3542;--topbar-bg:rgba(12,16,21,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:14px;color-scheme:dark}}
 /* Self-hosted Manrope (variable, wght 200..800) served by hbbs at
    /fonts/manrope.woff2; no external font CDN is ever referenced. */
@@ -52,12 +52,12 @@ pre.logview{background:var(--inset);border:1px solid var(--border);border-radius
 .sb-overlay{display:none}
 a{color:var(--link)}.wrap{max-width:1240px;margin:0 auto;padding:0 28px 26px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
-h1{font-size:19px;font-weight:600;margin:0 0 16px}h2{font-size:15.5px;margin:0 0 12px}
-input,select{width:100%;padding:9px 10px;margin:6px 0 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px}
+h1{font-size:20px;font-weight:600;margin:0 0 16px}h2{font-size:16px;font-weight:600;margin:0 0 12px}
+input,select{width:100%;min-height:40px;padding:9px 10px;margin:6px 0 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px}
 input:not([type="checkbox"]):focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
 label{font-size:13px}
 label:has(>input[type="checkbox"]){font-size:14.5px}
-button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-size:14px;line-height:20px;white-space:nowrap;flex-shrink:0}
+button{min-height:40px;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-size:14px;line-height:20px;white-space:nowrap;flex-shrink:0}
 button:hover{background:var(--accent-hover)}button.danger{background:var(--danger)}button.danger:hover{background:var(--danger-hover)}button.ghost{background:var(--surface);border:1px solid var(--border);color:var(--text)}
 button.ghost:hover{background:var(--surface-2)}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -170,7 +170,7 @@ footer h2{font-size:14px}
 .sb-brand h1{font-size:16px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sidebar nav{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:4px 8px;margin:0}
 .nav-group-label{padding:10px 10px 4px;font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sidebar nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:9px 10px;color:var(--text);font-size:14.5px;font-weight:500}
+.sidebar nav button{display:flex;align-items:center;gap:10px;min-height:42px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:9px 10px;color:var(--text);font-size:14.5px;font-weight:500}
 .sidebar nav button:hover{background:var(--hover)}
 .sidebar nav button.active{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
 .sidebar nav button.active:hover{background:var(--accent-soft)}
@@ -229,11 +229,11 @@ tbody tr.srch-hit td{background:var(--accent-soft)}
 .ic-blue{background:rgba(59,130,246,.13);color:#2f7cf6}
 .ic-green{background:rgba(34,197,94,.14);color:#16a34a}
 .ic-orange{background:rgba(245,158,11,.16);color:#d97706}
-/* Under 1024px the sidebar is an icon rail by CSS (same look as
+/* Under 1080px the sidebar is an icon rail by CSS (same look as
    .collapsed, so the two rule sets must stay in sync) and the
    collapse toggle is hidden; the rail keeps every nav entry one
    tap away on phones instead of hiding it behind a hamburger. */
-@media (max-width:1023px){
+@media (max-width:1080px){
 .sidebar{width:60px}
 .sidebar .sb-brand h1,.sidebar .nav-label,.sidebar .nav-group-label{display:none}
 .sidebar .sb-brand{justify-content:center;padding:16px 0 12px}
@@ -262,11 +262,42 @@ button#dev-details-toggle{display:inline-block}
 .topbar{margin:0 -14px 16px;padding:12px 14px}
 .set-savebar{top:116px}
 }
-/* Plain checkboxes, not switches: a switch implies instant apply,
-   but settings save in bulk, so the native box is the honest shape. */
-input[type="checkbox"]{width:16px;height:16px;accent-color:var(--accent);padding:0;margin:0;cursor:pointer;flex-shrink:0;vertical-align:middle}
+/* Toggle switches (preview spec 46x27): every checkbox in the
+   console renders as a switch; the underlying control stays a
+   native checkbox so bulk-save semantics and keyboard use hold. */
+input[type="checkbox"]{min-height:0;appearance:none;-webkit-appearance:none;width:46px;height:27px;border-radius:999px;background:var(--switch-off);padding:0;margin:0;cursor:pointer;flex-shrink:0;vertical-align:middle;position:relative;transition:background .15s ease}
+input[type="checkbox"]::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s ease}
+input[type="checkbox"]:checked{background:var(--accent)}
+input[type="checkbox"]:checked::after{transform:translateX(19px)}
 input[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input[type="checkbox"]:disabled{opacity:.5;cursor:default}
+.switch-row{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+dialog{border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);padding:20px}
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
+.set-duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.set-duo>.card{display:flex;flex-direction:column}
+.set-duo>.card>button{align-self:flex-start}
+#mfa-qr{display:block;margin:8px 0}
+.card-spacer{flex:1}
+#tpl-ver{width:calc(5ch + 24px)}
+.ports-badges{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.port-badge{display:inline-flex;gap:6px;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--text-2)}
+.port-badge b{color:var(--text)}
+.lock-note{background:var(--accent-soft);color:var(--text);border-radius:10px;padding:10px 14px;font-size:13.5px;margin:0 0 14px}
+.lock-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lock-sub{border:1px solid var(--border);border-radius:12px;padding:16px}
+.lock-sub-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.lock-sub-head h3{font-size:15px;font-weight:600;margin:0}
+.lock-sub-head .switch-row{margin-left:auto;min-height:27px}
+.lock-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.lock-common{display:grid;grid-template-columns:2fr 1fr 1fr;gap:0 16px;margin-top:14px}
+.badge-priority{background:rgba(209,36,47,.12);color:var(--err)}
+.badge-fallback{background:rgba(245,158,11,.16);color:#b45309}
+html[data-theme="dark"] .badge-fallback{color:#fbbf24}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.profile-grid>.card{margin-bottom:0}
+@media (max-width:880px){.set-duo,.lock-grid,.profile-grid{grid-template-columns:1fr}.lock-common{grid-template-columns:1fr}}
 .set-savebar{position:sticky;top:66px;z-index:5;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:14px}
 #set-dirty{font-size:13px;color:var(--text-2);visibility:hidden}
 .set-savebar.dirty #set-dirty{visibility:visible}
@@ -324,7 +355,7 @@ const I18N={zh:{
 'relay.ai_prompt':'复制 AI 部署提示词','relay.ai_text':'帮我在这台机器上部署 RustDesk 中继节点：1) 下载并解压中继节点包（含 relay-agent 与 hbbr）；2) 在解压目录执行：{cmd}；3) 确认防火墙放行 TCP 21117 与 21119；4) 注册成功后告诉我节点名称，我在控制台把它加入轮询。注册链接只能用一次，不要转发。',
 'log.act.mfa_enable':'开启 MFA','log.act.mfa_disable':'关闭 MFA','log.act.mfa_recovery':'重新生成恢复码','log.act.mfa_reset':'重置 MFA',
 'nav.overview':'概览','nav.devices':'设备','nav.audit':'审计日志','nav.users':'用户管理','nav.tokens':'API key',
-'nav.genclient':'生成客户端','nav.settings':'服务器设置',
+'nav.genclient':'生成客户端','nav.settings':'服务器设置','nav.profile':'个人设置',
 'nav.g_devices':'设备与审计','nav.g_manage':'管理与工具','nav.collapse':'收起侧边栏',
 'nav.expand':'展开侧边栏','nav.label':'主导航',
 'nav.relays':'中继节点','nav.logs':'日志管理',
@@ -333,7 +364,7 @@ const I18N={zh:{
 'log.op_title':'操作日志','log.presence_title':'设备日志','log.presence_ph':'设备 ID / 用户名','log.event':'事件','log.user_ph':'账号','log.all_actions':'全部动作','log.clear':'清空','log.clear_confirm':'清空全部操作日志？删除不可恢复。','log.empty':'暂无记录','log.time':'时间','log.ip':'来源 IP','log.action':'动作','log.detail':'详情','log.srv_title':'服务端日志','log.srv_pick':'选择要查看的日志文件',
 'log.act.login_ok':'登录成功','log.act.login_fail':'登录失败','log.act.logout':'退出','log.act.change_password':'修改密码','log.act.reset_password':'重置密码','log.act.create_user':'新建用户','log.act.delete_user':'删除用户','log.act.settings_save':'修改设置','log.act.gen_client':'生成客户端','log.act.delete_gen_client':'删除生成记录','log.act.delete_token':'删除 API key','log.act.delete_relay':'删除中继节点','log.act.unlock':'解除锁定','log.act.oplog_clear':'清空操作日志','log.act.device_bind':'绑定设备','log.act.device_unbind':'解绑设备',
 'lock.title':'被锁定 IP 与账号','lock.empty':'当前没有被锁定的 IP 或账号','lock.kind':'类型','lock.kind_ip':'IP','lock.kind_account':'账号','lock.key':'IP / 账号','lock.until':'到期时间','lock.level':'锁定级别','lock.unlock':'解除锁定','lock.admin_only':'权限不足！',
-'lset.title':'登录锁定','lset.strategy':'锁定策略','lset.ip_first':'优先锁 IP（公网来源计 IP，内网来源计账号）','lset.both':'IP 与账号都计','lset.ip_en':'启用 IP 锁定','lset.ip_max':'IP 失败次数上限','lset.ip_secs':'IP 锁定时长（秒）','lset.acct_en':'启用账号锁定','lset.acct_max':'账号失败次数上限','lset.acct_secs':'账号锁定基础时长（秒，连续触发翻倍）','lset.window':'失败计数窗口（秒）','lset.retention':'操作日志保留天数（0 = 不自动清理）',
+'lset.title':'登录失败锁定','lset.note':'锁定顺序：优先锁定公网 IP；获取不到公网 IP 时（如来源为内网地址），才锁定账号。两类锁定可分别开启、分别设置时长。','lset.ip_title':'IP 锁定','lset.acct_title':'账号锁定','lset.priority':'● 优先','lset.fallback':'● 兜底','lset.view_locked':'查看被锁定 IP','lset.save':'保存锁定设置','lset.strategy':'锁定策略','lset.ip_first':'优先锁 IP（公网来源计 IP，内网来源计账号）','lset.both':'IP 与账号都计','lset.ip_en':'启用 IP 锁定','lset.ip_max':'IP 失败次数上限','lset.ip_secs':'IP 锁定时长（秒）','lset.acct_en':'启用账号锁定','lset.acct_max':'账号失败次数上限','lset.acct_secs':'账号锁定基础时长（秒，连续触发翻倍）','lset.window':'失败计数窗口（秒）','lset.retention':'操作日志保留天数（0 = 不自动清理）',
 'ov.users':'注册用户','ov.devices':'已绑定设备','ov.dev_online':'在线 {o} / 全部 {t}','ov.peers':'已注册终端（hbbs）',
 'ov.about':'说明','ov.about_text':'客户端在「设置 → 网络」填入本服务器地址，或直接使用「生成客户端」里预绑定配置的安装包，即可配合账号登录使用。设备在客户端登录账号后会通过心跳自动绑定到所属用户。',
 'ov.load_fail':'概览加载失败，请刷新重试','ov.load_fail2':'概览加载失败：',
@@ -373,7 +404,7 @@ const I18N={zh:{
 'cfg.host':'ID 服务器','cfg.relay':'中继服务器','cfg.api':'API 服务器','cfg.key':'密钥（Key）',
 'cfg.copy_all':'一键复制配置',
 'cfg.copy_hint':'复制后，在官方客户端「设置 → 网络」点粘贴图标即可导入整份配置，无需逐项填写。',
-'cfg.qr_hint':'安卓客户端在服务器设置页点扫码图标，扫此码即可导入配置。',
+'cfg.qr_hint':'安卓客户端在服务器设置页点扫码图标，扫此码即可导入配置。','cfg.qr_btn':'配置二维码',
 'dl.title':'其他平台下载',
 'dl.desc':'其他平台请下载官方 RustDesk 客户端，安装后按上方「官方客户端手动配置」填写服务器地址与密钥，即可登录本服务器的账号使用。默认显示官方直链；勾选「镜像加速」后切换为经 GitHub 镜像下载的加速链接（iOS 为 App Store 直链，不受影响）。',
 'dl.mirror':'镜像加速','dl.empty':'暂无可下载的版本。','dl.latest':'官方最新版本：',
@@ -392,25 +423,25 @@ const I18N={zh:{
 'set.mustlogin':'必须登录（所有客户端必须登录后才能连接）',
 'set.mustlogin_note':'开启后未登录的客户端无法连接；纯 ID+Key 部署请勿开启。',
 'set.save':'保存设置','set.unsaved':'有未保存更改','set.saved':'已保存','set.load_fail':'加载设置失败，请刷新重试',
-'set.load_fail2':'加载设置失败：','set.ports_title':'监听端口（当前生效值）',
+'set.load_fail2':'加载设置失败：','set.ports_title':'监听端口','set.port_id':'ID/中继','set.port_nat':'NAT','set.port_ws':'WebSocket','set.port_relay':'中继','set.port_api':'API','set.port_console':'控制台','set.port_https':'HTTPS 已启用',
 'set.ports_loading':'读取中…',
-'set.ports_desc':'端口由启动参数决定，不在这里改：编辑程序目录下的 server.env（没有就从 server.env.example 复制一份），改 HBBS_PORT / HBBR_PORT / API_PORT / RELAY_SERVERS 后重启服务端。改端口后必须重新生成客户端（新客户端才会带新端口），并更新路由器端口转发；已生成的旧客户端会连不上新端口。换端口只能躲开针对默认端口的批量扫描，真正的安全仍靠服务器密钥与账号登录——知道新端口的人仍可注册 ID。',
-'set.ports_rendezvous':'中继/ID：','set.ports_nat':'（NAT 测试 ','set.ports_ws':'，WebSocket ',
-'set.ports_relay':'）｜中继：','set.ports_api':'）｜API：','set.ports_console':'｜控制台（独立监听）：',
-'set.ports_same':'（与 API 同端口）','set.ports_tls':'｜HTTPS：已启用',
-'set.svc_title':'系统服务（Ubuntu）',
-'set.svc_desc':'在程序目录执行下面命令，把服务端注册为 systemd 服务：开机自启、崩溃自动重启。服务跑的就是 start.sh，所以 server.env 里的端口与中继配置同样生效；升级时只需替换 hbbs / hbbr 两个文件，不用重装服务。',
-'set.svc_remove':'# 移除服务','set.svc_logs':'# 看服务日志',
+
+
+
+
+
+
+
 'set.tpl_title':'官方客户端模板','set.tpl_checking':'检查中…',
 'set.tpl_ver_label':'版本（可空 = 最新版）','set.tpl_ver_ph':'如 1.4.2',
 'set.tpl_btn':'下载/更新模板',
-'set.tpl_desc':'模板是官方 RustDesk Windows 安装程序，生成客户端时会在其基础上改文件名注入配置，不修改程序本身。下载会自动在多个 GitHub 加速镜像与直连之间切换（某个源太慢会自动换下一个）。',
+
 'set.tpl_ready':'已就绪：','set.tpl_not_dl':'未下载（生成客户端前需要先下载）',
 'set.tpl_downloading':'正在下载官方客户端模板','set.tpl_speed':' · 速度 ',
 'set.tpl_source':' · 来源：','set.tpl_done':'下载完成','set.tpl_failed':'下载失败：',
 'set.tpl_start_failed':'启动下载失败：','set.tpl_downloading2':'正在下载…','set.tpl_uptodate':'已是最新版本（{v}），无需下载',
 'set.upd_title':'服务端版本更新','set.upd_loading':'读取中…','set.upd_check':'检测更新','set.upd_prerelease':'检测预览版',
-'set.upd_desc':'更新包来自本项目的 GitHub Releases，按当前平台自动选择。GitHub 加速用的是上方「GitHub 加速镜像前缀」设置，未配置时用内置镜像链。下载完成后新文件先暂存，点「立即重启」后由启动器（rdsvc / start.sh / start.ps1 / systemd）在重启时替换生效；直接运行 hbbs（无启动器托管）时，需手动把 hbbs.new / hbbr.new 改名覆盖原文件后再启动。',
+
 'set.upd_load_fail':'版本信息加载失败，请刷新重试','set.upd_load_fail2':'版本信息加载失败：',
 'set.upd_current':'当前版本：','set.upd_base':'（上游基底 ','set.upd_platform':'）｜平台：',
 'set.upd_staged':'｜已暂存 ','set.upd_staged2':'，重启后生效','set.upd_check_fail':'检测失败',
@@ -513,7 +544,7 @@ const I18N={zh:{
 'relay.ai_prompt':'Copy AI deployment prompt','relay.ai_text':'Help me deploy a RustDesk relay node on this machine: 1) download and extract the relay node package (relay-agent and hbbr); 2) in the extracted directory run: {cmd}; 3) make sure the firewall allows TCP 21117 and 21119; 4) after registration, tell me the node name so I can add it to the rotation in the console. The registration link works once; do not forward it.',
 'log.act.mfa_enable':'Enable MFA','log.act.mfa_disable':'Disable MFA','log.act.mfa_recovery':'Regenerate recovery codes','log.act.mfa_reset':'Reset MFA',
 'nav.overview':'Overview','nav.devices':'Devices','nav.audit':'Audit Log','nav.users':'User Management','nav.tokens':'API keys',
-'nav.genclient':'Generate Client','nav.settings':'Server Settings',
+'nav.genclient':'Generate Client','nav.settings':'Server Settings','nav.profile':'Profile',
 'nav.g_devices':'Devices & Audit','nav.g_manage':'Admin & Tools','nav.collapse':'Collapse sidebar',
 'nav.expand':'Expand sidebar','nav.label':'Main navigation',
 'nav.relays':'Relay Nodes','nav.logs':'Log Management',
@@ -522,7 +553,7 @@ const I18N={zh:{
 'log.op_title':'Operation Log','log.presence_title':'Device Log','log.presence_ph':'Device ID / username','log.event':'Event','log.user_ph':'Account','log.all_actions':'All actions','log.clear':'Clear','log.clear_confirm':'Clear the whole operation log? This cannot be undone.','log.empty':'No records','log.time':'Time','log.ip':'Source IP','log.action':'Action','log.detail':'Detail','log.srv_title':'Server Logs','log.srv_pick':'Pick a log file to view',
 'log.act.login_ok':'Login OK','log.act.login_fail':'Login failed','log.act.logout':'Logout','log.act.change_password':'Change password','log.act.reset_password':'Reset password','log.act.create_user':'Create user','log.act.delete_user':'Delete user','log.act.settings_save':'Save settings','log.act.gen_client':'Generate client','log.act.delete_gen_client':'Delete generated client','log.act.delete_token':'Delete API key','log.act.delete_relay':'Delete relay node','log.act.unlock':'Unlock','log.act.oplog_clear':'Clear operation log','log.act.device_bind':'Bind device','log.act.device_unbind':'Unbind device',
 'lock.title':'Locked IPs & Accounts','lock.empty':'No IPs or accounts are locked','lock.kind':'Type','lock.kind_ip':'IP','lock.kind_account':'Account','lock.key':'IP / Account','lock.until':'Locked Until','lock.level':'Level','lock.unlock':'Unlock','lock.admin_only':'Insufficient permissions!',
-'lset.title':'Login Lockout','lset.strategy':'Lockout strategy','lset.ip_first':'IP first (public sources count toward IP, private toward account)','lset.both':'Count both IP and account','lset.ip_en':'Enable IP lockout','lset.ip_max':'IP failure limit','lset.ip_secs':'IP lock duration (seconds)','lset.acct_en':'Enable account lockout','lset.acct_max':'Account failure limit','lset.acct_secs':'Account base lock duration (seconds, doubles on repeat)','lset.window':'Failure counting window (seconds)','lset.retention':'Operation log retention days (0 = never auto-clean)',
+'lset.title':'Login Failure Lockout','lset.note':'Order: lock the public IP first; only when no public IP is available (for example a private source address) is the account locked. Both kinds can be enabled and timed separately.','lset.ip_title':'IP Lockout','lset.acct_title':'Account Lockout','lset.priority':'● Priority','lset.fallback':'● Fallback','lset.view_locked':'View Locked IPs','lset.save':'Save Lockout Settings','lset.strategy':'Lockout strategy','lset.ip_first':'IP first (public sources count toward IP, private toward account)','lset.both':'Count both IP and account','lset.ip_en':'Enable IP lockout','lset.ip_max':'IP failure limit','lset.ip_secs':'IP lock duration (seconds)','lset.acct_en':'Enable account lockout','lset.acct_max':'Account failure limit','lset.acct_secs':'Account base lock duration (seconds, doubles on repeat)','lset.window':'Failure counting window (seconds)','lset.retention':'Operation log retention days (0 = never auto-clean)',
 'ov.users':'Registered users','ov.devices':'Bound devices','ov.dev_online':'Online {o} / {t} total','ov.peers':'Registered endpoints (hbbs)',
 'ov.about':'About','ov.about_text':'In the client, fill in this server address under Settings → Network, or use a pre-configured installer from Generate Client, then sign in with an account. Devices are bound to their owner automatically via heartbeat after signing in.',
 'ov.load_fail':'Failed to load the overview. Refresh and retry.','ov.load_fail2':'Failed to load the overview: ',
@@ -562,7 +593,7 @@ const I18N={zh:{
 'cfg.host':'ID Server','cfg.relay':'Relay Server','cfg.api':'API Server','cfg.key':'Key',
 'cfg.copy_all':'Copy Configuration',
 'cfg.copy_hint':'After copying, tap the paste icon in Settings → Network of the official client to import the whole configuration; no need to fill in each field.',
-'cfg.qr_hint':'In the Android client, tap the scan icon on the Server Settings page to import the configuration by scanning this code.',
+'cfg.qr_hint':'In the Android client, tap the scan icon on the Server Settings page to import the configuration by scanning this code.','cfg.qr_btn':'Config QR Code',
 'dl.title':'Other Platform Downloads',
 'dl.desc':'For other platforms, download the official RustDesk client, install it, then fill in the server address and key from “Manual Configuration for Official Client” above to sign in with an account on this server. Direct links are shown by default; check “Use mirror” to switch to accelerated links via a GitHub mirror (iOS uses the App Store link and is unaffected).',
 'dl.mirror':'Use mirror','dl.empty':'No downloadable version available.',
@@ -582,25 +613,25 @@ const I18N={zh:{
 'set.mustlogin':'Require login (all clients must log in before connecting)',
 'set.mustlogin_note':'When on, clients that are not logged in cannot connect; do not enable on ID+key-only deployments.',
 'set.save':'Save Settings','set.unsaved':'Unsaved changes','set.saved':'Saved','set.load_fail':'Failed to load settings. Refresh and retry.',
-'set.load_fail2':'Failed to load settings: ','set.ports_title':'Listening Ports (current values)',
+'set.load_fail2':'Failed to load settings: ','set.ports_title':'Listening Ports','set.port_id':'ID/Relay','set.port_nat':'NAT','set.port_ws':'WebSocket','set.port_relay':'Relay','set.port_api':'API','set.port_console':'Console','set.port_https':'HTTPS on',
 'set.ports_loading':'Loading…',
-'set.ports_desc':'Ports are decided by startup arguments, not changed here: edit server.env in the program directory (copy server.env.example if there is none), change HBBS_PORT / HBBR_PORT / API_PORT / RELAY_SERVERS, then restart the server. After changing ports you must regenerate clients (only new clients carry the new ports) and update router port forwarding; previously generated clients cannot reach the new ports. Changing ports only dodges bulk scans aimed at the default ports; real security still comes from the server key and account sign-in — anyone who knows the new port can still register an ID.',
-'set.ports_rendezvous':'Relay/ID: ','set.ports_nat':' (NAT test ','set.ports_ws':', WebSocket ',
-'set.ports_relay':') | Relay: ','set.ports_api':') | API: ','set.ports_console':' | Console (separate listener): ',
-'set.ports_same':' (same port as API)','set.ports_tls':' | HTTPS: enabled',
-'set.svc_title':'System Service (Ubuntu)',
-'set.svc_desc':'Run the commands below in the program directory to register the server as a systemd service: auto-start on boot, auto-restart on crash. The service runs start.sh, so the ports and relay settings in server.env apply; when upgrading, just replace the hbbs / hbbr binaries — no need to reinstall the service.',
-'set.svc_remove':'# Remove the service','set.svc_logs':'# View service logs',
+
+
+
+
+
+
+
 'set.tpl_title':'Official Client Template','set.tpl_checking':'Checking…',
 'set.tpl_ver_label':'Version (empty = latest)','set.tpl_ver_ph':'e.g. 1.4.2',
 'set.tpl_btn':'Download/Update Template',
-'set.tpl_desc':'The template is the official RustDesk Windows installer; generating a client injects the configuration by renaming it, without modifying the program itself. Downloads automatically switch between several GitHub mirrors and direct access (a slow source is skipped for the next one).',
+
 'set.tpl_ready':'Ready: ','set.tpl_not_dl':'Not downloaded (download it before generating clients)',
 'set.tpl_downloading':'Downloading the official client template','set.tpl_speed':' · Speed ',
 'set.tpl_source':' · Source: ','set.tpl_done':'Download complete','set.tpl_failed':'Download failed: ',
 'set.tpl_start_failed':'Failed to start download: ','set.tpl_downloading2':'Downloading…','set.tpl_uptodate':'Already the latest version ({v}), no download needed',
 'set.upd_title':'Server Update','set.upd_loading':'Loading…','set.upd_check':'Check for Updates','set.upd_prerelease':'Include prereleases',
-'set.upd_desc':'Update packages come from this project’s GitHub Releases and are selected automatically for the current platform. GitHub acceleration uses the “GitHub mirror prefix” setting above, or the built-in mirror chain when unset. After downloading, the new files are staged; clicking “Restart Now” lets the launcher (rdsvc / start.sh / start.ps1 / systemd) replace them during restart. If you run hbbs directly (no launcher), rename hbbs.new / hbbr.new over the original files manually before starting.',
+
 'set.upd_load_fail':'Failed to load version info. Refresh and retry.','set.upd_load_fail2':'Failed to load version info: ',
 'set.upd_current':'Current version: ','set.upd_base':' (upstream base ','set.upd_platform':') | Platform: ',
 'set.upd_staged':' | Staged ','set.upd_staged2':', takes effect after restart','set.upd_check_fail':'Detection failed',
@@ -2434,7 +2465,7 @@ var qrcode = function() {
 <div class="topbar">
 <button class="ghost" id="menu-btn" aria-label="菜单"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
 <img class="topbar-logo" src="/logo.png" alt="" aria-hidden="true"><span class="topbar-title" id="topbar-title">概览</span>
-<div class="search-wrap"><span class="search-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg></span><input type="search" id="top-search" data-i18n-ph="search.ph" data-i18n-aria="search.ph" placeholder="搜索设备 / 用户 / IP" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list"><div class="search-results" id="search-results" role="listbox" hidden></div></div><button type="button" class="ghost iconbtn" id="theme-btn"></button><button type="button" class="ghost iconbtn" id="lang-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4"/><path d="M8 1.8c1.7 1.8 2.5 3.9 2.5 6.2s-.8 4.4-2.5 6.2c-1.7-1.8-2.5-3.9-2.5-6.2S6.3 3.6 8 1.8z"/></svg></button><div class="user-menu-wrap"><button type="button" class="user-chip" id="user-menu-btn" aria-haspopup="true" aria-expanded="false"><span id="who-av"></span><span id="who" class="muted"></span><svg class="caret" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><div class="user-menu" id="user-menu" hidden><div class="um-head"><span id="um-av"></span><div><div class="um-name" id="um-name"></div><div class="um-sub" id="um-sub"></div></div></div><button type="button" id="avamenu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.4" r="2.6"/><path d="M3 13.4c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/></svg><span data-i18n="av.title">修改头像</span></button><button type="button" id="pwdchg"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="8" r="3"/><path d="M8.5 8H14M11.5 8v2.5M14 8v1.8"/></svg><span data-i18n="pwd.title">修改密码</span></button><button type="button" id="mfachg"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8 13 4v4c0 3.2-2.1 5.2-5 6.2C5.1 13.2 3 11.2 3 8V4z"/><path d="m5.8 8 1.6 1.6 2.8-3"/></svg><span data-i18n="mfa.title">多因素认证</span></button><button type="button" id="logout" class="danger"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5H4.2A1.7 1.7 0 0 0 2.5 4.2v7.6A1.7 1.7 0 0 0 4.2 13.5H6"/><path d="M9.8 5.2 13 8l-3.2 2.8M12.8 8H6.5"/></svg><span data-i18n="app.logout">退出登录</span></button></div></div>
+<div class="search-wrap"><span class="search-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg></span><input type="search" id="top-search" data-i18n-ph="search.ph" data-i18n-aria="search.ph" placeholder="搜索设备 / 用户 / IP" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list"><div class="search-results" id="search-results" role="listbox" hidden></div></div><button type="button" class="ghost iconbtn" id="theme-btn"></button><button type="button" class="ghost iconbtn" id="lang-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4"/><path d="M8 1.8c1.7 1.8 2.5 3.9 2.5 6.2s-.8 4.4-2.5 6.2c-1.7-1.8-2.5-3.9-2.5-6.2S6.3 3.6 8 1.8z"/></svg></button><div class="user-menu-wrap"><button type="button" class="user-chip" id="user-menu-btn" aria-haspopup="true" aria-expanded="false"><span id="who-av"></span><span id="who" class="muted"></span><svg class="caret" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><div class="user-menu" id="user-menu" hidden><div class="um-head"><span id="um-av"></span><div><div class="um-name" id="um-name"></div><div class="um-sub" id="um-sub"></div></div></div><button type="button" id="profilemenu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.4" r="2.6"/><path d="M3 13.4c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/></svg><span data-i18n="nav.profile">个人设置</span></button><button type="button" id="logout" class="danger"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5H4.2A1.7 1.7 0 0 0 2.5 4.2v7.6A1.7 1.7 0 0 0 4.2 13.5H6"/><path d="M9.8 5.2 13 8l-3.2 2.8M12.8 8H6.5"/></svg><span data-i18n="app.logout">退出登录</span></button></div></div>
 </div>
 <div id="toast" role="status"></div>
 <dialog id="av-dialog" style="border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);max-width:420px;width:92vw;padding:20px">
@@ -2466,13 +2497,25 @@ var qrcode = function() {
 <p style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 0"><button type="button" class="ghost" id="dev-owner-cancel" data-i18n="app.cancel">取消</button><button type="submit" id="dev-owner-save" data-i18n="dev.save">保存</button></p>
 </form>
 </dialog>
-<div class="card" id="pwd-card" style="display:none"><h2 data-i18n="pwd.title">修改密码</h2>
+<dialog id="cfg-qr-dialog" closedby="any" aria-labelledby="cfg-qr-title" style="max-width:360px;width:92vw;text-align:center">
+<h2 id="cfg-qr-title" style="margin-top:0" data-i18n="cfg.qr_btn">配置二维码</h2>
+<canvas id="cfg-qr"></canvas>
+<p class="muted" data-i18n="cfg.qr_hint">安卓客户端在服务器设置页点扫码图标，扫此码即可导入配置。</p>
+<p style="margin:12px 0 0"><button class="ghost" id="cfg-qr-close" data-i18n="app.close">关闭</button></p>
+</dialog>
+<section id="s-profile">
+<div class="profile-grid">
+<div class="card"><h2 data-i18n="av.title">修改头像</h2>
+<p><span id="profile-av"></span></p>
+<button class="ghost" id="avamenu" data-i18n="av.title">修改头像</button></div>
+<div class="card" id="pwd-card"><h2 data-i18n="pwd.title">修改密码</h2>
 <div class="err" id="pwd-err"></div><div class="ok" id="pwd-ok"></div>
 <label data-i18n="pwd.old">旧密码</label><input id="pwd-old" type="password" placeholder="当前使用的密码" data-i18n-ph="pwd.old_ph">
 <label data-i18n="pwd.new">新密码</label><input id="pwd-new" type="password" placeholder="新密码（至少 6 位）" data-i18n-ph="pwd.new_ph">
 <label data-i18n="pwd.confirm">确认新密码</label><input id="pwd-confirm" type="password" placeholder="再次输入新密码" data-i18n-ph="pwd.confirm_ph">
 <button id="pwd-submit" data-i18n="pwd.submit">确认修改</button> <button class="ghost" id="pwd-cancel" data-i18n="app.cancel">取消</button></div>
-<div class="card" id="mfa-card" style="display:none"><h2 data-i18n="mfa.title">多因素认证</h2>
+</div>
+<div class="card" id="mfa-card"><h2 data-i18n="mfa.title">多因素认证</h2>
 <div class="err" id="mfa-err"></div><div class="ok" id="mfa-ok"></div>
 <p class="muted" id="mfa-status"></p>
 <div id="mfa-setup" style="display:none"><p class="muted" data-i18n="mfa.scan">用验证器 App 扫码，或手动输入密钥</p>
@@ -2487,7 +2530,9 @@ var qrcode = function() {
 <div id="mfa-recovery" style="display:none"><p class="err" data-i18n="mfa.recovery_warn">恢复码只显示一次，请妥善保存。每个恢复码只能用一次。</p>
 <pre id="mfa-codes" style="font-family:monospace;background:var(--inset);border:1px solid var(--border);border-radius:6px;padding:10px"></pre>
 <button id="mfa-download" data-i18n="mfa.download">下载恢复码</button></div>
-<p><button class="ghost" id="mfa-close" data-i18n="app.cancel">取消</button></p></div>
+</div>
+</section>
+
 <section id="s-overview" class="active">
 <div class="row adminonly">
 <div class="card stat-card" id="stat-card-users" role="button" tabindex="0"><div class="stat-ic ic-green"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.2" r="2.7"/><path d="M2.9 13.6c.6-2.8 2.7-4.3 5.1-4.3s4.5 1.5 5.1 4.3"/></svg></div><div class="muted" data-i18n="ov.users">注册用户</div><div class="stat" id="stat-users">-</div></div>
@@ -2586,7 +2631,7 @@ var qrcode = function() {
 <div id="cfg-body" data-i18n="app.loading">加载中…</div></div>
 <div class="card"><h2 data-i18n="dl.title">其他平台下载</h2>
 <p class="muted" data-i18n="dl.desc">其他平台请下载官方 RustDesk 客户端，安装后按上方「官方客户端手动配置」填写服务器地址与密钥，即可登录本服务器的账号使用。默认显示官方直链；勾选「镜像加速」后切换为经 GitHub 镜像下载的加速链接（iOS 为 App Store 直链，不受影响）。</p>
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dl-mirror"> <span data-i18n="dl.mirror">镜像加速</span></label>
+<label class="switch-row"><input type="checkbox" id="dl-mirror"> <span data-i18n="dl.mirror">镜像加速</span></label>
 <div id="dl-body" data-i18n="app.loading">加载中…</div></div>
 </section>
 
@@ -2600,34 +2645,41 @@ var qrcode = function() {
 <input id="set-api" placeholder="可空" data-i18n-ph="set.api_ph">
 <label data-i18n="set.mirror_label">GitHub 加速镜像前缀（可空，下载官方客户端模板时优先使用；内置多个公共镜像自动轮询，最后直连）</label>
 <input id="set-mirror" placeholder="如 https://gh-proxy.com" data-i18n-ph="set.mirror_ph">
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="set-hide"> <span data-i18n="set.hide">在客户端隐藏服务器/密钥设置（通过心跳下发）</span></label>
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="set-allowreg"> <span data-i18n="set.allowreg">允许开放注册（任何人可自助注册账号）</span></label>
+<label class="switch-row"><input type="checkbox" id="set-hide"> <span data-i18n="set.hide">在客户端隐藏服务器/密钥设置（通过心跳下发）</span></label>
+<label class="switch-row"><input type="checkbox" id="set-allowreg"> <span data-i18n="set.allowreg">允许开放注册（任何人可自助注册账号）</span></label>
 <p class="muted" data-i18n="set.allowreg_note">关闭后仅管理员可建号；公网部署建议关闭。</p>
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="set-allowrc"> <span data-i18n="set.allowrc">允许远程修改配置（通过心跳下发到所有客户端）</span></label>
+<label class="switch-row"><input type="checkbox" id="set-allowrc"> <span data-i18n="set.allowrc">允许远程修改配置（通过心跳下发到所有客户端）</span></label>
 <p class="muted" data-i18n="set.allowrc_note">开启后控制端可改被控端密码与配置，仅限自有设备开启。</p>
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="set-mustlogin"> <span data-i18n="set.mustlogin">必须登录（所有客户端必须登录后才能连接）</span></label>
+<label class="switch-row"><input type="checkbox" id="set-mustlogin"> <span data-i18n="set.mustlogin">必须登录（所有客户端必须登录后才能连接）</span></label>
 <p class="muted" data-i18n="set.mustlogin_note">开启后未登录的客户端无法连接；纯 ID+Key 部署请勿开启。</p>
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="set-mfareq"> <span data-i18n="mfa.set_required">强制开启 MFA（所有用户须绑定验证器）</span></label>
-<h2 style="margin-top:20px" data-i18n="lset.title">登录锁定</h2>
-<label data-i18n="lset.strategy">锁定策略</label>
-<select id="set-lock-strategy"><option value="ip_first" data-i18n="lset.ip_first">优先锁 IP（公网来源计 IP，内网来源计账号）</option><option value="both" data-i18n="lset.both">IP 与账号都计</option></select>
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="set-lock-ip-en"> <span data-i18n="lset.ip_en">启用 IP 锁定</span></label>
-<label data-i18n="lset.ip_max">IP 失败次数上限</label><input id="set-lock-ip-max" type="number" min="1" max="100000">
-<label data-i18n="lset.ip_secs">IP 锁定时长（秒）</label><input id="set-lock-ip-secs" type="number" min="60" max="43200">
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="set-lock-acct-en"> <span data-i18n="lset.acct_en">启用账号锁定</span></label>
-<label data-i18n="lset.acct_max">账号失败次数上限</label><input id="set-lock-acct-max" type="number" min="1" max="1000">
-<label data-i18n="lset.acct_secs">账号锁定基础时长（秒，连续触发翻倍）</label><input id="set-lock-acct-secs" type="number" min="60" max="43200">
-<label data-i18n="lset.window">失败计数窗口（秒）</label><input id="set-lock-window" type="number" min="60" max="86400">
-<label data-i18n="lset.retention">操作日志保留天数（0 = 不自动清理）</label><input id="set-oplog-ret" type="number" min="0" max="3650">
-<button id="set-save" data-i18n="set.save">保存设置</button></div>
-<div class="card"><h2 data-i18n="set.ports_title">监听端口（当前生效值）</h2>
-<p class="muted" id="ports-line" data-i18n="set.ports_loading">读取中…</p>
-<p class="muted" data-i18n="set.ports_desc">端口由启动参数决定，不在这里改：编辑程序目录下的 server.env（没有就从 server.env.example 复制一份），改 HBBS_PORT / HBBR_PORT / API_PORT / RELAY_SERVERS 后重启服务端。改端口后必须重新生成客户端（新客户端才会带新端口），并更新路由器端口转发；已生成的旧客户端会连不上新端口。换端口只能躲开针对默认端口的批量扫描，真正的安全仍靠服务器密钥与账号登录——知道新端口的人仍可注册 ID。</p></div>
-<div class="card"><h2 data-i18n="set.svc_title">系统服务（Ubuntu）</h2>
-<p class="muted" data-i18n="set.svc_desc">在程序目录执行下面命令，把服务端注册为 systemd 服务：开机自启、崩溃自动重启。服务跑的就是 start.sh，所以 server.env 里的端口与中继配置同样生效；升级时只需替换 hbbs / hbbr 两个文件，不用重装服务。</p>
-<div style="font-family:monospace;background:var(--inset);border:1px solid var(--border);border-radius:6px;padding:10px">sudo ./install-service.sh<br>sudo ./uninstall-service.sh&nbsp;&nbsp;<span data-i18n="set.svc_remove"># 移除服务</span><br>systemctl status rustdesk-server-pro<br>journalctl -u rustdesk-server-pro -f&nbsp;&nbsp;<span data-i18n="set.svc_logs"># 看服务日志</span></div></div>
+<label class="switch-row"><input type="checkbox" id="set-mfareq"> <span data-i18n="mfa.set_required">强制开启 MFA（所有用户须绑定验证器）</span></label>
+<h2 style="margin-top:20px" data-i18n="lset.title">登录失败锁定</h2>
+<p class="lock-note" data-i18n="lset.note">锁定顺序：优先锁定公网 IP；获取不到公网 IP 时（如来源为内网地址），才锁定账号。两类锁定可分别开启、分别设置时长。</p>
+<div class="lock-grid">
+<div class="lock-sub"><div class="lock-sub-head"><h3 data-i18n="lset.ip_title">IP 锁定</h3><span class="badge badge-priority" data-i18n="lset.priority">● 优先</span><label class="switch-row"><input type="checkbox" id="set-lock-ip-en" aria-label="启用 IP 锁定" data-i18n-aria="lset.ip_en"></label></div>
+<div class="lock-fields">
+<div><label data-i18n="lset.ip_max">IP 失败次数上限</label><input id="set-lock-ip-max" type="number" min="1" max="100000"></div>
+<div><label data-i18n="lset.ip_secs">IP 锁定时长（秒）</label><input id="set-lock-ip-secs" type="number" min="60" max="43200"></div>
+</div></div>
+<div class="lock-sub"><div class="lock-sub-head"><h3 data-i18n="lset.acct_title">账号锁定</h3><span class="badge badge-fallback" data-i18n="lset.fallback">● 兜底</span><label class="switch-row"><input type="checkbox" id="set-lock-acct-en" aria-label="启用账号锁定" data-i18n-aria="lset.acct_en"></label></div>
+<div class="lock-fields">
+<div><label data-i18n="lset.acct_max">账号失败次数上限</label><input id="set-lock-acct-max" type="number" min="1" max="1000"></div>
+<div><label data-i18n="lset.acct_secs">账号锁定基础时长（秒，连续触发翻倍）</label><input id="set-lock-acct-secs" type="number" min="60" max="43200"></div>
+</div></div>
+</div>
+<div class="lock-common">
+<div><label data-i18n="lset.strategy">锁定策略</label>
+<select id="set-lock-strategy"><option value="ip_first" data-i18n="lset.ip_first">优先锁 IP（公网来源计 IP，内网来源计账号）</option><option value="both" data-i18n="lset.both">IP 与账号都计</option></select></div>
+<div><label data-i18n="lset.window">失败计数窗口（秒）</label><input id="set-lock-window" type="number" min="60" max="86400"></div>
+<div><label data-i18n="lset.retention">操作日志保留天数（0 = 不自动清理）</label><input id="set-oplog-ret" type="number" min="0" max="3650"></div>
+</div>
+<p style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 0"><button id="set-save" data-i18n="lset.save">保存锁定设置</button> <button type="button" class="ghost" id="lock-view" data-i18n="lset.view_locked">查看被锁定 IP</button></p></div>
+<div class="card"><h2 data-i18n="set.ports_title">监听端口</h2>
+<p class="ports-badges" id="ports-line" data-i18n="set.ports_loading">读取中…</p></div>
+<div class="set-duo">
 <div class="card"><h2 data-i18n="set.tpl_title">官方客户端模板</h2>
 <p class="muted" id="tpl-status" data-i18n="set.tpl_checking">检查中…</p>
+<div class="card-spacer"></div>
 <label data-i18n="set.tpl_ver_label">版本（可空 = 最新版）</label><input id="tpl-ver" placeholder="如 1.4.2" data-i18n-ph="set.tpl_ver_ph">
 <button id="tpl-btn" data-i18n="set.tpl_btn">下载/更新模板</button>
 <div id="tpl-prog" style="display:none;margin-top:12px">
@@ -2636,12 +2688,13 @@ var qrcode = function() {
 </div>
 <p class="muted" id="tpl-detail"></p>
 </div>
-<p class="muted" data-i18n="set.tpl_desc">模板是官方 RustDesk Windows 安装程序，生成客户端时会在其基础上改文件名注入配置，不修改程序本身。下载会自动在多个 GitHub 加速镜像与直连之间切换（某个源太慢会自动换下一个）。</p></div>
+</div>
 <div class="card"><h2 data-i18n="set.upd_title">服务端版本更新</h2>
 <p class="muted" id="upd-current" data-i18n="set.upd_loading">读取中…</p>
 <div class="err" id="upd-err"></div>
-<button id="upd-check" data-i18n="set.upd_check">检测更新</button>
-<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="upd-prerelease"> <span data-i18n="set.upd_prerelease">检测预览版</span></label>
+<div class="card-spacer"></div>
+<p style="margin:0"><button id="upd-check" data-i18n="set.upd_check">检测更新</button></p>
+<label class="switch-row"><input type="checkbox" id="upd-prerelease"> <span data-i18n="set.upd_prerelease">检测预览版</span></label>
 <div id="upd-result" style="display:none;margin-top:12px"></div>
 <div id="upd-prog" style="display:none;margin-top:12px">
 <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;height:14px;overflow:hidden">
@@ -2649,7 +2702,8 @@ var qrcode = function() {
 </div>
 <p class="muted" id="upd-detail"></p>
 </div>
-<p class="muted" data-i18n="set.upd_desc">更新包来自本项目的 GitHub Releases，按当前平台自动选择。GitHub 加速用的是上方「GitHub 加速镜像前缀」设置，未配置时用内置镜像链。下载完成后新文件先暂存，点「立即重启」后由启动器（rdsvc / start.sh / start.ps1 / systemd）在重启时替换生效；直接运行 hbbs（无启动器托管）时，需手动把 hbbs.new / hbbr.new 改名覆盖原文件后再启动。</p></div>
+</div>
+</div>
 </section>
 <footer>
 <h2 data-i18n="about.title">关于项目</h2>
@@ -2734,7 +2788,7 @@ async function init(){
   renderWhoAvatar();
   if(!ME.is_admin){document.querySelectorAll('.adminonly').forEach(e=>e.style.display='none');}
   loadOverview(); loadDevices();
-  if(ME.mfa_required&&!ME.mfa_enabled){$('mfa-card').style.display='';loadMfa();}
+  if(ME.mfa_required&&!ME.mfa_enabled&&!location.hash)location.hash='#/profile';
   window.addEventListener('hashchange',routeFromHash);
   routeFromHash();
 }
@@ -2750,6 +2804,7 @@ window.__onLangChange=()=>{
   if(s==='audit')loadAuditCurrent();
   if(s==='users')loadUsers(); if(s==='tokens')loadTokens();
   if(s==='genclient'){loadGen();loadCfg();loadDl();} if(s==='settings')loadSettings();
+  if(s==='profile')loadMfa();
   if(RELAY_DETAIL_ID)showRelay(RELAY_DETAIL_ID);
   renderWhoAvatar();
   syncDevDetailsToggle();
@@ -2757,7 +2812,7 @@ window.__onLangChange=()=>{
 // v38: hash routing — the console section lives in the URL (#/devices,
 // #/devices/relay-3), so a refresh or browser back/forward restores the
 // same view instead of always landing on overview.
-const SECTIONS=['overview','devices','audit','users','tokens','genclient','settings','relays','logs'];
+const SECTIONS=['overview','devices','audit','users','tokens','genclient','settings','relays','logs','profile'];
 function sectionAllowed(s){
   if(SECTIONS.indexOf(s)<0)return false;
   if(s==='users'||s==='settings'||s==='relays')return !!(ME&&ME.is_admin);
@@ -2790,6 +2845,7 @@ function showSection(s,relay){
   if(s==='audit')loadAuditCurrent();
   if(s==='users')loadUsers(); if(s==='tokens')loadTokens();
   if(s==='genclient'){loadGen();loadCfg();loadDl();} if(s==='settings')loadSettings();
+  if(s==='profile')loadMfa();
 }
 function routeFromHash(){
   const r=parseHash();
@@ -2907,13 +2963,8 @@ function devAutoTick(){
 }
 if(!DEV_TIMER)DEV_TIMER=setInterval(devAutoTick,30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('s-devices').classList.contains('active'))loadDevices();});
+$('profilemenu').onclick=()=>{location.hash='#/profile';};
 $('logout').onclick=async()=>{try{await api('/api/auth/logout',{method:'POST'});}catch(e){} location.href='/console/login';};
-$('pwdchg').onclick=()=>{
-  const c=$('pwd-card');
-  const show=c.style.display==='none';
-  c.style.display=show?'':'none';
-  if(show){$('pwd-old').focus();c.scrollIntoView({behavior:'smooth'});}
-};
 $('pwd-submit').onclick=async()=>{
   const btn=$('pwd-submit'); if(btn.disabled)return; btn.disabled=true;
   $('pwd-err').textContent='';$('pwd-ok').textContent='';
@@ -2930,7 +2981,6 @@ $('pwd-submit').onclick=async()=>{
 $('pwd-cancel').onclick=()=>{
   $('pwd-old').value='';$('pwd-new').value='';$('pwd-confirm').value='';
   $('pwd-err').textContent='';$('pwd-ok').textContent='';
-  $('pwd-card').style.display='none';
 };
 let MFA_CODES=[];
 function mfaShowCodes(codes){MFA_CODES=codes;$('mfa-codes').textContent=codes.join('\n');$('mfa-recovery').style.display='';}
@@ -2952,12 +3002,6 @@ function drawQr(id,text){
   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,size,size);ctx.fillStyle='#000000';
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect((c+m)*cell,(r+m)*cell,cell,cell);
 }
-$('mfachg').onclick=async()=>{
-  const c=$('mfa-card');const show=c.style.display==='none';
-  c.style.display=show?'':'none';
-  if(show){$('mfa-err').textContent='';$('mfa-ok').textContent='';await loadMfa();c.scrollIntoView({behavior:'smooth'});}
-};
-$('mfa-close').onclick=()=>{$('mfa-card').style.display='none';};
 $('mfa-copy').onclick=e=>copyText($('mfa-secret').value,e.target);
 $('mfa-enable').onclick=async()=>{
   $('mfa-err').textContent='';
@@ -2974,7 +3018,12 @@ async function mfaManage(path){
 $('mfa-regen').onclick=()=>mfaManage('/api/me/mfa/recovery');
 $('mfa-disable').onclick=()=>mfaManage('/api/me/mfa/disable');
 $('mfa-download').onclick=()=>{
-  const blob=new Blob([MFA_CODES.join('\n')+'\n'],{type:'text/plain'});
+  const acct=(ME&&ME.username?String(ME.username):'').replace(/[\r\n]+/g,' ');
+  const head='rustdesk-server-pro 多因素认证（MFA）恢复码 / MFA recovery codes\n'
+    +'账号 / Account: '+acct+'\n'
+    +'用途：登录时无法使用验证器 App 时，用恢复码完成第二步验证。每个恢复码只能使用一次，请妥善保存，无需与他人分享。\n'
+    +'Purpose: Use a recovery code for the second sign-in step when your authenticator app is unavailable. Each code works once. Keep them safe and do not share.\n\n';
+  const blob=new Blob([head+MFA_CODES.join('\n')+'\n'],{type:'text/plain'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='recovery-codes.txt';a.click();URL.revokeObjectURL(a.href);
 };
 
@@ -3196,6 +3245,7 @@ function renderWhoAvatar(){
   if(!ME)return;
   $('who-av').innerHTML=avatarHtml(ME.avatar,30);
   const ua=$('um-av'); if(ua)ua.innerHTML=avatarHtml(ME.avatar,36);
+  const pa=$('profile-av'); if(pa)pa.innerHTML=avatarHtml(ME.avatar,64);
   const un=$('um-name'); if(un)un.textContent=ME.username;
   const us=$('um-sub'); if(us)us.textContent=ME.is_admin?t('usr.admin'):t('usr.regular');
 }
@@ -3672,9 +3722,13 @@ async function loadCfg(){
   if(!j.ok){ loadFail($('cfg-body'),'loadCfg',j.error); return; }
   if(!j.configured){ $('cfg-body').innerHTML='<p class="muted">'+(ME.is_admin?t('cfg.unconfigured_admin'):t('cfg.unconfigured_user'))+'</p>'; return; }
   const row=(label,val)=>'<label>'+label+'</label><div class="dl"><input readonly value="'+esc(val)+'"><button class="ghost" onclick="copyText(this.closest(\'.dl\').querySelector(\'input\').value,this)">'+t('app.copy')+'</button></div>';
-  $('cfg-body').innerHTML=row(t('cfg.host'),j.host)+row(t('cfg.relay'),j.relay)+row(t('cfg.api'),j.api)+row(t('cfg.key'),j.key)+'<div class="dl" style="margin-top:8px"><input type="hidden" value="'+esc(j.share)+'"><button onclick="copyText(this.closest(\'.dl\').querySelector(\'input\').value,this)">'+t('cfg.copy_all')+'</button></div><p class="muted">'+t('cfg.copy_hint')+'</p>'+'<div style="margin-top:10px"><canvas id="cfg-qr"></canvas></div><p class="muted">'+t('cfg.qr_hint')+'</p>';
-  drawCfgQr('config='+j.share);
+  $('cfg-body').innerHTML=row(t('cfg.host'),j.host)+row(t('cfg.relay'),j.relay)+row(t('cfg.api'),j.api)+row(t('cfg.key'),j.key)+'<div class="dl" style="margin-top:8px"><input type="hidden" value="'+esc(j.share)+'"><button onclick="copyText(this.closest(\'.dl\').querySelector(\'input\').value,this)">'+t('cfg.copy_all')+'</button><button type="button" class="ghost" onclick="openCfgQr()">'+t('cfg.qr_btn')+'</button></div><p class="muted">'+t('cfg.copy_hint')+'</p>';
+  CFG_SHARE=j.share;
 }
+let CFG_SHARE='';
+function openCfgQr(){if(!CFG_SHARE)return;drawCfgQr('config='+CFG_SHARE);$('cfg-qr-dialog').showModal();}
+$('cfg-qr-close').onclick=()=>$('cfg-qr-dialog').close();
+$('cfg-qr-dialog').addEventListener('click',e=>{if(e.target===$('cfg-qr-dialog'))$('cfg-qr-dialog').close();});
 function drawCfgQr(text){
   const cv=document.getElementById('cfg-qr');if(!cv)return;
   let qr=null;
@@ -3742,7 +3796,11 @@ async function loadSettings(){
   $('set-lock-acct-secs').value=j.settings.lock_account_secs||'';
   $('set-oplog-ret').value=j.settings.op_log_retention_days||'90';
   clearSettingsDirty();
-  if(j.ports){let pl=t('set.ports_rendezvous')+j.ports.rendezvous+t('set.ports_nat')+j.ports.nat_test+t('set.ports_ws')+j.ports.ws_rendezvous+t('set.ports_relay')+j.ports.relay+t('set.ports_ws')+j.ports.ws_relay+t('set.ports_api')+j.ports.api; if(j.ports.console){pl+=t('set.ports_console')+j.ports.console_listen;}else{pl+=t('set.ports_same');} if(j.ports.tls){pl+=t('set.ports_tls');} $('ports-line').textContent=pl;}
+  if(j.ports){const badge=(k,v)=>'<span class="port-badge">'+esc(t(k))+' <b>'+esc(String(v))+'</b></span>';
+    let pl=badge('set.port_id',j.ports.rendezvous)+badge('set.port_nat',j.ports.nat_test)+badge('set.port_ws',j.ports.ws_rendezvous)+badge('set.port_relay',j.ports.relay)+badge('set.port_ws',j.ports.ws_relay)+badge('set.port_api',j.ports.api);
+    if(j.ports.console)pl+=badge('set.port_console',j.ports.console_listen);
+    if(j.ports.tls)pl+='<span class="port-badge">'+esc(t('set.port_https'))+'</span>';
+    $('ports-line').innerHTML=pl;}
   $('tpl-status').textContent=j.template_ready?(t('set.tpl_ready')+(j.template_version||'')):t('set.tpl_not_dl');
   pollTpl();
   loadUpdate();
@@ -3758,6 +3816,7 @@ async function saveSettings(){
   btn.disabled=false; if(btnTop)btnTop.disabled=false;
 }
 $('set-save').onclick=saveSettings;
+$('lock-view').onclick=()=>{location.hash='#/logs';setTimeout(()=>{const c=$('locks-card');if(c)c.scrollIntoView({behavior:'smooth'});},300);};
 $('set-save-top').onclick=saveSettings;
 function clearSettingsDirty(){const bar=$('set-savebar');if(bar)bar.classList.remove('dirty');}
 function markSettingsDirty(){const bar=$('set-savebar');if(bar)bar.classList.add('dirty');$('set-ok').textContent='';}
