@@ -53,9 +53,13 @@ pre.logview{background:var(--inset);border:1px solid var(--border);border-radius
 a{color:var(--link)}.wrap{max-width:1240px;margin:0 auto;padding:0 28px 26px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
 h1{font-size:20px;font-weight:600;margin:0 0 16px}h2{font-size:16px;font-weight:600;margin:0 0 12px}
-input,select{width:100%;min-height:40px;padding:9px 10px;margin:6px 0 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px}
+input,select{width:min(420px,100%);min-height:40px;padding:9px 10px;margin:6px 0 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px}
+select{width:auto;min-width:160px;max-width:100%}
+input[type="number"]{width:120px}
+#set-host,#set-api,#set-mirror{width:min(560px,100%)}
+.dl input{width:auto}
 input:not([type="checkbox"]):focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
-label{font-size:13px}
+label{display:block;font-size:13px}
 label:has(>input[type="checkbox"]){font-size:14.5px}
 button{min-height:40px;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-size:14px;line-height:20px;white-space:nowrap;flex-shrink:0}
 button:hover{background:var(--accent-hover)}button.danger{background:var(--danger)}button.danger:hover{background:var(--danger-hover)}button.ghost{background:var(--surface);border:1px solid var(--border);color:var(--text)}
@@ -280,7 +284,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .set-duo>.card>button{align-self:flex-start}
 #mfa-qr{display:block;margin:8px 0}
 .card-spacer{flex:1}
-#tpl-ver{width:calc(5ch + 24px)}
+#tpl-ver{width:calc(8ch + 24px)}
 .ports-badges{display:flex;flex-wrap:wrap;gap:8px;margin:0}
 .port-badge{display:inline-flex;gap:6px;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--text-2)}
 .port-badge b{color:var(--text)}
@@ -295,9 +299,35 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .badge-priority{background:rgba(209,36,47,.12);color:var(--err)}
 .badge-fallback{background:rgba(245,158,11,.16);color:#b45309}
 html[data-theme="dark"] .badge-fallback{color:#fbbf24}
-.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-.profile-grid>.card{margin-bottom:0}
-@media (max-width:880px){.set-duo,.lock-grid,.profile-grid{grid-template-columns:1fr}.lock-common{grid-template-columns:1fr}}
+/* Profile page follows the UI-refresh preview type scale and
+   component language: Manrope, card titles 15.5px/800, account name
+   18px/800, labels 13px/600 in text-2, body/status 15px, muted
+   13px, inputs/buttons 14px/600 at 40px height, radius 14 cards. */
+.profile-col{font-size:15px;line-height:1.55}
+.profile-col .card{padding:15px 18px 16px;margin-bottom:14px}
+.profile-col h2{font-size:15.5px;font-weight:800;margin:0 0 13px}
+.profile-col label{display:block;font-size:13px;font-weight:600;color:var(--text-2)}
+.profile-col input{max-width:420px;font-size:14px}
+.profile-col button{font-size:14px;font-weight:700;border-radius:11px}
+.profile-col .muted{font-size:13px}
+.profile-col .err:empty,.profile-col .ok:empty{display:none}
+.pwd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,300px));gap:0 20px}
+.account-card{display:flex;align-items:center;gap:16px}
+.account-meta{flex:1;min-width:0}
+.account-name{font-size:18px;font-weight:800;line-height:1.35;letter-spacing:-0.01em}
+#profile-role{font-size:13px}
+.mfa-setup-grid{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;margin-top:8px}
+.mfa-setup-grid #mfa-qr{margin:0}
+#pwd-card input,#mfa-pwd{width:min(300px,100%)}
+#mfa-enable-code,#mfa-manage-code{width:min(220px,100%)}
+.mfa-fields .dl{width:fit-content;max-width:100%}
+#mfa-secret{flex:none;width:min(340px,100%);max-width:calc(100vw - 340px)}
+.mfa-row{display:flex;align-items:center;gap:12px}
+#mfa-status{flex:1;font-size:14.5px;font-weight:700}
+.profile-col .linkbtn{font-size:14px;font-weight:600}
+#mfa-codes{max-width:420px}
+@media (max-width:880px){.set-duo,.lock-grid{grid-template-columns:1fr}.lock-common{grid-template-columns:1fr}}
+@media (max-width:640px){.mfa-setup-grid{grid-template-columns:1fr}}
 .set-savebar{position:sticky;top:66px;z-index:5;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:14px}
 #set-dirty{font-size:13px;color:var(--text-2);visibility:hidden}
 .set-savebar.dirty #set-dirty{visibility:visible}
@@ -346,8 +376,8 @@ const I18N={zh:{
 'mfa.title':'多因素认证','mfa.on':'已开启','mfa.off':'未开启','mfa.enable':'开启','mfa.disable':'关闭',
 'mfa.scan':'用验证器 App 扫码，或手动输入密钥','mfa.secret':'密钥','mfa.code':'验证码','mfa.code_ph':'6 位验证码或恢复码',
 'mfa.verify_enable':'验证并开启','mfa.recovery':'恢复码','mfa.recovery_warn':'恢复码只显示一次，请妥善保存。每个恢复码只能用一次。',
-'mfa.download':'下载恢复码','mfa.regen':'重新生成恢复码','mfa.left':'剩余恢复码','mfa.required':'管理员已强制开启 MFA，请先绑定验证器。',
-'mfa.set_required':'强制开启 MFA（所有用户须绑定验证器）','mfa.reset':'重置 MFA','mfa.reset_confirm':'重置 {n} 的 MFA？该用户需重新绑定。',
+'mfa.download':'下载恢复码','mfa.saved_close':'我已经保存并下载恢复码','mfa.regen':'重新生成恢复码','mfa.left':'剩余恢复码','mfa.required':'管理员已强制开启 MFA，请先绑定验证器。',
+'mfa.bind':'绑定验证器','mfa.manage':'管理','mfa.collapse':'收起','mfa.set_required':'强制开启 MFA（所有用户须绑定验证器）','mfa.reset':'重置 MFA','mfa.reset_confirm':'重置 {n} 的 MFA？该用户需重新绑定。',
 'link.title':'链路诊断','link.relays':'中继节点 {o}/{t} 在线','link.no_relay':'未注册中继节点，连接走本机中继或直连。',
 'link.hbbr_down':'{n} 个在线节点的中继进程未运行，检查节点状态。','link.rotation':'轮询列表 {n} 条',
 'link.rotation_empty':'轮询列表为空，中继分配走默认地址。','link.devices':'设备 {o}/{t} 在线',
@@ -535,8 +565,8 @@ const I18N={zh:{
 'mfa.title':'Two-factor authentication','mfa.on':'On','mfa.off':'Off','mfa.enable':'Enable','mfa.disable':'Disable',
 'mfa.scan':'Scan with an authenticator app, or enter the secret manually','mfa.secret':'Secret','mfa.code':'Code','mfa.code_ph':'6-digit code or recovery code',
 'mfa.verify_enable':'Verify and enable','mfa.recovery':'Recovery codes','mfa.recovery_warn':'Recovery codes are shown only once. Save them somewhere safe. Each code works once.',
-'mfa.download':'Download recovery codes','mfa.regen':'Regenerate recovery codes','mfa.left':'Recovery codes left','mfa.required':'The admin requires MFA. Bind an authenticator first.',
-'mfa.set_required':'Require MFA (all users must bind an authenticator)','mfa.reset':'Reset MFA','mfa.reset_confirm':'Reset MFA for {n}? They will need to bind again.',
+'mfa.download':'Download recovery codes','mfa.saved_close':'I have saved and downloaded the recovery codes','mfa.regen':'Regenerate recovery codes','mfa.left':'Recovery codes left','mfa.required':'The admin requires MFA. Bind an authenticator first.',
+'mfa.bind':'Bind authenticator','mfa.manage':'Manage','mfa.collapse':'Collapse','mfa.set_required':'Require MFA (all users must bind an authenticator)','mfa.reset':'Reset MFA','mfa.reset_confirm':'Reset MFA for {n}? They will need to bind again.',
 'link.title':'Link Check','link.relays':'Relay nodes {o}/{t} online','link.no_relay':'No relay nodes registered; sessions use the local relay or direct connections.',
 'link.hbbr_down':'The relay process is not running on {n} online node(s); check node status.','link.rotation':'{n} rotation entries',
 'link.rotation_empty':'Rotation list is empty; relay assignment uses the default address.','link.devices':'Devices {o}/{t} online',
@@ -2504,32 +2534,33 @@ var qrcode = function() {
 <p style="margin:12px 0 0"><button class="ghost" id="cfg-qr-close" data-i18n="app.close">关闭</button></p>
 </dialog>
 <section id="s-profile">
-<div class="profile-grid">
-<div class="card"><h2 data-i18n="av.title">修改头像</h2>
-<p><span id="profile-av"></span></p>
+<div class="profile-col">
+<div class="card account-card"><span id="profile-av"></span><div class="account-meta"><div class="account-name" id="profile-name"></div><div class="muted" id="profile-role"></div></div>
 <button class="ghost" id="avamenu" data-i18n="av.title">修改头像</button></div>
 <div class="card" id="pwd-card"><h2 data-i18n="pwd.title">修改密码</h2>
 <div class="err" id="pwd-err"></div><div class="ok" id="pwd-ok"></div>
-<label data-i18n="pwd.old">旧密码</label><input id="pwd-old" type="password" placeholder="当前使用的密码" data-i18n-ph="pwd.old_ph">
-<label data-i18n="pwd.new">新密码</label><input id="pwd-new" type="password" placeholder="新密码（至少 6 位）" data-i18n-ph="pwd.new_ph">
-<label data-i18n="pwd.confirm">确认新密码</label><input id="pwd-confirm" type="password" placeholder="再次输入新密码" data-i18n-ph="pwd.confirm_ph">
-<button id="pwd-submit" data-i18n="pwd.submit">确认修改</button> <button class="ghost" id="pwd-cancel" data-i18n="app.cancel">取消</button></div>
+<div class="pwd-grid">
+<div><label data-i18n="pwd.old">旧密码</label><input id="pwd-old" type="password" placeholder="当前使用的密码" data-i18n-ph="pwd.old_ph"></div>
+<div><label data-i18n="pwd.new">新密码</label><input id="pwd-new" type="password" placeholder="新密码（至少 6 位）" data-i18n-ph="pwd.new_ph"></div>
+<div><label data-i18n="pwd.confirm">确认新密码</label><input id="pwd-confirm" type="password" placeholder="再次输入新密码" data-i18n-ph="pwd.confirm_ph"></div>
 </div>
-<div class="card" id="mfa-card"><h2 data-i18n="mfa.title">多因素认证</h2>
+<div><button id="pwd-submit" data-i18n="pwd.submit">确认修改</button> <button class="ghost" id="pwd-cancel" data-i18n="app.cancel">取消</button></div></div>
+<div class="card" id="mfa-card">
+<div class="mfa-row"><span id="mfa-status"></span><button type="button" class="linkbtn" id="mfa-toggle" aria-expanded="false"></button></div>
 <div class="err" id="mfa-err"></div><div class="ok" id="mfa-ok"></div>
-<p class="muted" id="mfa-status"></p>
 <div id="mfa-setup" style="display:none"><p class="muted" data-i18n="mfa.scan">用验证器 App 扫码，或手动输入密钥</p>
-<canvas id="mfa-qr"></canvas>
-<label data-i18n="mfa.secret">密钥</label><div class="dl"><input readonly id="mfa-secret"><button class="ghost" id="mfa-copy" data-i18n="app.copy">复制</button></div>
+<div class="mfa-setup-grid"><canvas id="mfa-qr"></canvas>
+<div class="mfa-fields"><label data-i18n="mfa.secret">密钥</label><div class="dl"><input readonly id="mfa-secret"><button class="ghost" id="mfa-copy" data-i18n="app.copy">复制</button></div>
 <label data-i18n="mfa.code">验证码</label><input id="mfa-enable-code" autocomplete="one-time-code" inputmode="numeric" placeholder="6 位验证码或恢复码" data-i18n-ph="mfa.code_ph">
-<button id="mfa-enable" data-i18n="mfa.verify_enable">验证并开启</button></div>
+<div><button id="mfa-enable" data-i18n="mfa.verify_enable">验证并开启</button></div></div></div></div>
 <div id="mfa-manage" style="display:none">
 <label data-i18n="auth.password">密码</label><input id="mfa-pwd" type="password" autocomplete="current-password">
 <label data-i18n="mfa.code">验证码</label><input id="mfa-manage-code" autocomplete="one-time-code" placeholder="6 位验证码或恢复码" data-i18n-ph="mfa.code_ph">
 <button id="mfa-regen" data-i18n="mfa.regen">重新生成恢复码</button> <button class="danger" id="mfa-disable" data-i18n="mfa.disable">关闭</button></div>
 <div id="mfa-recovery" style="display:none"><p class="err" data-i18n="mfa.recovery_warn">恢复码只显示一次，请妥善保存。每个恢复码只能用一次。</p>
 <pre id="mfa-codes" style="font-family:monospace;background:var(--inset);border:1px solid var(--border);border-radius:6px;padding:10px"></pre>
-<button id="mfa-download" data-i18n="mfa.download">下载恢复码</button></div>
+<button id="mfa-download" data-i18n="mfa.download">下载恢复码</button> <button class="ghost" id="mfa-saved" data-i18n="mfa.saved_close">我已经保存并下载恢复码</button></div>
+</div>
 </div>
 </section>
 
@@ -2984,16 +3015,27 @@ $('pwd-cancel').onclick=()=>{
 };
 let MFA_CODES=[];
 function mfaShowCodes(codes){MFA_CODES=codes;$('mfa-codes').textContent=codes.join('\n');$('mfa-recovery').style.display='';}
-async function loadMfa(){
-  const j=await api('/api/me/mfa'); if(!j.ok)return;
-  $('mfa-status').textContent=t('mfa.title')+': '+(j.enabled?t('mfa.on'):t('mfa.off'))+(j.enabled?' · '+t('mfa.left')+' '+j.recovery_left:'')+((j.required&&!j.enabled)?' · '+t('mfa.required'):'');
-  $('mfa-setup').style.display=j.enabled?'none':'';
-  $('mfa-manage').style.display=j.enabled?'':'none';
-  if(!j.enabled&&!$('mfa-secret').value){
+let MFA_OPEN=false,MFA_STATE=null;
+async function mfaRender(){
+  const j=MFA_STATE; if(!j)return;
+  $('mfa-status').textContent=t('mfa.title')+' '+(j.enabled?t('mfa.on'):t('mfa.off'))+(j.enabled?' · '+t('mfa.left')+' '+j.recovery_left:'')+((j.required&&!j.enabled)?' · '+t('mfa.required'):'');
+  const tg=$('mfa-toggle');
+  tg.textContent=MFA_OPEN?t('mfa.collapse'):(j.enabled?t('mfa.manage'):t('mfa.bind'));
+  tg.setAttribute('aria-expanded',MFA_OPEN?'true':'false');
+  $('mfa-setup').style.display=(MFA_OPEN&&!j.enabled)?'':'none';
+  $('mfa-manage').style.display=(MFA_OPEN&&j.enabled)?'':'none';
+  if(MFA_OPEN&&!j.enabled&&!$('mfa-secret').value){
     const s=await api('/api/me/mfa/setup',{method:'POST'});
     if(s.ok){$('mfa-secret').value=s.secret;drawQr('mfa-qr',s.uri);}
   }
 }
+async function loadMfa(){
+  const j=await api('/api/me/mfa'); if(!j.ok)return;
+  MFA_STATE=j;
+  if(j.required&&!j.enabled)MFA_OPEN=true;
+  await mfaRender();
+}
+$('mfa-toggle').onclick=()=>{MFA_OPEN=!MFA_OPEN;mfaRender();};
 function drawQr(id,text){
   const cv=$(id);if(!cv)return;let qr=null;
   for(let tn=1;tn<=40&&!qr;tn++){try{const q=qrcode(tn,'M');q.addData(text);q.make();qr=q;}catch(e){}}
@@ -3006,13 +3048,13 @@ $('mfa-copy').onclick=e=>copyText($('mfa-secret').value,e.target);
 $('mfa-enable').onclick=async()=>{
   $('mfa-err').textContent='';
   const j=await api('/api/me/mfa/enable',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('mfa-enable-code').value})});
-  if(j.ok){$('mfa-ok').textContent=t('mfa.on');mfaShowCodes(j.recovery_codes);$('mfa-secret').value='';await loadMfa();}
+  if(j.ok){$('mfa-ok').textContent=t('mfa.on');mfaShowCodes(j.recovery_codes);$('mfa-secret').value='';MFA_OPEN=false;await loadMfa();}
   else $('mfa-err').textContent=j.error||t('app.failed');
 };
 async function mfaManage(path){
   $('mfa-err').textContent='';
   const j=await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('mfa-pwd').value,code:$('mfa-manage-code').value})});
-  if(j.ok){$('mfa-pwd').value='';$('mfa-manage-code').value='';if(j.recovery_codes)mfaShowCodes(j.recovery_codes);await loadMfa();}
+  if(j.ok){$('mfa-pwd').value='';$('mfa-manage-code').value='';if(j.recovery_codes)mfaShowCodes(j.recovery_codes);MFA_OPEN=false;await loadMfa();}
   else $('mfa-err').textContent=j.error||t('app.failed');
 }
 $('mfa-regen').onclick=()=>mfaManage('/api/me/mfa/recovery');
@@ -3026,6 +3068,7 @@ $('mfa-download').onclick=()=>{
   const blob=new Blob([head+MFA_CODES.join('\n')+'\n'],{type:'text/plain'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='recovery-codes.txt';a.click();URL.revokeObjectURL(a.href);
 };
+$('mfa-saved').onclick=()=>{MFA_CODES=[];$('mfa-codes').textContent='';$('mfa-recovery').style.display='none';};
 
 // ---- small top toast (brief hints, no modal popups) ----
 let toastTimer=null;
@@ -3246,6 +3289,8 @@ function renderWhoAvatar(){
   $('who-av').innerHTML=avatarHtml(ME.avatar,30);
   const ua=$('um-av'); if(ua)ua.innerHTML=avatarHtml(ME.avatar,36);
   const pa=$('profile-av'); if(pa)pa.innerHTML=avatarHtml(ME.avatar,64);
+  const pn=$('profile-name'); if(pn)pn.textContent=ME.username;
+  const pr=$('profile-role'); if(pr)pr.textContent=ME.is_admin?t('usr.admin'):t('usr.regular');
   const un=$('um-name'); if(un)un.textContent=ME.username;
   const us=$('um-sub'); if(us)us.textContent=ME.is_admin?t('usr.admin'):t('usr.regular');
 }
