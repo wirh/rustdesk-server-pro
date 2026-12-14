@@ -56,7 +56,14 @@ h1{font-size:20px;font-weight:600;margin:0 0 16px}h2{font-size:16px;font-weight:
 input,select{width:min(420px,100%);min-height:40px;padding:9px 10px;margin:6px 0 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px}
 select{width:auto;min-width:160px;max-width:100%}
 input[type="number"]{width:120px}
-#set-host,#set-api,#set-mirror{width:min(560px,100%)}
+#set-host,#set-api{width:min(320px,100%)}#set-mirror{width:min(360px,100%)}
+/* Name and input on one row (settings page + manual-config card);
+   inputs sized to content, wrap under the label on narrow screens. */
+.field-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.field-row label{flex:none}
+.field-row input{margin:0}
+.cfg-row label{width:104px}
+.cfg-row input{field-sizing:content;width:auto;min-width:16ch;max-width:100%}
 .dl input{width:auto}
 input:not([type="checkbox"]):focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
 label{display:block;font-size:13px}
@@ -154,6 +161,9 @@ code{background:var(--inset);padding:2px 6px;border-radius:6px;font-size:13px}
 .capbtn{background:transparent;border:0;padding:0;cursor:pointer}.capbtn:hover{background:transparent}
 .capq{font-size:18px;font-weight:500;white-space:nowrap}
 .linkbtn{background:none;border:0;color:var(--link);padding:0;font-size:13.5px;cursor:pointer;text-decoration:underline}.linkbtn:hover{background:none}
+.linkbtn.danger{background:none;color:var(--danger)}.linkbtn.danger:hover{background:none}
+#user-list .linkbtn{margin:0 7px;font-size:14px;min-height:32px}
+#dev-list .linkbtn{font-size:14px;min-height:32px}
 .changelog{white-space:pre-wrap;word-break:break-word;max-height:280px;overflow-y:auto;background:var(--inset);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:13px;line-height:1.6}
 .langrow{display:flex;gap:6px;justify-content:flex-end;margin-bottom:12px}
 button.langbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -323,7 +333,7 @@ html[data-theme="dark"] .badge-fallback{color:#fbbf24}
 .mfa-fields .dl{width:fit-content;max-width:100%}
 #mfa-secret{flex:none;width:min(340px,100%);max-width:calc(100vw - 340px)}
 .mfa-row{display:flex;align-items:center;gap:12px}
-#mfa-status{flex:1;font-size:14.5px;font-weight:700}
+#mfa-status,#pwd-status{flex:1;font-size:14.5px;font-weight:700}
 .profile-col .linkbtn{font-size:14px;font-weight:600}
 #mfa-codes{max-width:420px}
 @media (max-width:880px){.set-duo,.lock-grid{grid-template-columns:1fr}.lock-common{grid-template-columns:1fr}}
@@ -371,7 +381,7 @@ const I18N={zh:{
 'auth.oidc_ok_title':'登录成功','auth.oidc_ok_desc':'请返回 RustDesk 客户端，登录状态会自动完成。可以关闭此页面。',
 'pwd.title':'修改密码','pwd.old':'旧密码','pwd.new':'新密码','pwd.confirm':'确认新密码',
 'pwd.old_ph':'当前使用的密码','pwd.new_ph':'新密码（至少 6 位）','pwd.confirm_ph':'再次输入新密码',
-'pwd.submit':'确认修改','pwd.ok':'密码已修改。其他设备上的登录已失效，请用新密码重新登录。',
+'pwd.submit':'确认修改','pwd.open':'修改','pwd.collapse':'收起','pwd.ok':'密码已修改。其他设备上的登录已失效，请用新密码重新登录。',
 'pwd.mismatch':'两次输入的新密码不一致','pwd.empty_old':'请输入旧密码','pwd.short':'新密码至少 6 位',
 'mfa.title':'多因素认证','mfa.on':'已开启','mfa.off':'未开启','mfa.enable':'开启','mfa.disable':'关闭',
 'mfa.scan':'用验证器 App 扫码，或手动输入密钥','mfa.secret':'密钥','mfa.code':'验证码','mfa.code_ph':'6 位验证码或恢复码',
@@ -402,7 +412,7 @@ const I18N={zh:{
 'dev.empty':'暂无设备。','dev.id':'设备 ID',
 'dev.status':'状态','dev.hostname':'主机名','dev.os':'系统','dev.owner':'所属用户',
 'dev.version':'版本','dev.last_seen':'最近在线','dev.last_relay':'最近使用的中继','dev.online':'● 在线','dev.offline':'● 离线',
-'dev.unbound':'未绑定','dev.manual':'手动','dev.owner_edit':'修改','dev.owner_title':'修改所属用户','dev.save':'保存','dev.filter_all':'全部','dev.filter_online':'在线','dev.filter_offline':'离线','dev.filter_unbound':'未绑定','dev.stale':'数据可能过期','dev.show_details':'详情','dev.hide_details':'收起',
+'dev.unbound':'未绑定','dev.manual':'手动','dev.owner_click':'点击修改','dev.owner_title':'修改所属用户','dev.save':'保存','dev.filter_all':'全部','dev.filter_online':'在线','dev.filter_offline':'离线','dev.filter_unbound':'未绑定','dev.stale':'数据可能过期','dev.show_details':'详情','dev.hide_details':'收起',
 'usr.title':'用户管理','usr.username':'用户名','usr.role':'角色','usr.status':'状态',
 'usr.created':'注册时间','usr.actions':'操作','usr.admin':'管理员','usr.regular':'普通',
 'usr.disabled':'已禁用','usr.active':'正常','usr.enable':'启用','usr.disable':'禁用',
@@ -560,7 +570,7 @@ const I18N={zh:{
 'auth.oidc_ok_title':'Signed in','auth.oidc_ok_desc':'Return to the RustDesk client; the sign-in will complete automatically. You can close this page.',
 'pwd.title':'Change Password','pwd.old':'Current password','pwd.new':'New password','pwd.confirm':'Confirm new password',
 'pwd.old_ph':'Your current password','pwd.new_ph':'New password (at least 6 characters)','pwd.confirm_ph':'Enter the new password again',
-'pwd.submit':'Confirm change','pwd.ok':'Password changed. Other devices have been signed out; sign in again with the new password.',
+'pwd.submit':'Confirm change','pwd.open':'Change','pwd.collapse':'Collapse','pwd.ok':'Password changed. Other devices have been signed out; sign in again with the new password.',
 'pwd.mismatch':'The new passwords do not match','pwd.empty_old':'Enter the current password','pwd.short':'The new password must be at least 6 characters',
 'mfa.title':'Two-factor authentication','mfa.on':'On','mfa.off':'Off','mfa.enable':'Enable','mfa.disable':'Disable',
 'mfa.scan':'Scan with an authenticator app, or enter the secret manually','mfa.secret':'Secret','mfa.code':'Code','mfa.code_ph':'6-digit code or recovery code',
@@ -591,7 +601,7 @@ const I18N={zh:{
 'dev.empty':'No devices yet.',
 'dev.id':'Device ID','dev.status':'Status','dev.hostname':'Hostname','dev.os':'OS',
 'dev.owner':'Owner','dev.version':'Version','dev.last_seen':'Last seen','dev.last_relay':'Last relay used','dev.online':'● Online',
-'dev.offline':'● Offline','dev.unbound':'Unbound','dev.manual':'Manual','dev.owner_edit':'Edit','dev.owner_title':'Change Owner','dev.save':'Save','dev.filter_all':'All','dev.filter_online':'Online','dev.filter_offline':'Offline','dev.filter_unbound':'Unbound','dev.stale':'Data may be stale','dev.show_details':'Details','dev.hide_details':'Hide',
+'dev.offline':'● Offline','dev.unbound':'Unbound','dev.manual':'Manual','dev.owner_click':'Click to edit','dev.owner_title':'Change Owner','dev.save':'Save','dev.filter_all':'All','dev.filter_online':'Online','dev.filter_offline':'Offline','dev.filter_unbound':'Unbound','dev.stale':'Data may be stale','dev.show_details':'Details','dev.hide_details':'Hide',
 'usr.title':'User Management','usr.username':'Username','usr.role':'Role','usr.status':'Status',
 'usr.created':'Registered','usr.actions':'Actions','usr.admin':'Admin','usr.regular':'Regular',
 'usr.disabled':'Disabled','usr.active':'Active','usr.enable':'Enable','usr.disable':'Disable',
@@ -2537,14 +2547,16 @@ var qrcode = function() {
 <div class="profile-col">
 <div class="card account-card"><span id="profile-av"></span><div class="account-meta"><div class="account-name" id="profile-name"></div><div class="muted" id="profile-role"></div></div>
 <button class="ghost" id="avamenu" data-i18n="av.title">修改头像</button></div>
-<div class="card" id="pwd-card"><h2 data-i18n="pwd.title">修改密码</h2>
+<div class="card" id="pwd-card">
+<div class="mfa-row"><span id="pwd-status" data-i18n="pwd.title">修改密码</span><button type="button" class="linkbtn" id="pwd-toggle" aria-expanded="false" data-i18n="pwd.open">修改</button></div>
 <div class="err" id="pwd-err"></div><div class="ok" id="pwd-ok"></div>
+<div id="pwd-form" style="display:none">
 <div class="pwd-grid">
 <div><label data-i18n="pwd.old">旧密码</label><input id="pwd-old" type="password" placeholder="当前使用的密码" data-i18n-ph="pwd.old_ph"></div>
 <div><label data-i18n="pwd.new">新密码</label><input id="pwd-new" type="password" placeholder="新密码（至少 6 位）" data-i18n-ph="pwd.new_ph"></div>
 <div><label data-i18n="pwd.confirm">确认新密码</label><input id="pwd-confirm" type="password" placeholder="再次输入新密码" data-i18n-ph="pwd.confirm_ph"></div>
 </div>
-<div><button id="pwd-submit" data-i18n="pwd.submit">确认修改</button> <button class="ghost" id="pwd-cancel" data-i18n="app.cancel">取消</button></div></div>
+<div><button id="pwd-submit" data-i18n="pwd.submit">确认修改</button> <button class="ghost" id="pwd-cancel" data-i18n="app.cancel">取消</button></div></div></div>
 <div class="card" id="mfa-card">
 <div class="mfa-row"><span id="mfa-status"></span><button type="button" class="linkbtn" id="mfa-toggle" aria-expanded="false"></button></div>
 <div class="err" id="mfa-err"></div><div class="ok" id="mfa-ok"></div>
@@ -2670,12 +2682,12 @@ var qrcode = function() {
 <div class="card"><div class="set-savebar" id="set-savebar"><span id="set-dirty" data-i18n="set.unsaved">有未保存更改</span><button id="set-save-top" data-i18n="set.save">保存设置</button></div>
 <h2 data-i18n="set.title">服务器设置</h2>
 <div class="err" id="set-err"></div><div class="ok" id="set-ok"></div>
-<label data-i18n="set.host_label">服务器公网地址（域名或 IP，不要带端口，生成客户端必填）</label>
-<input id="set-host" placeholder="如 rd.example.com 或 203.0.113.10" data-i18n-ph="set.host_ph">
-<label data-i18n="set.api_label">API 地址覆盖（可空，默认 http://公网地址:21114）</label>
-<input id="set-api" placeholder="可空" data-i18n-ph="set.api_ph">
-<label data-i18n="set.mirror_label">GitHub 加速镜像前缀（可空，下载官方客户端模板时优先使用；内置多个公共镜像自动轮询，最后直连）</label>
-<input id="set-mirror" placeholder="如 https://gh-proxy.com" data-i18n-ph="set.mirror_ph">
+<div class="field-row"><label for="set-host" data-i18n="set.host_label">服务器公网地址（域名或 IP，不要带端口，生成客户端必填）</label>
+<input id="set-host" placeholder="如 rd.example.com 或 203.0.113.10" data-i18n-ph="set.host_ph"></div>
+<div class="field-row"><label for="set-api" data-i18n="set.api_label">API 地址覆盖（可空，默认 http://公网地址:21114）</label>
+<input id="set-api" placeholder="可空" data-i18n-ph="set.api_ph"></div>
+<div class="field-row"><label for="set-mirror" data-i18n="set.mirror_label">GitHub 加速镜像前缀（可空，下载官方客户端模板时优先使用；内置多个公共镜像自动轮询，最后直连）</label>
+<input id="set-mirror" placeholder="如 https://gh-proxy.com" data-i18n-ph="set.mirror_ph"></div>
 <label class="switch-row"><input type="checkbox" id="set-hide"> <span data-i18n="set.hide">在客户端隐藏服务器/密钥设置（通过心跳下发）</span></label>
 <label class="switch-row"><input type="checkbox" id="set-allowreg"> <span data-i18n="set.allowreg">允许开放注册（任何人可自助注册账号）</span></label>
 <p class="muted" data-i18n="set.allowreg_note">关闭后仅管理员可建号；公网部署建议关闭。</p>
@@ -2824,7 +2836,7 @@ async function init(){
   routeFromHash();
 }
 window.__onLangChange=()=>{
-  syncThemeBtn();syncLangBtn();
+  syncThemeBtn();syncLangBtn();pwdRender();
   if(ME)$('who').textContent=ME.username+(ME.is_admin?t('app.who_admin'):'');
   const active=document.querySelector('nav button.active');
   const s=active?active.dataset.s:'overview';
@@ -2935,10 +2947,13 @@ function renderDevices(){
   syncDevDetailsToggle();
 }
 function devOwnerCell(d,i,admin){
-  const name=d.username?esc(d.username):'<span class=muted>'+t('dev.unbound')+'</span>';
   const badge=d.owner_source==='manual'?'<span class="badge">'+t('dev.manual')+'</span>':'';
-  if(!admin)return '<td class="trunc" title="'+esc(d.username||t('dev.unbound'))+'">'+name+badge+'</td>';
-  return '<td>'+name+badge+' <button type="button" class="ghost" onclick="openDevOwner('+i+')">'+t('dev.owner_edit')+'</button></td>';
+  if(!admin){
+    const name=d.username?esc(d.username):'<span class=muted>'+t('dev.unbound')+'</span>';
+    return '<td class="trunc" title="'+esc(d.username||t('dev.unbound'))+'">'+name+badge+'</td>';
+  }
+  const label=d.username?esc(d.username):t('dev.owner_click');
+  return '<td><button type="button" class="linkbtn" title="'+t('dev.owner_title')+'" onclick="openDevOwner('+i+')">'+label+'</button>'+badge+'</td>';
 }
 let DEV_OWNER_TARGET=null;
 async function openDevOwner(i){
@@ -3005,13 +3020,22 @@ $('pwd-submit').onclick=async()=>{
   if(nw!==cf){$('pwd-err').textContent=t('pwd.mismatch');btn.disabled=false;return;}
   try{
     const j=await api('/api/auth/change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({old_password:old,new_password:nw})});
-    if(j.ok){$('pwd-old').value='';$('pwd-new').value='';$('pwd-confirm').value='';$('pwd-ok').textContent=t('pwd.ok');}else{$('pwd-err').textContent=j.error||t('app.failed');}
+    if(j.ok){$('pwd-old').value='';$('pwd-new').value='';$('pwd-confirm').value='';$('pwd-ok').textContent=t('pwd.ok');PWD_OPEN=false;pwdRender();}else{$('pwd-err').textContent=j.error||t('app.failed');}
   }catch(e){ if(e.message!=='unauth')$('pwd-err').textContent=t('app.network_err'); }
   btn.disabled=false;
 };
+let PWD_OPEN=false;
+function pwdRender(){
+  $('pwd-form').style.display=PWD_OPEN?'':'none';
+  const tg=$('pwd-toggle');
+  tg.textContent=PWD_OPEN?t('pwd.collapse'):t('pwd.open');
+  tg.setAttribute('aria-expanded',PWD_OPEN?'true':'false');
+}
+$('pwd-toggle').onclick=()=>{PWD_OPEN=!PWD_OPEN;pwdRender();if(PWD_OPEN)$('pwd-old').focus();};
 $('pwd-cancel').onclick=()=>{
   $('pwd-old').value='';$('pwd-new').value='';$('pwd-confirm').value='';
   $('pwd-err').textContent='';$('pwd-ok').textContent='';
+  PWD_OPEN=false;pwdRender();
 };
 let MFA_CODES=[];
 function mfaShowCodes(codes){MFA_CODES=codes;$('mfa-codes').textContent=codes.join('\n');$('mfa-recovery').style.display='';}
@@ -3688,11 +3712,11 @@ async function loadUsers(){
   USERS=j.users;
   $('user-list').innerHTML=tableOpen(t('usr.title'),[t('usr.username'),t('usr.role'),t('usr.status'),t('usr.created'),t('usr.actions')],720,'','<colgroup><col style="width:18%"><col style="width:10%"><col style="width:10%"><col style="width:20%"><col style="width:42%"></colgroup>')+
     j.users.map((u,i)=>`<tr><td class="trunc" title="${esc(u.username)}">${avatarHtml(u.avatar,26)} ${esc(u.username)}</td><td>${u.is_admin?t('usr.admin'):t('usr.regular')}</td><td>${u.disabled?t('usr.disabled'):t('usr.active')}</td><td class="trunc" title="${esc(fmtTime(u.created_at))}">${fmtTime(u.created_at)}</td>
-    <td><button class="ghost" onclick="uact(USERS[${i}].username,'${u.disabled?'enable':'disable'}')">${u.disabled?t('usr.enable'):t('usr.disable')}</button>
-    <button class="ghost" onclick="uact(USERS[${i}].username,'${u.is_admin?'unadmin':'admin'}')">${u.is_admin?t('usr.unadmin'):t('usr.make_admin')}</button>
-    <button class="ghost" onclick="upwd(USERS[${i}].username)">${t('usr.reset_pwd')}</button>
-    ${u.mfa_enabled?`<button class="ghost" onclick="uact(USERS[${i}].username,'mfa_reset')">${t('mfa.reset')}</button>`:''}
-    <button class="danger" onclick="uact(USERS[${i}].username,'delete')">${t('app.delete')}</button></td></tr>`).join('')+TABLE_CLOSE;
+    <td><button class="linkbtn" onclick="uact(USERS[${i}].username,'${u.disabled?'enable':'disable'}')">${u.disabled?t('usr.enable'):t('usr.disable')}</button>
+    <button class="linkbtn" onclick="uact(USERS[${i}].username,'${u.is_admin?'unadmin':'admin'}')">${u.is_admin?t('usr.unadmin'):t('usr.make_admin')}</button>
+    <button class="linkbtn" onclick="upwd(USERS[${i}].username)">${t('usr.reset_pwd')}</button>
+    ${u.mfa_enabled?`<button class="linkbtn" onclick="uact(USERS[${i}].username,'mfa_reset')">${t('mfa.reset')}</button>`:''}
+    <button class="linkbtn danger" onclick="uact(USERS[${i}].username,'delete')">${t('app.delete')}</button></td></tr>`).join('')+TABLE_CLOSE;
 }
 async function uact(name,act){
   if(act==='delete'&&!(await openConfirm(t('usr.delete_confirm').replace('{n}',name),t('app.delete'),true)))return;
@@ -3766,7 +3790,7 @@ async function loadCfg(){
   let j; try{ j=await api('/api/client-config'); }catch(e){ if(e.message!=='unauth')loadFail($('cfg-body'),'loadCfg'); return; }
   if(!j.ok){ loadFail($('cfg-body'),'loadCfg',j.error); return; }
   if(!j.configured){ $('cfg-body').innerHTML='<p class="muted">'+(ME.is_admin?t('cfg.unconfigured_admin'):t('cfg.unconfigured_user'))+'</p>'; return; }
-  const row=(label,val)=>'<label>'+label+'</label><div class="dl"><input readonly value="'+esc(val)+'"><button class="ghost" onclick="copyText(this.closest(\'.dl\').querySelector(\'input\').value,this)">'+t('app.copy')+'</button></div>';
+  const row=(label,val)=>'<div class="field-row cfg-row"><label>'+label+'</label><input readonly value="'+esc(val)+'"><button class="ghost" onclick="copyText(this.closest(\'.cfg-row\').querySelector(\'input\').value,this)">'+t('app.copy')+'</button></div>';
   $('cfg-body').innerHTML=row(t('cfg.host'),j.host)+row(t('cfg.relay'),j.relay)+row(t('cfg.api'),j.api)+row(t('cfg.key'),j.key)+'<div class="dl" style="margin-top:8px"><input type="hidden" value="'+esc(j.share)+'"><button onclick="copyText(this.closest(\'.dl\').querySelector(\'input\').value,this)">'+t('cfg.copy_all')+'</button><button type="button" class="ghost" onclick="openCfgQr()">'+t('cfg.qr_btn')+'</button></div><p class="muted">'+t('cfg.copy_hint')+'</p>';
   CFG_SHARE=j.share;
 }
