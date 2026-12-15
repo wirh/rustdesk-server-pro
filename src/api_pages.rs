@@ -28,10 +28,10 @@ pub const CSS: &str = r#"
    in dark mode the accent blue as text on surface / accent-soft
    falls below WCAG AA 4.5:1, so text uses a brighter blue while
    buttons keep the accent fill. */
-html[data-theme="light"]{--bg:#f5f5f5;--surface:#ffffff;--surface-2:#f0f0f0;--elevated:#ffffff;--border:#d9d9d9;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1c64d8;--accent-hover:#2470e0;--accent-soft:#e3edfc;--link:#1c64d8;--accent-text:#1c64d8;--muted:#57616e;--inset:#f5f5f5;--hover:#f5f5f5;--thead:#fafafa;--badge-bg:#e3edfc;--err:#d1242f;--ok:#1a7f37;--ok-bg:#e6f4ea;--warn:#b45309;--warn-bg:#fdf0e0;--danger:#cf222e;--danger-hover:#d92d20;--switch-off:#cbd4de;--topbar-bg:rgba(245,245,245,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:8px;--stat-blue-bg:rgba(28,100,216,.12);--stat-blue:#1c64d8;--stat-green-bg:rgba(26,127,55,.12);--stat-green:#1a7f37;--stat-orange-bg:rgba(180,83,9,.13);--stat-orange:#b45309;color-scheme:light}
-html[data-theme="dark"]{--bg:#141414;--surface:#1f1f1f;--surface-2:#262626;--elevated:#2a2a2a;--border:#303030;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2b68d8;--accent-hover:#2f6fe0;--accent-soft:#1d2b45;--link:#6ea8fe;--accent-text:#6ea8fe;--muted:#9aa7b4;--inset:#262626;--hover:#262626;--thead:#262626;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--ok-bg:rgba(63,185,80,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--danger:#b62324;--danger-hover:#c62b2c;--switch-off:#3a3a3a;--topbar-bg:rgba(20,20,20,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:8px;--stat-blue-bg:rgba(110,168,254,.16);--stat-blue:#6ea8fe;--stat-green-bg:rgba(63,185,80,.16);--stat-green:#3fb950;--stat-orange-bg:rgba(251,191,36,.15);--stat-orange:#fbbf24;color-scheme:dark}
-html[data-theme="system"]{--bg:#f5f5f5;--surface:#ffffff;--surface-2:#f0f0f0;--elevated:#ffffff;--border:#d9d9d9;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1c64d8;--accent-hover:#2470e0;--accent-soft:#e3edfc;--link:#1c64d8;--accent-text:#1c64d8;--muted:#57616e;--inset:#f5f5f5;--hover:#f5f5f5;--thead:#fafafa;--badge-bg:#e3edfc;--err:#d1242f;--ok:#1a7f37;--ok-bg:#e6f4ea;--warn:#b45309;--warn-bg:#fdf0e0;--danger:#cf222e;--danger-hover:#d92d20;--switch-off:#cbd4de;--topbar-bg:rgba(245,245,245,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:8px;--stat-blue-bg:rgba(28,100,216,.12);--stat-blue:#1c64d8;--stat-green-bg:rgba(26,127,55,.12);--stat-green:#1a7f37;--stat-orange-bg:rgba(180,83,9,.13);--stat-orange:#b45309;color-scheme:light}
-@media (prefers-color-scheme: dark){html[data-theme="system"]{--bg:#141414;--surface:#1f1f1f;--surface-2:#262626;--elevated:#2a2a2a;--border:#303030;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2b68d8;--accent-hover:#2f6fe0;--accent-soft:#1d2b45;--link:#6ea8fe;--accent-text:#6ea8fe;--muted:#9aa7b4;--inset:#262626;--hover:#262626;--thead:#262626;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--ok-bg:rgba(63,185,80,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--danger:#b62324;--danger-hover:#c62b2c;--switch-off:#3a3a3a;--topbar-bg:rgba(20,20,20,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:8px;--stat-blue-bg:rgba(110,168,254,.16);--stat-blue:#6ea8fe;--stat-green-bg:rgba(63,185,80,.16);--stat-green:#3fb950;--stat-orange-bg:rgba(251,191,36,.15);--stat-orange:#fbbf24;color-scheme:dark}}
+html[data-theme="light"]{--bg:#f5f5f5;--surface:#ffffff;--surface-2:#f0f0f0;--elevated:#ffffff;--border:#d9d9d9;--border-2:#f0f0f0;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1c64d8;--accent-hover:#2470e0;--accent-soft:#e3edfc;--link:#1c64d8;--accent-text:#1c64d8;--muted:#57616e;--inset:#f5f5f5;--hover:#f5f5f5;--thead:#fafafa;--badge-bg:#e3edfc;--err:#d1242f;--ok:#1a7f37;--ok-bg:#e6f4ea;--warn:#b45309;--warn-bg:#fdf0e0;--danger:#cf222e;--danger-hover:#d92d20;--switch-off:#cbd4de;--topbar-bg:rgba(245,245,245,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:8px;--stat-blue-bg:rgba(28,100,216,.12);--stat-blue:#1c64d8;--stat-green-bg:rgba(26,127,55,.12);--stat-green:#1a7f37;--stat-orange-bg:rgba(180,83,9,.13);--stat-orange:#b45309;color-scheme:light}
+html[data-theme="dark"]{--bg:#141414;--surface:#1f1f1f;--surface-2:#262626;--elevated:#2a2a2a;--border:#303030;--border-2:#303030;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2b68d8;--accent-hover:#2f6fe0;--accent-soft:#1d2b45;--link:#6ea8fe;--accent-text:#6ea8fe;--muted:#9aa7b4;--inset:#262626;--hover:#262626;--thead:#262626;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--ok-bg:rgba(63,185,80,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--danger:#b62324;--danger-hover:#c62b2c;--switch-off:#3a3a3a;--topbar-bg:rgba(20,20,20,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:8px;--stat-blue-bg:rgba(110,168,254,.16);--stat-blue:#6ea8fe;--stat-green-bg:rgba(63,185,80,.16);--stat-green:#3fb950;--stat-orange-bg:rgba(251,191,36,.15);--stat-orange:#fbbf24;color-scheme:dark}
+html[data-theme="system"]{--bg:#f5f5f5;--surface:#ffffff;--surface-2:#f0f0f0;--elevated:#ffffff;--border:#d9d9d9;--border-2:#f0f0f0;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1c64d8;--accent-hover:#2470e0;--accent-soft:#e3edfc;--link:#1c64d8;--accent-text:#1c64d8;--muted:#57616e;--inset:#f5f5f5;--hover:#f5f5f5;--thead:#fafafa;--badge-bg:#e3edfc;--err:#d1242f;--ok:#1a7f37;--ok-bg:#e6f4ea;--warn:#b45309;--warn-bg:#fdf0e0;--danger:#cf222e;--danger-hover:#d92d20;--switch-off:#cbd4de;--topbar-bg:rgba(245,245,245,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:8px;--stat-blue-bg:rgba(28,100,216,.12);--stat-blue:#1c64d8;--stat-green-bg:rgba(26,127,55,.12);--stat-green:#1a7f37;--stat-orange-bg:rgba(180,83,9,.13);--stat-orange:#b45309;color-scheme:light}
+@media (prefers-color-scheme: dark){html[data-theme="system"]{--bg:#141414;--surface:#1f1f1f;--surface-2:#262626;--elevated:#2a2a2a;--border:#303030;--border-2:#303030;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2b68d8;--accent-hover:#2f6fe0;--accent-soft:#1d2b45;--link:#6ea8fe;--accent-text:#6ea8fe;--muted:#9aa7b4;--inset:#262626;--hover:#262626;--thead:#262626;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--ok-bg:rgba(63,185,80,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--danger:#b62324;--danger-hover:#c62b2c;--switch-off:#3a3a3a;--topbar-bg:rgba(20,20,20,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:8px;--stat-blue-bg:rgba(110,168,254,.16);--stat-blue:#6ea8fe;--stat-green-bg:rgba(63,185,80,.16);--stat-green:#3fb950;--stat-orange-bg:rgba(251,191,36,.15);--stat-orange:#fbbf24;color-scheme:dark}}
 /* Self-hosted Manrope (variable, wght 200..800) served by hbbs at
    /fonts/manrope.woff2; no external font CDN is ever referenced. */
 @font-face{font-family:"Manrope";src:url("/fonts/manrope.woff2") format("woff2");font-weight:200 800;font-display:swap}
@@ -99,6 +99,29 @@ tbody tr:hover td,tbody tr:hover th{background:var(--accent-soft)}
 .stat{font-size:24px;font-weight:600;letter-spacing:-0.01em}
 .stat-card{cursor:pointer}.stat-card:hover{background:var(--hover)}
 .stat-unit{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
+/* Overview statistics card per the AntD admin standard
+   (antd-tailwind-admin-design/DESIGN.md): ContentSurface card
+   (container bg, borderSecondary hairline, radius 8, border not
+   shadow), Card head/body with 24px padding, Statistic-style
+   values (12px caption label over 24px/600 tabular value),
+   spacing on the 8-grid tokens (4/16/24). */
+.card.ov-stats-card{border-color:var(--border-2);box-shadow:none;padding:0}
+.ov-stats-head{padding:16px 24px;border-bottom:1px solid var(--border-2)}
+.ov-stats-head h2{margin:0}
+.ov-stats-body{padding:24px}
+.ov-stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.ov-stats-col{padding:0 24px}
+.ov-stats-col:first-child{padding-inline-start:0}
+.ov-stats-col:last-child{padding-inline-end:0}
+.ov-stats-col+.ov-stats-col{border-inline-start:1px solid var(--border-2)}
+.ov-stats-col h3{font-size:14px;font-weight:600;margin:0 0 16px}
+.ov-stat{margin-bottom:16px}
+.ov-stat:last-child{margin-bottom:0}
+.ov-stat-label{font-size:12px;line-height:1.5;color:var(--text-3);margin-bottom:4px}
+.ov-stat-value{font-size:24px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
+.ov-stat-suffix{font-size:14px;font-weight:400;color:var(--text-2);margin-inline-start:2px}
+@media (max-width:900px){.ov-stats-grid{grid-template-columns:1fr 1fr;gap:24px}.ov-stats-col{padding:0}.ov-stats-col+.ov-stats-col{border-inline-start:0}}
+@media (max-width:640px){.ov-stats-head{padding:16px}.ov-stats-body{padding:16px}.ov-stat-value{font-size:20px}}
 .stat-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 nav button{background:var(--surface-2);border:1px solid var(--border)}nav button.active{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
@@ -432,7 +455,7 @@ const I18N={zh:{
 'lock.title':'被锁定 IP 与账号','lock.empty':'当前没有被锁定的 IP 或账号','lock.kind':'类型','lock.kind_ip':'IP','lock.kind_account':'账号','lock.key':'IP / 账号','lock.until':'到期时间','lock.level':'锁定级别','lock.unlock':'解除锁定','lock.admin_only':'权限不足！',
 'lset.title':'登录失败锁定','lset.note':'锁定顺序：优先锁定公网 IP；获取不到公网 IP 时（如来源为内网地址），才锁定账号。两类锁定可分别开启、分别设置时长。','lset.ip_title':'IP 锁定','lset.acct_title':'账号锁定','lset.priority':'● 优先','lset.fallback':'● 兜底','lset.view_locked':'查看被锁定 IP','lset.strategy':'锁定策略','lset.ip_first':'优先锁 IP（公网来源计 IP，内网来源计账号）','lset.both':'IP 与账号都计','lset.ip_en':'启用 IP 锁定','lset.ip_max':'IP 失败次数上限','lset.ip_secs':'IP 锁定时长（秒）','lset.acct_en':'启用账号锁定','lset.acct_max':'账号失败次数上限','lset.acct_secs':'账号锁定基础时长（秒，连续触发翻倍）','lset.window':'失败计数窗口（秒）','lset.retention':'操作日志保留天数（0 = 不自动清理）',
 'ov.users':'注册用户','ov.devices':'已绑定设备','ov.dev_online':'在线 {o} / 全部 {t}','ov.dev_online_unit':'在线 / 全部','ov.peers':'已注册终端（hbbs）',
-'ov.stats':'统计','ov.st_period':'时间','ov.st_today':'今天','ov.st_3d':'近 3 天','ov.st_7d':'近 7 天','ov.st_30d':'近 30 天','ov.st_conns':'连接次数','ov.st_dur':'连接时长','ov.st_files':'传输文件','ov.st_online':'在线率','ov.st_online_tip':'设备在线时长占已知时长的比例',
+'ov.stats':'统计','ov.st_today':'今天','ov.st_3d':'近 3 天','ov.st_7d':'近 7 天','ov.st_30d':'近 30 天','ov.st_conns':'连接次数','ov.st_dur':'连接时长','ov.st_files':'传输文件','ov.st_online':'在线率','ov.st_online_tip':'设备在线时长占已知时长的比例',
 'ov.load_fail':'概览加载失败，请刷新重试','ov.load_fail2':'概览加载失败：',
 'dev.title':'设备','dev.refresh':'刷新','dev.updated':'更新于 ',
 'dev.empty':'暂无设备。','dev.id':'设备 ID',
@@ -621,7 +644,7 @@ const I18N={zh:{
 'lock.title':'Locked IPs & Accounts','lock.empty':'No IPs or accounts are locked','lock.kind':'Type','lock.kind_ip':'IP','lock.kind_account':'Account','lock.key':'IP / Account','lock.until':'Locked Until','lock.level':'Level','lock.unlock':'Unlock','lock.admin_only':'Insufficient permissions!',
 'lset.title':'Login Failure Lockout','lset.note':'Order: lock the public IP first; only when no public IP is available (for example a private source address) is the account locked. Both kinds can be enabled and timed separately.','lset.ip_title':'IP Lockout','lset.acct_title':'Account Lockout','lset.priority':'● Priority','lset.fallback':'● Fallback','lset.view_locked':'View Locked IPs','lset.strategy':'Lockout strategy','lset.ip_first':'IP first (public sources count toward IP, private toward account)','lset.both':'Count both IP and account','lset.ip_en':'Enable IP lockout','lset.ip_max':'IP failure limit','lset.ip_secs':'IP lock duration (seconds)','lset.acct_en':'Enable account lockout','lset.acct_max':'Account failure limit','lset.acct_secs':'Account base lock duration (seconds, doubles on repeat)','lset.window':'Failure counting window (seconds)','lset.retention':'Operation log retention days (0 = never auto-clean)',
 'ov.users':'Registered users','ov.devices':'Bound devices','ov.dev_online':'Online {o} / {t} total','ov.dev_online_unit':'online / total','ov.peers':'Registered endpoints (hbbs)',
-'ov.stats':'Statistics','ov.st_period':'Period','ov.st_today':'Today','ov.st_3d':'Last 3 days','ov.st_7d':'Last 7 days','ov.st_30d':'Last 30 days','ov.st_conns':'Connections','ov.st_dur':'Connection time','ov.st_files':'Files transferred','ov.st_online':'Online rate','ov.st_online_tip':'Device online time as a share of known time',
+'ov.stats':'Statistics','ov.st_today':'Today','ov.st_3d':'Last 3 days','ov.st_7d':'Last 7 days','ov.st_30d':'Last 30 days','ov.st_conns':'Connections','ov.st_dur':'Connection time','ov.st_files':'Files transferred','ov.st_online':'Online rate','ov.st_online_tip':'Device online time as a share of known time',
 'ov.load_fail':'Failed to load the overview. Refresh and retry.','ov.load_fail2':'Failed to load the overview: ',
 'dev.title':'Devices','dev.refresh':'Refresh','dev.updated':'Updated at ',
 'dev.empty':'No devices yet.',
@@ -2611,7 +2634,7 @@ var qrcode = function() {
 </div>
 <div class="err" id="ov-err"></div>
 <div class="card adminonly"><h2 data-i18n="link.title">链路诊断</h2><div id="link-body" data-i18n="app.loading">加载中…</div></div>
-<div class="card adminonly"><h2 data-i18n="ov.stats">统计</h2><div id="ov-stats" data-i18n="app.loading">加载中…</div></div>
+<div class="card adminonly ov-stats-card"><div class="ov-stats-head"><h2 data-i18n="ov.stats">统计</h2></div><div class="ov-stats-body" id="ov-stats" data-i18n="app.loading">加载中…</div></div>
 </section>
 
 <section id="s-devices">
@@ -3467,9 +3490,10 @@ function fmtDurLong(sec){
 }
 function renderOvStats(stats){
   const label={1:t('ov.st_today'),3:t('ov.st_3d'),7:t('ov.st_7d'),30:t('ov.st_30d')};
-  const head=[t('ov.st_period'),t('ov.st_conns'),t('ov.st_dur'),t('ov.st_files'),t('ov.st_online')];
-  $('ov-stats').innerHTML=tableOpen(t('ov.stats'),head,560,'','<colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>')+
-  stats.map(s=>'<tr><td>'+esc(label[s.days]||s.days)+'</td><td>'+s.conns+'</td><td>'+fmtDurLong(s.dur_sec)+'</td><td>'+s.files+'</td><td title="'+esc(t('ov.st_online_tip'))+'">'+(s.online_rate==null?'-':(s.online_rate*100).toFixed(1)+'%')+'</td></tr>').join('')+TABLE_CLOSE;
+  const metric=(k,v,tip)=>'<div class="ov-stat"'+(tip?' title="'+esc(tip)+'"':'')+'><div class="ov-stat-label">'+esc(k)+'</div><div class="ov-stat-value">'+v+'</div></div>';
+  $('ov-stats').innerHTML='<div class="ov-stats-grid">'+stats.map(s=>'<div class="ov-stats-col"><h3>'+esc(label[s.days]||s.days)+'</h3>'+
+  metric(t('ov.st_conns'),s.conns)+metric(t('ov.st_dur'),esc(fmtDurLong(s.dur_sec)))+metric(t('ov.st_files'),s.files)+
+  metric(t('ov.st_online'),s.online_rate==null?'-':(s.online_rate*100).toFixed(1)+'<span class="ov-stat-suffix">%</span>',t('ov.st_online_tip'))+'</div>').join('')+'</div>';
 }
 async function loadLinkCheck(){
   let j; try{ j=await api('/api/admin/link-check'); }catch(e){ return; }
