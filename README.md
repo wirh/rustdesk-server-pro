@@ -154,6 +154,7 @@ docker run -d --name rustdesk-pro \
 ## 构建
 
 ```bash
+git submodule update --init --recursive
 cargo build --release
 ```
 

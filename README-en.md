@@ -154,6 +154,7 @@ Runtime data lives in the `/data` volume (all-in-one image) or the mounted direc
 ## Build
 
 ```bash
+git submodule update --init --recursive
 cargo build --release
 ```
 
