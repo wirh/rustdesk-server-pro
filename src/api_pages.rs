@@ -113,7 +113,11 @@ tbody tr:hover td,tbody tr:hover th{background:var(--accent-soft)}
 .ov-stats-head{padding:16px 24px;border-bottom:1px solid var(--border-2)}
 .ov-stats-head h2{margin:0}
 .ov-stats-body{padding:24px}
-.ov-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 32px}
+.ov-stats-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px 32px}
+/* Cross divider between the four charts: hairlines centered in the
+   grid gaps, so each line keeps clear space from chart content. */
+.ov-stats-grid::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--border-2)}
+.ov-stats-grid::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--border-2)}
 .ov-chart-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;min-height:28px}
 .ov-chart-head h3{font-size:14px;font-weight:600;margin:0}
 .ov-chart-today{font-size:20px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
@@ -137,7 +141,7 @@ tbody tr:hover td,tbody tr:hover th{background:var(--accent-soft)}
 .ov-range button{min-height:28px;padding:2px 10px;font-size:12px;line-height:18px;border-radius:999px;background:transparent;border:1px solid transparent;color:var(--text-3)}
 .ov-range button:hover{background:var(--surface-2);color:var(--text)}
 .ov-range button.active{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
-@media (max-width:700px){.ov-stats-grid{grid-template-columns:1fr}}
+@media (max-width:700px){.ov-stats-grid{grid-template-columns:1fr}.ov-stats-grid::before,.ov-stats-grid::after{display:none}.ov-stats-grid>div:not(:first-child){border-top:1px solid var(--border-2);margin-top:-12px;padding-top:12px}}
 @media (max-width:640px){.ov-stats-head{padding:16px}.ov-stats-body{padding:16px}}
 .stat-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
