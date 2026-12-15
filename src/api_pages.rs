@@ -61,12 +61,13 @@ input[type="number"]{width:120px}
    inputs sized to content, wrap under the label on narrow screens. */
 .field-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
 .field-row label{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
-/* Server-settings labels share one fixed column so the three inputs
-   start on the same vertical line; 612px fits the longest Chinese
-   label on one line (the longer English label wraps inside the
-   column). On narrower desktop widths the column shrinks evenly,
-   reserving room for the widest input (360px) plus the gap. */
-.set-row label{flex:0 0 min(612px,calc(100% - 372px))}
+/* Server settings as a hairline-divided list: label left, input
+   right-aligned so the three inputs share one right edge. Switch
+   items (.set-item, note included) get the same divider rhythm. */
+.set-row{justify-content:space-between;margin:0;padding:12px 0;border-bottom:1px solid var(--border)}
+.set-row label{flex:1 1 auto}
+.set-item{padding:12px 0;border-bottom:1px solid var(--border)}
+.set-item .muted{margin:4px 0 0}
 @media (max-width:640px){.field-row:not(.cfg-row) label{flex:1 1 100%}}
 .field-row input{margin:0}
 .cfg-row label{width:104px}
@@ -478,7 +479,7 @@ const I18N={zh:{
 'set.title':'服务器设置','set.host_label':'服务器公网地址（域名或 IP，不要带端口，生成客户端必填）',
 'set.host_ph':'如 rd.example.com 或 203.0.113.10',
 'set.api_label':'API 地址覆盖（可空，默认 http://公网地址:21114）','set.api_ph':'可空',
-'set.mirror_label':'GitHub 加速镜像前缀（可空，下载官方客户端模板时优先使用；内置多个公共镜像自动轮询，最后直连）',
+'set.mirror_label':'GitHub 加速镜像（可空）',
 'set.mirror_ph':'如 https://gh-proxy.com',
 'set.hide':'在客户端隐藏服务器/密钥设置（通过心跳下发）',
 'set.allowreg':'允许开放注册（任何人可自助注册账号）',
@@ -668,7 +669,7 @@ const I18N={zh:{
 'set.title':'Server Settings','set.host_label':'Public server address (domain or IP, no port; required for generating clients)',
 'set.host_ph':'e.g. rd.example.com or 203.0.113.10',
 'set.api_label':'API URL override (optional; default http://<public address>:21114)','set.api_ph':'Optional',
-'set.mirror_label':'GitHub mirror prefix (optional; used first when downloading the official client template; built-in public mirrors are tried automatically, then direct)',
+'set.mirror_label':'GitHub mirror (optional)',
 'set.mirror_ph':'e.g. https://gh-proxy.com',
 'set.hide':'Hide server/key settings in clients (pushed via heartbeat)',
 'set.allowreg':'Allow open registration (anyone can self-register)',
@@ -2711,16 +2712,16 @@ var qrcode = function() {
 <input class="mono" id="set-host" placeholder="如 rd.example.com 或 203.0.113.10" data-i18n-ph="set.host_ph"></div>
 <div class="field-row set-row"><label for="set-api" data-i18n="set.api_label">API 地址覆盖（可空，默认 http://公网地址:21114）</label>
 <input class="mono" id="set-api" placeholder="可空" data-i18n-ph="set.api_ph"></div>
-<div class="field-row set-row"><label for="set-mirror" data-i18n="set.mirror_label">GitHub 加速镜像前缀（可空，下载官方客户端模板时优先使用；内置多个公共镜像自动轮询，最后直连）</label>
+<div class="field-row set-row"><label for="set-mirror" data-i18n="set.mirror_label">GitHub 加速镜像（可空）</label>
 <input class="mono" id="set-mirror" placeholder="如 https://gh-proxy.com" data-i18n-ph="set.mirror_ph"></div>
-<label class="switch-row"><input type="checkbox" id="set-hide"> <span data-i18n="set.hide">在客户端隐藏服务器/密钥设置（通过心跳下发）</span></label>
-<label class="switch-row"><input type="checkbox" id="set-allowreg"> <span data-i18n="set.allowreg">允许开放注册（任何人可自助注册账号）</span></label>
-<p class="muted" data-i18n="set.allowreg_note">关闭后仅管理员可建号；公网部署建议关闭。</p>
-<label class="switch-row"><input type="checkbox" id="set-allowrc"> <span data-i18n="set.allowrc">允许远程修改配置（通过心跳下发到所有客户端）</span></label>
-<p class="muted" data-i18n="set.allowrc_note">开启后控制端可改被控端密码与配置，仅限自有设备开启。</p>
-<label class="switch-row"><input type="checkbox" id="set-mustlogin"> <span data-i18n="set.mustlogin">必须登录（所有客户端必须登录后才能连接）</span></label>
-<p class="muted" data-i18n="set.mustlogin_note">开启后未登录的客户端无法连接；纯 ID+Key 部署请勿开启。</p>
-<label class="switch-row"><input type="checkbox" id="set-mfareq"> <span data-i18n="mfa.set_required">强制开启 MFA（所有用户须绑定验证器）</span></label>
+<div class="set-item"><label class="switch-row"><input type="checkbox" id="set-hide"> <span data-i18n="set.hide">在客户端隐藏服务器/密钥设置（通过心跳下发）</span></label></div>
+<div class="set-item"><label class="switch-row"><input type="checkbox" id="set-allowreg"> <span data-i18n="set.allowreg">允许开放注册（任何人可自助注册账号）</span></label>
+<p class="muted" data-i18n="set.allowreg_note">关闭后仅管理员可建号；公网部署建议关闭。</p></div>
+<div class="set-item"><label class="switch-row"><input type="checkbox" id="set-allowrc"> <span data-i18n="set.allowrc">允许远程修改配置（通过心跳下发到所有客户端）</span></label>
+<p class="muted" data-i18n="set.allowrc_note">开启后控制端可改被控端密码与配置，仅限自有设备开启。</p></div>
+<div class="set-item"><label class="switch-row"><input type="checkbox" id="set-mustlogin"> <span data-i18n="set.mustlogin">必须登录（所有客户端必须登录后才能连接）</span></label>
+<p class="muted" data-i18n="set.mustlogin_note">开启后未登录的客户端无法连接；纯 ID+Key 部署请勿开启。</p></div>
+<div class="set-item"><label class="switch-row"><input type="checkbox" id="set-mfareq"> <span data-i18n="mfa.set_required">强制开启 MFA（所有用户须绑定验证器）</span></label></div>
 <h2 style="margin-top:20px" data-i18n="lset.title">登录失败锁定</h2>
 <p class="lock-note" data-i18n="lset.note">锁定顺序：优先锁定公网 IP；获取不到公网 IP 时（如来源为内网地址），才锁定账号。两类锁定可分别开启、分别设置时长。</p>
 <div class="lock-grid">
