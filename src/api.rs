@@ -3246,6 +3246,16 @@ struct OverviewStat {
     online_rate: Option<f64>,
 }
 
+/// One calendar day of the 30-day trend series; same measures and
+/// rules as OverviewStat, windowed to that day (today capped at now).
+struct OverviewDay {
+    date: i64,
+    conns: i64,
+    dur_sec: i64,
+    files: i64,
+    online_rate: Option<f64>,
+}
+
 fn overlap_secs(a: i64, b: i64, c: i64, d: i64) -> i64 {
     (b.min(d) - a.max(c)).max(0)
 }
@@ -3323,26 +3333,93 @@ fn compute_overview_stats(
         .collect()
 }
 
-/// Local-midnight starts of today / 3 / 7 / 30 calendar days
-/// (today included), server-local zone like audit_date_span.
-fn overview_stat_starts(now_ts: i64) -> [i64; 4] {
-    use chrono::TimeZone;
-    let today = chrono::Local
-        .timestamp_opt(now_ts, 0)
-        .single()
-        .map(|d| d.date_naive());
-    let start_of = |back: i64| -> i64 {
-        today
-            .and_then(|t| t.checked_sub_days(chrono::Days::new(back as u64)))
-            .and_then(|d| d.and_hms_opt(0, 0, 0))
-            .and_then(|dt| dt.and_local_timezone(chrono::Local).earliest())
-            .map(|z| z.timestamp())
-            .unwrap_or(now_ts - back * 86_400)
-    };
-    [start_of(0), start_of(2), start_of(6), start_of(29)]
+/// Per-day split of the last 30 calendar days (oldest first).
+/// Daily conns/duration/files sum to the 30-day OverviewStat row:
+/// a session counts on its start day, duration and presence split
+/// by overlap, files on their report day.
+fn compute_overview_daily(
+    day_starts: &[i64],
+    now_ts: i64,
+    sessions: &[(i64, i64)],
+    files: &[(i64, i64)],
+    presence: &[(i64, Vec<(i64, i64)>)],
+) -> Vec<OverviewDay> {
+    day_starts
+        .iter()
+        .enumerate()
+        .map(|(i, &start)| {
+            let next = day_starts.get(i + 1).copied();
+            // Past days end at the next midnight (exclusive for
+            // point events); today ends at now (inclusive).
+            let end_excl = next.unwrap_or(now_ts + 1);
+            let end_cap = next.map(|n| n.min(now_ts)).unwrap_or(now_ts);
+            let conns = sessions
+                .iter()
+                .filter(|&&(s, _)| s >= start && s < end_excl)
+                .count() as i64;
+            let dur_sec = sessions
+                .iter()
+                .map(|&(s, e)| overlap_secs(s, e, start, end_cap))
+                .sum();
+            let files_n = files
+                .iter()
+                .filter(|&&(ts, _)| ts >= start && ts < end_excl)
+                .map(|&(_, n)| n)
+                .sum();
+            let mut online_secs = 0_i64;
+            let mut known_secs = 0_i64;
+            for (first_seen, intervals) in presence {
+                known_secs += (end_cap - start.max(*first_seen)).max(0);
+                for &(s, e) in intervals {
+                    online_secs += overlap_secs(s, e, start, end_cap);
+                }
+            }
+            let online_rate = if known_secs > 0 {
+                Some((online_secs as f64 / known_secs as f64).min(1.0))
+            } else {
+                None
+            };
+            OverviewDay {
+                date: start,
+                conns,
+                dur_sec,
+                files: files_n,
+                online_rate,
+            }
+        })
+        .collect()
 }
 
-async fn overview_stats(pool: &SqlitePool, now_ts: i64) -> Vec<OverviewStat> {
+/// Local midnight `back` calendar days before today, server-local
+/// zone like audit_date_span.
+fn local_day_start(now_ts: i64, back: i64) -> i64 {
+    use chrono::TimeZone;
+    chrono::Local
+        .timestamp_opt(now_ts, 0)
+        .single()
+        .map(|d| d.date_naive())
+        .and_then(|t| t.checked_sub_days(chrono::Days::new(back as u64)))
+        .and_then(|d| d.and_hms_opt(0, 0, 0))
+        .and_then(|dt| dt.and_local_timezone(chrono::Local).earliest())
+        .map(|z| z.timestamp())
+        .unwrap_or(now_ts - back * 86_400)
+}
+
+/// Local-midnight starts of today / 3 / 7 / 30 calendar days
+/// (today included).
+fn overview_stat_starts(now_ts: i64) -> [i64; 4] {
+    [
+        local_day_start(now_ts, 0),
+        local_day_start(now_ts, 2),
+        local_day_start(now_ts, 6),
+        local_day_start(now_ts, 29),
+    ]
+}
+
+async fn overview_stats(
+    pool: &SqlitePool,
+    now_ts: i64,
+) -> (Vec<OverviewStat>, Vec<OverviewDay>) {
     let starts = overview_stat_starts(now_ts);
     let since30 = starts[3];
     // Sessions overlapping the 30-day window, plus still-open ones
@@ -3469,7 +3546,13 @@ async fn overview_stats(pool: &SqlitePool, now_ts: i64) -> Vec<OverviewStat> {
             Some((first_seen, presence_intervals(&events, open_end)))
         })
         .collect();
-    compute_overview_stats(starts, now_ts, &sessions, &files, &presence)
+    let day_starts: Vec<i64> = (0..30)
+        .map(|i| local_day_start(now_ts, 29 - i))
+        .collect();
+    (
+        compute_overview_stats(starts, now_ts, &sessions, &files, &presence),
+        compute_overview_daily(&day_starts, now_ts, &sessions, &files, &presence),
+    )
 }
 
 async fn overview(Extension(st): Extension<Arc<ApiState>>, headers: HeaderMap) -> Response {
@@ -3493,18 +3576,37 @@ async fn overview(Extension(st): Extension<Arc<ApiState>>, headers: HeaderMap) -
         .and_then(|r| r.try_get("c").ok())
         .unwrap_or(0);
     let peers = peer_count(&st.peer_db_path).await;
-    let stats: Vec<Value> = overview_stats(&st.pool, now())
-        .await
+    // Online endpoints: devices whose API heartbeat landed inside
+    // the same 300 s window the device list calls online.
+    let online_devices: i64 = sqlx::query(
+        "select count(distinct device_id) as c from devices where last_seen > ?",
+    )
+    .bind(now() - DEVICE_ONLINE_WINDOW_SECS)
+    .fetch_one(&st.pool)
+    .await
+    .ok()
+    .and_then(|r| r.try_get("c").ok())
+    .unwrap_or(0);
+    let (stat_rows, day_rows) = overview_stats(&st.pool, now()).await;
+    let stats: Vec<Value> = stat_rows
         .iter()
         .map(|s| {
             json!({ "days": s.days, "conns": s.conns, "dur_sec": s.dur_sec,
                     "files": s.files, "online_rate": s.online_rate })
         })
         .collect();
+    let stats_daily: Vec<Value> = day_rows
+        .iter()
+        .map(|d| {
+            json!({ "date": d.date, "conns": d.conns, "dur_sec": d.dur_sec,
+                    "files": d.files, "online_rate": d.online_rate })
+        })
+        .collect();
     jresp(
         StatusCode::OK,
         json!({ "ok": true, "users": users, "devices": devices, "peers": peers,
-                "stats": stats }),
+                "online_devices": online_devices,
+                "stats": stats, "stats_daily": stats_daily }),
     )
 }
 
@@ -10488,6 +10590,57 @@ mod tests {
         assert!(empty
             .iter()
             .all(|r| r.conns == 0 && r.dur_sec == 0 && r.files == 0 && r.online_rate.is_none()));
+    }
+
+    #[test]
+    fn overview_daily_sums_to_30d_row() {
+        let day = 86_400_i64;
+        let today = 100 * day;
+        let now_ts = today + 12 * 3600;
+        let starts = [today, today - 2 * day, today - 6 * day, today - 29 * day];
+        let day_starts: Vec<i64> = (0..30).map(|i| today - (29 - i) * day).collect();
+        let sessions = vec![
+            // Crosses midnight into today: counts yesterday,
+            // duration splits 1h yesterday + 1h today.
+            (today - 3600, today + 3600),
+            // Still open today.
+            (today + 11 * 3600, now_ts),
+            // Exactly at a midnight 10 days ago: that day, not before.
+            (today - 10 * day, today - 10 * day + 1800),
+            // Before the 30-day window: in neither series nor row.
+            (today - 31 * day, today - 31 * day + 3600),
+        ];
+        let files = vec![(today + 60, 3), (today - day, 2), (today - 20 * day, 5)];
+        let presence = vec![
+            (today - 40 * day, vec![(today, now_ts)]),
+            (today, vec![]),
+        ];
+        let daily = compute_overview_daily(&day_starts, now_ts, &sessions, &files, &presence);
+        assert_eq!(daily.len(), 30);
+        assert_eq!(daily[29].date, today);
+        assert_eq!(daily[29].conns, 1);
+        assert_eq!(daily[29].dur_sec, 3600 + 3600);
+        assert_eq!(daily[28].conns, 1);
+        assert_eq!(daily[28].dur_sec, 3600);
+        assert_eq!(daily[19].conns, 1);
+        assert_eq!(daily[29].files, 3);
+        assert_eq!(daily[28].files, 2);
+        // Today online rate matches the summary's today row.
+        assert_eq!(daily[29].online_rate, Some(0.5));
+        // Daily sums equal the 30-day summary row.
+        let rows = compute_overview_stats(starts, now_ts, &sessions, &files, &presence);
+        assert_eq!(daily.iter().map(|d| d.conns).sum::<i64>(), rows[3].conns);
+        assert_eq!(
+            daily.iter().map(|d| d.dur_sec).sum::<i64>(),
+            rows[3].dur_sec
+        );
+        assert_eq!(daily.iter().map(|d| d.files).sum::<i64>(), rows[3].files);
+        // No data: 30 zero days, no rate.
+        let empty = compute_overview_daily(&day_starts, now_ts, &[], &[], &[]);
+        assert_eq!(empty.len(), 30);
+        assert!(empty
+            .iter()
+            .all(|d| d.conns == 0 && d.dur_sec == 0 && d.files == 0 && d.online_rate.is_none()));
     }
 
     #[test]
