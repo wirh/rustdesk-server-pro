@@ -557,6 +557,11 @@ async fn cleanup_op_log(st: &ApiState) {
         .bind(cutoff)
         .execute(&st.pool)
         .await;
+    // API key call records share the op_log retention window.
+    let _ = sqlx::query("delete from api_call_log where ts < ?")
+        .bind(cutoff)
+        .execute(&st.pool)
+        .await;
 }
 
 struct AuthUser {
@@ -720,9 +725,15 @@ async fn init_db(path: &str) -> Result<SqlitePool, String> {
         }
     }
     // Operation log (console + client security-relevant actions).
+    // API key call records: one row per request authenticated with an
+    // rdt_ token (see api_call_middleware). token_name is a snapshot
+    // so records stay attributable after the key is renamed/revoked.
     for s in [
         "create table if not exists op_log(id integer primary key autoincrement, ts integer not null, username text not null default '', ip text not null default '', action text not null, detail text not null default '')",
         "create index if not exists idx_op_log_ts on op_log(ts)",
+        "create table if not exists api_call_log(id integer primary key autoincrement, ts integer not null, token_id integer not null, token_name text not null default '', username text not null default '', method text not null default '', path text not null default '', status integer not null default 0, ip text not null default '', duration_ms integer not null default 0, user_agent text not null default '')",
+        "create index if not exists idx_api_call_token_ts on api_call_log(token_id, ts)",
+        "create index if not exists idx_api_call_ts on api_call_log(ts)",
     ] {
         sqlx::query(s)
             .execute(&pool)
@@ -5672,8 +5683,9 @@ async fn tokens_list(Extension(st): Extension<Arc<ApiState>>, headers: HeaderMap
         None => return unauthorized(),
     };
     let rows = sqlx::query(
-        "select id, name, created_at, last_used_at from api_tokens where username=? order by id desc",
+        "select id, name, created_at, last_used_at, (select count(*) from api_call_log where token_id=api_tokens.id and ts>=?) as calls_30d from api_tokens where username=? order by id desc",
     )
+    .bind(now() - 30 * 86_400)
     .bind(&u.username)
     .fetch_all(&st.pool)
     .await;
@@ -5689,6 +5701,7 @@ async fn tokens_list(Extension(st): Extension<Arc<ApiState>>, headers: HeaderMap
                 "name": r.try_get::<String, _>("name").unwrap_or_default(),
                 "created_at": r.try_get::<i64, _>("created_at").unwrap_or(0),
                 "last_used_at": r.try_get::<Option<i64>, _>("last_used_at").ok().flatten(),
+                "calls_30d": r.try_get::<i64, _>("calls_30d").unwrap_or(0),
             })
         })
         .collect();
@@ -5782,6 +5795,242 @@ async fn tokens_delete(
         }
         Ok(_) => err_resp(StatusCode::NOT_FOUND, "Token 不存在"),
         Err(e) => err_resp(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+    }
+}
+
+/// Records one api_call_log row per request authenticated with an
+/// rdt_ API key. Mounted on both router planes (public + console),
+/// so the --assign CLI endpoint is covered too. Only keys that
+/// resolve to a token are recorded: an unknown key is a silent 401
+/// and recording it would hand unauthenticated callers a way to
+/// grow the table. The Authorization header and request body are
+/// never stored; the path is stored without its query string.
+/// Recording is best-effort and never affects the response.
+async fn api_call_middleware<B>(
+    req: axum::http::Request<B>,
+    next: axum::middleware::Next<B>,
+) -> Response {
+    let st = req.extensions().get::<Arc<ApiState>>().cloned();
+    let tok = bearer(req.headers()).filter(|t| t.starts_with("rdt_"));
+    let (st, tok) = match (st, tok) {
+        (Some(s), Some(t)) => (s, t),
+        _ => return next.run(req).await,
+    };
+    let h = sha256_hex(tok.as_bytes());
+    let row = sqlx::query("select id, name, username from api_tokens where token_hash=?")
+        .bind(&h)
+        .fetch_optional(&st.pool)
+        .await
+        .ok()
+        .flatten();
+    let row = match row {
+        Some(r) => r,
+        None => return next.run(req).await,
+    };
+    let token_id: i64 = row.try_get("id").unwrap_or(0);
+    let token_name: String = row.try_get("name").unwrap_or_default();
+    let username: String = row.try_get("username").unwrap_or_default();
+    let method = req.method().to_string();
+    let path = req.uri().path().to_string();
+    let ip = req
+        .extensions()
+        .get::<ConnectInfo<SocketAddr>>()
+        .map(|c| normalize_ip_str(&c.0.ip().to_string()))
+        .unwrap_or_default();
+    let ua: String = req
+        .headers()
+        .get(header::USER_AGENT)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("")
+        .chars()
+        .take(200)
+        .collect();
+    let started = std::time::Instant::now();
+    let resp = next.run(req).await;
+    let duration_ms = started.elapsed().as_millis() as i64;
+    let _ = sqlx::query(
+        "insert into api_call_log(ts, token_id, token_name, username, method, path, status, ip, duration_ms, user_agent) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(now())
+    .bind(token_id)
+    .bind(&token_name)
+    .bind(&username)
+    .bind(&method)
+    .bind(&path)
+    .bind(resp.status().as_u16() as i64)
+    .bind(&ip)
+    .bind(duration_ms)
+    .bind(&ua)
+    .execute(&st.pool)
+    .await;
+    resp
+}
+
+/// Shared page query for the per-key and admin-wide call lists.
+/// `status_f`: "" = all, "ok" = <400, "fail" = >=400, else an exact
+/// status code. `q` matches username / key name / IP / path.
+async fn query_api_calls(
+    st: &ApiState,
+    token_id: i64,
+    q: &str,
+    from: i64,
+    to: i64,
+    status_f: &str,
+    page: i64,
+    page_size: i64,
+) -> Result<(i64, Vec<Value>), String> {
+    let (exact, ok_only, fail_only) = match status_f {
+        "" => (0, 0, 0),
+        "ok" => (0, 1, 0),
+        "fail" => (0, 0, 1),
+        s => (s.parse::<i64>().unwrap_or(0), 0, 0),
+    };
+    let like = format!(
+        "%{}%",
+        q.replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_")
+    );
+    let cond = "(?=0 or token_id=?) and (?='' or username like ? escape '\\' or token_name like ? escape '\\' or ip like ? escape '\\' or path like ? escape '\\') and ts>=? and ts<=? and (?=0 or status=?) and (?=0 or status<400) and (?=0 or status>=400)";
+    let total: i64 = sqlx::query(&format!("select count(*) as c from api_call_log where {cond}"))
+        .bind(token_id)
+        .bind(token_id)
+        .bind(q)
+        .bind(&like)
+        .bind(&like)
+        .bind(&like)
+        .bind(&like)
+        .bind(from)
+        .bind(to)
+        .bind(exact)
+        .bind(exact)
+        .bind(ok_only)
+        .bind(fail_only)
+        .fetch_one(&st.pool)
+        .await
+        .map_err(|e| e.to_string())?
+        .try_get("c")
+        .unwrap_or(0);
+    let rows = sqlx::query(&format!(
+        "select id, ts, token_id, token_name, username, method, path, status, ip, duration_ms, user_agent from api_call_log where {cond} order by ts desc, id desc limit ? offset ?"
+    ))
+    .bind(token_id)
+    .bind(token_id)
+    .bind(q)
+    .bind(&like)
+    .bind(&like)
+    .bind(&like)
+    .bind(&like)
+    .bind(from)
+    .bind(to)
+    .bind(exact)
+    .bind(exact)
+    .bind(ok_only)
+    .bind(fail_only)
+    .bind(page_size)
+    .bind((page - 1) * page_size)
+    .fetch_all(&st.pool)
+    .await
+    .map_err(|e| e.to_string())?;
+    let items: Vec<Value> = rows
+        .iter()
+        .map(|r| {
+            json!({
+                "id": r.try_get::<i64, _>("id").unwrap_or(0),
+                "ts": r.try_get::<i64, _>("ts").unwrap_or(0),
+                "token_id": r.try_get::<i64, _>("token_id").unwrap_or(0),
+                "token_name": r.try_get::<String, _>("token_name").unwrap_or_default(),
+                "username": r.try_get::<String, _>("username").unwrap_or_default(),
+                "method": r.try_get::<String, _>("method").unwrap_or_default(),
+                "path": r.try_get::<String, _>("path").unwrap_or_default(),
+                "status": r.try_get::<i64, _>("status").unwrap_or(0),
+                "ip": r.try_get::<String, _>("ip").unwrap_or_default(),
+                "duration_ms": r.try_get::<i64, _>("duration_ms").unwrap_or(0),
+                "user_agent": r.try_get::<String, _>("user_agent").unwrap_or_default(),
+            })
+        })
+        .collect();
+    Ok((total, items))
+}
+
+fn call_page_params(q: &HashMap<String, String>) -> (i64, i64, i64, i64) {
+    let from: i64 = q.get("from").and_then(|s| s.parse().ok()).unwrap_or(0);
+    let to: i64 = q
+        .get("to")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(i64::MAX);
+    let page: i64 = q
+        .get("page")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(1)
+        .max(1);
+    let page_size: i64 = q
+        .get("page_size")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(50)
+        .clamp(1, 200);
+    (from, to, page, page_size)
+}
+
+/// Call history of one key. The owner and admins may read it; for
+/// anyone else the key does not exist (404, same as rename/delete).
+async fn token_calls(
+    Extension(st): Extension<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(id): Path<i64>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Response {
+    let u = match resolve_user(&st, &headers).await {
+        Some(u) => u,
+        None => return unauthorized(),
+    };
+    let owner = sqlx::query("select username, name from api_tokens where id=?")
+        .bind(id)
+        .fetch_optional(&st.pool)
+        .await
+        .ok()
+        .flatten();
+    let (owner_name, token_name) = match owner {
+        Some(r) => (
+            r.try_get::<String, _>("username").unwrap_or_default(),
+            r.try_get::<String, _>("name").unwrap_or_default(),
+        ),
+        None => return err_resp(StatusCode::NOT_FOUND, "Token 不存在"),
+    };
+    if owner_name != u.username && !u.is_admin {
+        return err_resp(StatusCode::NOT_FOUND, "Token 不存在");
+    }
+    let (from, to, page, page_size) = call_page_params(&q);
+    let status_f = q.get("status").cloned().unwrap_or_default();
+    match query_api_calls(&st, id, "", from, to, &status_f, page, page_size).await {
+        Ok((total, items)) => jresp(
+            StatusCode::OK,
+            json!({ "ok": true, "token_id": id, "token_name": token_name, "username": owner_name, "total": total, "page": page, "page_size": page_size, "items": items }),
+        ),
+        Err(e) => err_resp(StatusCode::INTERNAL_SERVER_ERROR, &e),
+    }
+}
+
+/// Admin-wide call history across all keys and accounts.
+async fn admin_token_calls(
+    Extension(st): Extension<Arc<ApiState>>,
+    headers: HeaderMap,
+    Query(q): Query<HashMap<String, String>>,
+) -> Response {
+    let u = match resolve_user(&st, &headers).await {
+        Some(u) => u,
+        None => return unauthorized(),
+    };
+    if !u.is_admin {
+        return forbidden();
+    }
+    let (from, to, page, page_size) = call_page_params(&q);
+    let search = q.get("q").cloned().unwrap_or_default();
+    let status_f = q.get("status").cloned().unwrap_or_default();
+    match query_api_calls(&st, 0, &search, from, to, &status_f, page, page_size).await {
+        Ok((total, items)) => jresp(
+            StatusCode::OK,
+            json!({ "ok": true, "total": total, "page": page, "page_size": page_size, "items": items }),
+        ),
+        Err(e) => err_resp(StatusCode::INTERNAL_SERVER_ERROR, &e),
     }
 }
 
@@ -10185,6 +10434,8 @@ fn build_router_part(state: Arc<ApiState>, part: RouterPart) -> Router {
             .route("/api/audit/disconnect", post(audit_disconnect))
             .route("/api/tokens", get(tokens_list).post(tokens_create))
             .route("/api/tokens/:id", delete(tokens_delete).patch(tokens_rename))
+            .route("/api/tokens/:id/calls", get(token_calls))
+            .route("/api/admin/token-calls", get(admin_token_calls))
             .route("/api/admin/settings", get(settings_get).post(settings_post))
             .route("/api/admin/op-log", get(op_log_list).delete(op_log_clear))
             .route("/api/presence", get(presence_list))
@@ -10210,7 +10461,11 @@ fn build_router_part(state: Arc<ApiState>, part: RouterPart) -> Router {
             .route("/api/admin/relays/:id/rotation", post(relays_rotation))
             .route("/api/admin/relays/:id/restart", post(relays_restart));
     }
-    r.layer(Extension(state))
+    // API key call recording wraps every route on both planes;
+    // Extension is applied last so it runs first and the middleware
+    // can read the state from the request extensions.
+    r.layer(axum::middleware::from_fn(api_call_middleware))
+        .layer(Extension(state))
 }
 
 /// A TLS-terminated connection that still knows its peer address, so
@@ -14690,6 +14945,228 @@ mod tests {
             assert_eq!(row.try_get::<String, _>("username").unwrap_or_default(), "alice");
             assert_eq!(row.try_get::<String, _>("owner_source").unwrap_or_default(), "auto");
             pool.close().await;
+            let _ = std::fs::remove_file(&path);
+        });
+    }
+
+    // ---- API key call records ----
+
+    async fn insert_test_token(st: &Arc<ApiState>, username: &str, name: &str, raw: &str) -> i64 {
+        sqlx::query(
+            "insert into api_tokens(username, name, token_hash, created_at) values(?, ?, ?, ?)",
+        )
+        .bind(username)
+        .bind(name)
+        .bind(sha256_hex(raw.as_bytes()))
+        .bind(now())
+        .execute(&st.pool)
+        .await
+        .expect("insert token")
+        .last_insert_rowid()
+    }
+
+    async fn raw_http(port: u16, req: &str) -> String {
+        use hbb_common::tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let mut sock = tokio::net::TcpStream::connect(("127.0.0.1", port))
+            .await
+            .expect("connect");
+        sock.write_all(req.as_bytes()).await.expect("write");
+        let mut buf = Vec::new();
+        let _ = sock.read_to_end(&mut buf).await;
+        String::from_utf8_lossy(&buf).to_string()
+    }
+
+    #[test]
+    fn api_call_middleware_records_valid_key_only() {
+        v39_block(async {
+            let (st, path) = v39_test_state("apicall").await;
+            create_user(&st.pool, "admin", "admin123")
+                .await
+                .expect("create admin");
+            create_user(&st.pool, "bob", "bob12345")
+                .await
+                .expect("create bob");
+            let tid = insert_test_token(&st, "bob", "ci-bot", "rdt_testsecret").await;
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+            let port = listener.local_addr().expect("addr").port();
+            let router = build_router(st.clone());
+            let server = tokio::spawn(async move {
+                let _ = axum::Server::from_tcp(listener)
+                    .expect("server")
+                    .serve(router.into_make_service_with_connect_info::<SocketAddr>())
+                    .await;
+            });
+            // Valid key, query string must not be stored.
+            let r = raw_http(
+                port,
+                "GET /api/devices?foo=bar HTTP/1.1\r\nhost: x\r\nauthorization: Bearer rdt_testsecret\r\nuser-agent: test-agent/1.0\r\nconnection: close\r\n\r\n",
+            )
+            .await;
+            assert!(r.contains("200"), "devices ok: {r}");
+            // Unknown key: 401 and no record.
+            let r = raw_http(
+                port,
+                "GET /api/devices HTTP/1.1\r\nhost: x\r\nauthorization: Bearer rdt_nope\r\nconnection: close\r\n\r\n",
+            )
+            .await;
+            assert!(r.contains("401"), "bad key 401: {r}");
+            // Valid non-admin key on an admin endpoint: 403 recorded.
+            let r = raw_http(
+                port,
+                "GET /api/admin/users HTTP/1.1\r\nhost: x\r\nauthorization: Bearer rdt_testsecret\r\nconnection: close\r\n\r\n",
+            )
+            .await;
+            assert!(r.contains("403"), "admin endpoint 403: {r}");
+            // Public plane --assign endpoint is recorded too.
+            let r = raw_http(
+                port,
+                "POST /api/devices/cli HTTP/1.1\r\nhost: x\r\nauthorization: Bearer rdt_testsecret\r\ncontent-length: 2\r\nconnection: close\r\n\r\n{}",
+            )
+            .await;
+            assert!(r.contains("403"), "cli non-admin 403: {r}");
+            // No key at all: nothing recorded.
+            let _ = raw_http(
+                port,
+                "GET /api/login-options HTTP/1.1\r\nhost: x\r\nconnection: close\r\n\r\n",
+            )
+            .await;
+            server.abort();
+            let rows = sqlx::query(
+                "select token_id, token_name, username, method, path, status, ip, user_agent from api_call_log order by id",
+            )
+            .fetch_all(&st.pool)
+            .await
+            .expect("call rows");
+            assert_eq!(rows.len(), 3, "only valid-key calls recorded");
+            let first = &rows[0];
+            assert_eq!(first.try_get::<i64, _>("token_id").unwrap_or(0), tid);
+            assert_eq!(
+                first.try_get::<String, _>("token_name").unwrap_or_default(),
+                "ci-bot"
+            );
+            assert_eq!(
+                first.try_get::<String, _>("username").unwrap_or_default(),
+                "bob"
+            );
+            assert_eq!(
+                first.try_get::<String, _>("method").unwrap_or_default(),
+                "GET"
+            );
+            assert_eq!(
+                first.try_get::<String, _>("path").unwrap_or_default(),
+                "/api/devices"
+            );
+            assert_eq!(first.try_get::<i64, _>("status").unwrap_or(0), 200);
+            assert_eq!(
+                first.try_get::<String, _>("ip").unwrap_or_default(),
+                "127.0.0.1"
+            );
+            assert_eq!(
+                first.try_get::<String, _>("user_agent").unwrap_or_default(),
+                "test-agent/1.0"
+            );
+            assert_eq!(rows[1].try_get::<i64, _>("status").unwrap_or(0), 403);
+            assert_eq!(
+                rows[2].try_get::<String, _>("path").unwrap_or_default(),
+                "/api/devices/cli"
+            );
+            let _ = std::fs::remove_file(&path);
+        });
+    }
+
+    #[test]
+    fn api_call_list_scoping() {
+        v39_block(async {
+            let (st, path) = v39_test_state("apicallscope").await;
+            create_user(&st.pool, "admin", "admin123")
+                .await
+                .expect("create admin");
+            create_user(&st.pool, "bob", "bob12345")
+                .await
+                .expect("create bob");
+            create_user(&st.pool, "alice", "alice123")
+                .await
+                .expect("create alice");
+            let tid = insert_test_token(&st, "bob", "ci-bot", "rdt_bobsecret").await;
+            sqlx::query(
+                "insert into api_call_log(ts, token_id, token_name, username, method, path, status, ip, duration_ms, user_agent) values(?, ?, 'ci-bot', 'bob', 'GET', '/api/devices', 200, '127.0.0.1', 3, '')",
+            )
+            .bind(now())
+            .bind(tid)
+            .execute(&st.pool)
+            .await
+            .expect("insert call");
+            let q: HashMap<String, String> = HashMap::new();
+            for (user, want) in [
+                ("bob", StatusCode::OK),
+                ("alice", StatusCode::NOT_FOUND),
+                ("admin", StatusCode::OK),
+            ] {
+                let sid = new_web_session(&st, user).await.expect("session");
+                let resp = token_calls(
+                    Extension(st.clone()),
+                    v39_sid_headers(&sid),
+                    Path(tid),
+                    Query(q.clone()),
+                )
+                .await;
+                assert_eq!(resp.status(), want, "token_calls as {user}");
+            }
+            // Admin-wide list: admin only.
+            for (user, want) in [("bob", StatusCode::FORBIDDEN), ("admin", StatusCode::OK)] {
+                let sid = new_web_session(&st, user).await.expect("session");
+                let resp = admin_token_calls(
+                    Extension(st.clone()),
+                    v39_sid_headers(&sid),
+                    Query(q.clone()),
+                )
+                .await;
+                assert_eq!(resp.status(), want, "admin_token_calls as {user}");
+                if user == "admin" {
+                    let body = hyper::body::to_bytes(resp.into_body())
+                        .await
+                        .expect("body");
+                    let v: Value = serde_json::from_slice(&body).expect("json");
+                    assert_eq!(v["total"].as_i64(), Some(1));
+                    assert_eq!(v["items"][0]["token_name"].as_str(), Some("ci-bot"));
+                }
+            }
+            // Search + status filters go through query_api_calls.
+            let (total, _) = query_api_calls(&st, 0, "devices", 0, i64::MAX, "ok", 1, 50)
+                .await
+                .expect("query ok");
+            assert_eq!(total, 1);
+            let (total, _) = query_api_calls(&st, 0, "devices", 0, i64::MAX, "fail", 1, 50)
+                .await
+                .expect("query fail");
+            assert_eq!(total, 0);
+            let _ = std::fs::remove_file(&path);
+        });
+    }
+
+    #[test]
+    fn api_call_cleanup_uses_op_log_retention() {
+        v39_block(async {
+            let (st, path) = v39_test_state("apicallclean").await;
+            for (ts, p) in [(now() - 100 * 86_400, "/old"), (now(), "/new")] {
+                sqlx::query(
+                    "insert into api_call_log(ts, token_id, token_name, username, method, path, status) values(?, 1, 'k', 'bob', 'GET', ?, 200)",
+                )
+                .bind(ts)
+                .bind(p)
+                .execute(&st.pool)
+                .await
+                .expect("insert call");
+            }
+            cleanup_op_log(&st).await;
+            let left: Vec<String> = sqlx::query("select path from api_call_log")
+                .fetch_all(&st.pool)
+                .await
+                .expect("rows")
+                .iter()
+                .map(|r| r.try_get::<String, _>("path").unwrap_or_default())
+                .collect();
+            assert_eq!(left, vec!["/new".to_string()]);
             let _ = std::fs::remove_file(&path);
         });
     }

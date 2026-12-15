@@ -414,6 +414,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .pill.on{background:var(--ok-bg);color:var(--ok)}
 .pill.warn{background:var(--warn-bg);color:var(--warn)}
 .pill.off{background:var(--surface-2);color:var(--text-2)}
+.pill.err{background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err)}
 .os-chip{display:inline-block;background:var(--surface-2);color:var(--text-2);border-radius:4px;padding:1px 8px;font-size:12px;white-space:nowrap;vertical-align:middle}
 .kv-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .kv-item{display:grid;grid-template-columns:128px 1fr;border-bottom:1px solid var(--border)}
@@ -511,6 +512,9 @@ const I18N={zh:{
 'tok.new_label':'新 API key（只显示一次，请保存）：',
 'tok.revoke_confirm':'吊销 API key「{n}」？使用该 key 的程序将立即无法访问，吊销不可恢复。',
 'tok.revoke_failed':'吊销失败','tok.save_remark':'保存备注',
+'tok.calls':'调用记录','tok.calls_30d':'近30天调用','tok.calls_empty':'暂无调用记录',
+'tok.calls_all':'全部调用记录','tok.calls_search_ph':'搜索账号 / key 名 / IP / 路径',
+'tok.method':'方法','tok.path':'路径','tok.duration':'耗时',
 'gen.title':'生成预绑定客户端',
 'gen.desc':'生成的安装包已内置本服务器地址与密钥（编码进文件名，界面不显示服务器与密钥设置）。把下载链接发给用户即可，用户安装后直接登录账号使用。',
 'gen.label':'备注（可选）','gen.label_ph':'如：公司办公电脑','gen.btn':'生成 Windows 客户端',
@@ -700,6 +704,9 @@ const I18N={zh:{
 'tok.new_label':'New API key (shown only once, please save it):',
 'tok.revoke_confirm':'Revoke API key “{n}”? Applications using it will immediately lose access. This cannot be undone.',
 'tok.revoke_failed':'Failed to revoke','tok.save_remark':'Save remark',
+'tok.calls':'Call history','tok.calls_30d':'Calls (30d)','tok.calls_empty':'No calls yet',
+'tok.calls_all':'All call history','tok.calls_search_ph':'Search account / key name / IP / path',
+'tok.method':'Method','tok.path':'Path','tok.duration':'Duration',
 'gen.title':'Generate Pre-configured Client',
 'gen.desc':'The generated installer has this server address and key built in (encoded in the file name; the server and key settings are hidden in the client UI). Share the download link with users; they can sign in with their account right after installing.',
 'gen.label':'Remark (optional)','gen.label_ph':'e.g. office PC','gen.btn':'Generate Windows Client',
@@ -2743,7 +2750,11 @@ var qrcode = function() {
 <p class="muted"><span data-i18n="tok.desc1">请求带</span> <code>Authorization: Bearer rdt_...</code> <span data-i18n="tok.desc2">即可调用管理接口。API key 只在创建时显示一次。</span></p>
 <div class="err" id="tok-err"></div><div class="ok" id="tok-new"></div>
 <button id="tok-create" data-i18n="tok.create">添加 API key</button>
-<div id="tok-list" style="margin-top:12px" data-i18n="app.loading">加载中…</div></div>
+<div id="tok-list" style="margin-top:12px" data-i18n="app.loading">加载中…</div>
+<div id="tok-calls" style="margin-top:12px"></div></div>
+<div class="card adminonly"><h2 data-i18n="tok.calls_all">全部调用记录</h2>
+<p class="filter-row"><input id="tok-all-q" placeholder="搜索账号 / key 名 / IP / 路径" data-i18n-ph="tok.calls_search_ph" style="width:320px"> <button id="tok-all-search" data-i18n="aud.search">搜索</button></p>
+<div id="tok-all-list" data-i18n="app.loading">加载中…</div></div>
 </section>
 
 <section id="s-genclient">
@@ -3934,9 +3945,36 @@ async function loadTokens(){
   let j; try{ j=await api('/api/tokens'); }catch(e){ if(e.message!=='unauth')loadFail($('tok-list'),'loadTokens'); return; }
   if(!j.ok){ loadFail($('tok-list'),'loadTokens',j.error); return; }
   TOKENS=j.tokens;
-  $('tok-list').innerHTML=j.tokens.length?totalLine(j.tokens.length)+tableOpen(t('tok.title'),[t('tok.remark'),t('tok.created'),t('tok.last_used'),t('usr.actions')],560,'','<colgroup><col style="width:30%"><col style="width:25%"><col style="width:25%"><col style="width:20%"></colgroup>')+
-    j.tokens.map((t,i)=>`<tr><td class="trunc" title="${esc(t.name)}">${esc(t.name)}</td><td class="trunc" title="${esc(fmtTime(t.created_at))}">${fmtTime(t.created_at)}</td><td class="trunc" title="${t.last_used_at?esc(fmtTime(t.last_used_at)):'-'}">${t.last_used_at?fmtTime(t.last_used_at):'-'}</td><td><button class="linkbtn danger" onclick="tdel(${i})">${window.t('tok.revoke')}</button></td></tr>`).join('')+TABLE_CLOSE:'<p class="muted">'+t('tok.empty')+'</p>';
+  $('tok-list').innerHTML=j.tokens.length?totalLine(j.tokens.length)+tableOpen(t('tok.title'),[t('tok.remark'),t('tok.created'),t('tok.last_used'),t('tok.calls_30d'),t('usr.actions')],640,'','<colgroup><col style="width:24%"><col style="width:22%"><col style="width:22%"><col style="width:14%"><col style="width:18%"></colgroup>')+
+    j.tokens.map((t,i)=>`<tr><td class="trunc" title="${esc(t.name)}">${esc(t.name)}</td><td class="trunc" title="${esc(fmtTime(t.created_at))}">${fmtTime(t.created_at)}</td><td class="trunc" title="${t.last_used_at?esc(fmtTime(t.last_used_at)):'-'}">${t.last_used_at?fmtTime(t.last_used_at):'-'}</td><td class="mono">${t.calls_30d||0}</td><td class="nowrap"><button class="linkbtn" onclick="tcalls(${i},1)">${window.t('tok.calls')}</button> <button class="linkbtn danger" onclick="tdel(${i})">${window.t('tok.revoke')}</button></td></tr>`).join('')+TABLE_CLOSE:'<p class="muted">'+t('tok.empty')+'</p>';
+  if(ME&&ME.is_admin)loadTokAll(TOK_ALL_PAGE);
 }
+function fmtDurMs(ms){return ms>=1000?(ms/1000).toFixed(1)+' s':ms+' ms';}
+function callStatusPill(s){return '<span class="pill '+(s<400?'on':'err')+' mono">'+s+'</span>';}
+function callRows(items,admin){
+  return items.map(c=>`<tr><td class="trunc" title="${esc(fmtTime(c.ts))}">${fmtTime(c.ts)}</td>${admin?`<td class="trunc" title="${esc(c.username)}">${esc(c.username)}</td><td class="trunc" title="${esc(c.token_name)}">${esc(c.token_name)}</td>`:''}<td class="mono">${esc(c.method)}</td><td class="trunc mono" title="${esc(c.path)}">${esc(c.path)}</td><td>${callStatusPill(c.status)}</td><td class="mono">${esc(c.ip||'-')}</td><td class="mono">${fmtDurMs(c.duration_ms)}</td></tr>`).join('');
+}
+let TOK_CALL_ID=0;
+async function tcalls(i,page){
+  const tk=TOKENS[i]; if(!tk)return;
+  if(TOK_CALL_ID===tk.id&&page===0){TOK_CALL_ID=0;$('tok-calls').innerHTML='';return;}
+  TOK_CALL_ID=tk.id;
+  let j; try{ j=await api('/api/tokens/'+tk.id+'/calls?page='+page+'&page_size=20'); }catch(e){ if(e.message!=='unauth')loadFail($('tok-calls'),'loadTokens'); return; }
+  if(!j.ok){ loadFail($('tok-calls'),'loadTokens',j.error); return; }
+  const head='<p style="margin:0 0 8px"><span class="muted">'+esc(tk.name)+' · '+t('tok.calls')+'</span> <button class="linkbtn" onclick="tcalls('+i+',0)">'+t('app.close')+'</button></p>';
+  $('tok-calls').innerHTML=head+(j.items.length?tableOpen(t('tok.calls'),[t('log.time'),t('tok.method'),t('tok.path'),t('dev.status'),'IP',t('tok.duration')],640,'','<colgroup><col style="width:22%"><col style="width:10%"><col style="width:30%"><col style="width:10%"><col style="width:16%"><col style="width:12%"></colgroup>')+callRows(j.items,false)+TABLE_CLOSE+'<p class="pager">'+pagerHtml(j.page,j.total,j.page_size,'tokCallsPage')+'</p>':'<p class="muted">'+t('tok.calls_empty')+'</p>');
+}
+function tokCallsPage(p){const i=TOKENS.findIndex(x=>x.id===TOK_CALL_ID);if(i>=0)tcalls(i,p);}
+let TOK_ALL_PAGE=1;
+async function loadTokAll(page){
+  TOK_ALL_PAGE=page;
+  const q=encodeURIComponent($('tok-all-q').value.trim());
+  let j; try{ j=await api('/api/admin/token-calls?page='+page+'&page_size=20&q='+q); }catch(e){ if(e.message!=='unauth')loadFail($('tok-all-list'),'loadTokens'); return; }
+  if(!j.ok){ loadFail($('tok-all-list'),'loadTokens',j.error); return; }
+  $('tok-all-list').innerHTML=j.items.length?tableOpen(t('tok.calls_all'),[t('log.time'),t('log.user_ph'),t('tok.remark'),t('tok.method'),t('tok.path'),t('dev.status'),'IP',t('tok.duration')],860,'','<colgroup><col style="width:18%"><col style="width:12%"><col style="width:14%"><col style="width:8%"><col style="width:24%"><col style="width:8%"><col style="width:10%"><col style="width:6%"></colgroup>')+callRows(j.items,true)+TABLE_CLOSE+'<p class="pager">'+pagerHtml(j.page,j.total,j.page_size,'loadTokAll')+'</p>':'<p class="muted">'+t('tok.calls_empty')+'</p>';
+}
+$('tok-all-search').onclick=()=>loadTokAll(1);
+$('tok-all-q').addEventListener('keydown',e=>{if(e.key==='Enter')loadTokAll(1);});
 $('tok-create').onclick=async()=>{
   const btn=$('tok-create'); if(btn.disabled)return; btn.disabled=true;
   try{
