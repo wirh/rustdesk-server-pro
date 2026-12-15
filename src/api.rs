@@ -3225,6 +3225,253 @@ async fn peer_count(path: &str) -> i64 {
     n
 }
 
+/// Overview usage statistics (today / last 3 / 7 / 30 calendar days,
+/// server-local, today included; each window ends at `now`).
+/// - connections: audit sessions (device_id+conn_id groups, same
+///   assembly as the audit list) whose start falls in the window;
+/// - duration: seconds of session time overlapping the window, so a
+///   session crossing midnight contributes each day's part to that
+///   day; a still-open session counts up to `now`;
+/// - files: sum of the client-reported file count (`info.num`) of
+///   file-transfer audit records in the window;
+/// - online rate: device online seconds (device_presence online
+///   intervals) over the seconds those devices were known in the
+///   window (from window start or their first presence record,
+///   whichever is later). None when no device is known.
+struct OverviewStat {
+    days: i64,
+    conns: i64,
+    dur_sec: i64,
+    files: i64,
+    online_rate: Option<f64>,
+}
+
+fn overlap_secs(a: i64, b: i64, c: i64, d: i64) -> i64 {
+    (b.min(d) - a.max(c)).max(0)
+}
+
+/// Build online intervals from one device's presence events
+/// (ascending ts). An interval left open ends at `open_end`
+/// (last heartbeat + online window, capped at now by the caller).
+fn presence_intervals(events: &[(i64, bool)], open_end: i64) -> Vec<(i64, i64)> {
+    let mut out = Vec::new();
+    let mut since: Option<i64> = None;
+    for &(ts, online) in events {
+        if online {
+            if since.is_none() {
+                since = Some(ts);
+            }
+        } else if let Some(s) = since.take() {
+            if ts > s {
+                out.push((s, ts));
+            }
+        }
+    }
+    if let Some(s) = since {
+        if open_end > s {
+            out.push((s, open_end));
+        }
+    }
+    out
+}
+
+fn compute_overview_stats(
+    starts: [i64; 4],
+    now_ts: i64,
+    sessions: &[(i64, i64)],
+    files: &[(i64, i64)],
+    presence: &[(i64, Vec<(i64, i64)>)],
+) -> Vec<OverviewStat> {
+    [1_i64, 3, 7, 30]
+        .iter()
+        .zip(starts.iter())
+        .map(|(&days, &start)| {
+            let conns = sessions
+                .iter()
+                .filter(|&&(s, _)| s >= start && s <= now_ts)
+                .count() as i64;
+            let dur_sec = sessions
+                .iter()
+                .map(|&(s, e)| overlap_secs(s, e, start, now_ts))
+                .sum();
+            let files_n = files
+                .iter()
+                .filter(|&&(ts, _)| ts >= start && ts <= now_ts)
+                .map(|&(_, n)| n)
+                .sum();
+            let mut online_secs = 0_i64;
+            let mut known_secs = 0_i64;
+            for (first_seen, intervals) in presence {
+                known_secs += (now_ts - start.max(*first_seen)).max(0);
+                for &(s, e) in intervals {
+                    online_secs += overlap_secs(s, e, start, now_ts);
+                }
+            }
+            let online_rate = if known_secs > 0 {
+                Some((online_secs as f64 / known_secs as f64).min(1.0))
+            } else {
+                None
+            };
+            OverviewStat {
+                days,
+                conns,
+                dur_sec,
+                files: files_n,
+                online_rate,
+            }
+        })
+        .collect()
+}
+
+/// Local-midnight starts of today / 3 / 7 / 30 calendar days
+/// (today included), server-local zone like audit_date_span.
+fn overview_stat_starts(now_ts: i64) -> [i64; 4] {
+    use chrono::TimeZone;
+    let today = chrono::Local
+        .timestamp_opt(now_ts, 0)
+        .single()
+        .map(|d| d.date_naive());
+    let start_of = |back: i64| -> i64 {
+        today
+            .and_then(|t| t.checked_sub_days(chrono::Days::new(back as u64)))
+            .and_then(|d| d.and_hms_opt(0, 0, 0))
+            .and_then(|dt| dt.and_local_timezone(chrono::Local).earliest())
+            .map(|z| z.timestamp())
+            .unwrap_or(now_ts - back * 86_400)
+    };
+    [start_of(0), start_of(2), start_of(6), start_of(29)]
+}
+
+async fn overview_stats(pool: &SqlitePool, now_ts: i64) -> Vec<OverviewStat> {
+    let starts = overview_stat_starts(now_ts);
+    let since30 = starts[3];
+    // Sessions overlapping the 30-day window, plus still-open ones
+    // started earlier (their duration keeps accruing into it).
+    let mut sessions: Vec<(i64, i64)> = Vec::new();
+    let stale_rows = sqlx::query("select device_id, conn_id, ended_at from audit_session_close")
+        .fetch_all(pool)
+        .await
+        .unwrap_or_default();
+    let mut stale: HashMap<(String, i64), i64> = HashMap::new();
+    for r in &stale_rows {
+        stale.insert(
+            (
+                r.try_get::<String, _>("device_id").unwrap_or_default(),
+                r.try_get::<i64, _>("conn_id").unwrap_or(0),
+            ),
+            r.try_get::<i64, _>("ended_at").unwrap_or(0),
+        );
+    }
+    let dev_rows = sqlx::query("select device_id, max(last_seen) as last_seen from devices group by device_id")
+        .fetch_all(pool)
+        .await
+        .unwrap_or_default();
+    let mut last_seen: HashMap<String, i64> = HashMap::new();
+    for r in &dev_rows {
+        last_seen.insert(
+            r.try_get::<String, _>("device_id").unwrap_or_default(),
+            r.try_get::<i64, _>("last_seen").unwrap_or(0),
+        );
+    }
+    let conn_rows = sqlx::query(
+        "select device_id, conn_id, \
+         min(case when action='new' then received_at end) as started_new, \
+         min(received_at) as first_at, \
+         max(case when action='close' then received_at end) as ended, \
+         max(received_at) as last_at \
+         from audit_conn group by device_id, conn_id \
+         having max(received_at) >= ? \
+            or max(case when action='close' then received_at end) is null",
+    )
+    .bind(since30)
+    .fetch_all(pool)
+    .await
+    .unwrap_or_default();
+    for r in &conn_rows {
+        let device_id = r.try_get::<String, _>("device_id").unwrap_or_default();
+        let conn_id = r.try_get::<i64, _>("conn_id").unwrap_or(0);
+        let started = r
+            .try_get::<Option<i64>, _>("started_new")
+            .ok()
+            .flatten()
+            .unwrap_or_else(|| r.try_get::<i64, _>("first_at").unwrap_or(0));
+        let last_at = r.try_get::<i64, _>("last_at").unwrap_or(started);
+        // End resolution mirrors audit_session_rows_range: close
+        // event, else reaper record, else the 24 h offline rule,
+        // else still open (counts up to now).
+        let mut ended = r.try_get::<Option<i64>, _>("ended").ok().flatten();
+        if ended.is_none() {
+            if let Some(&s) = stale.get(&(device_id.clone(), conn_id)) {
+                if s >= last_at {
+                    ended = Some(s);
+                }
+            }
+        }
+        if ended.is_none() {
+            if let Some(&seen) = last_seen.get(&device_id) {
+                if seen > 0 && now_ts - seen > AUDIT_OFFLINE_SECS {
+                    ended = Some(seen.max(started));
+                }
+            }
+        }
+        sessions.push((started, ended.unwrap_or(now_ts).max(started)));
+    }
+    // Transferred files: info.num is the client-reported count for
+    // the batch; fall back to the listed names, then to 1 record.
+    let mut files: Vec<(i64, i64)> = Vec::new();
+    let file_rows = sqlx::query(
+        "select received_at, info from audit_file where received_at >= ?",
+    )
+    .bind(since30)
+    .fetch_all(pool)
+    .await
+    .unwrap_or_default();
+    for r in &file_rows {
+        let ts = r.try_get::<i64, _>("received_at").unwrap_or(0);
+        let info: Value =
+            serde_json::from_str(&r.try_get::<String, _>("info").unwrap_or_default())
+                .unwrap_or(Value::Null);
+        let num = info.get("num").and_then(|x| x.as_i64()).unwrap_or(0);
+        let listed = info
+            .get("files")
+            .and_then(|f| f.as_array())
+            .map(|a| a.len() as i64)
+            .unwrap_or(0);
+        files.push((ts, if num > 0 { num } else if listed > 0 { listed } else { 1 }));
+    }
+    // Presence intervals for devices still in the device table.
+    let pres_rows = sqlx::query(
+        "select device_id, event, ts from device_presence order by device_id, ts, id",
+    )
+    .fetch_all(pool)
+    .await
+    .unwrap_or_default();
+    let mut by_device: HashMap<String, Vec<(i64, bool)>> = HashMap::new();
+    for r in &pres_rows {
+        let device_id = r.try_get::<String, _>("device_id").unwrap_or_default();
+        if !last_seen.contains_key(&device_id) {
+            continue;
+        }
+        let ts = r.try_get::<i64, _>("ts").unwrap_or(0);
+        let online = r.try_get::<String, _>("event").unwrap_or_default() == "online";
+        by_device.entry(device_id).or_default().push((ts, online));
+    }
+    let presence: Vec<(i64, Vec<(i64, i64)>)> = by_device
+        .into_iter()
+        .filter_map(|(device_id, events)| {
+            let first_seen = events.first().map(|e| e.0)?;
+            let seen = last_seen.get(&device_id).copied().unwrap_or(0);
+            let open_end = if seen > 0 {
+                (seen + DEVICE_ONLINE_WINDOW_SECS).min(now_ts)
+            } else {
+                now_ts
+            };
+            Some((first_seen, presence_intervals(&events, open_end)))
+        })
+        .collect();
+    compute_overview_stats(starts, now_ts, &sessions, &files, &presence)
+}
+
 async fn overview(Extension(st): Extension<Arc<ApiState>>, headers: HeaderMap) -> Response {
     let u = match resolve_user(&st, &headers).await {
         Some(u) => u,
@@ -3246,9 +3493,18 @@ async fn overview(Extension(st): Extension<Arc<ApiState>>, headers: HeaderMap) -
         .and_then(|r| r.try_get("c").ok())
         .unwrap_or(0);
     let peers = peer_count(&st.peer_db_path).await;
+    let stats: Vec<Value> = overview_stats(&st.pool, now())
+        .await
+        .iter()
+        .map(|s| {
+            json!({ "days": s.days, "conns": s.conns, "dur_sec": s.dur_sec,
+                    "files": s.files, "online_rate": s.online_rate })
+        })
+        .collect();
     jresp(
         StatusCode::OK,
-        json!({ "ok": true, "users": users, "devices": devices, "peers": peers }),
+        json!({ "ok": true, "users": users, "devices": devices, "peers": peers,
+                "stats": stats }),
     )
 }
 
@@ -10187,6 +10443,64 @@ pub fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn overview_stats_windows_and_open_session() {
+        // now = day30 12:00 in a synthetic epoch grid: starts are
+        // today/3/7/30-day local midnights, 86400 apart per day.
+        let day = 86_400_i64;
+        let today = 100 * day;
+        let now_ts = today + 12 * 3600;
+        let starts = [today, today - 2 * day, today - 6 * day, today - 29 * day];
+        let sessions = vec![
+            // Started yesterday 23:00, ended today 01:00: counts in
+            // 3/7/30, not today; duration splits 1h today, 2h in 3d.
+            (today - 3600, today + 3600),
+            // Still open, started today 11:00: counts today, 1h so far.
+            (today + 11 * 3600, now_ts),
+            // 10 days ago, 30 min: only in the 30-day row.
+            (today - 10 * day, today - 10 * day + 1800),
+        ];
+        let files = vec![(today + 60, 3), (today - day, 2), (today - 20 * day, 5)];
+        // One device known since before the window, online all of
+        // today so far and half of the last 3 days' elapsed time is
+        // not exact; assert today = 100% and 30d < 3d ordering via
+        // a second device first seen today, never online.
+        let presence = vec![
+            (today - 40 * day, vec![(today, now_ts)]),
+            (today, vec![]),
+        ];
+        let rows = compute_overview_stats(starts, now_ts, &sessions, &files, &presence);
+        assert_eq!(rows[0].conns, 1);
+        assert_eq!(rows[0].dur_sec, 3600 + 3600);
+        assert_eq!(rows[0].files, 3);
+        // Today: 12h online / (12h + 12h known) = 50%.
+        assert_eq!(rows[0].online_rate, Some(0.5));
+        assert_eq!(rows[1].conns, 2);
+        assert_eq!(rows[1].dur_sec, 7200 + 3600);
+        assert_eq!(rows[1].files, 5);
+        assert_eq!(rows[2].conns, 2);
+        assert_eq!(rows[3].conns, 3);
+        assert_eq!(rows[3].dur_sec, 7200 + 3600 + 1800);
+        assert_eq!(rows[3].files, 10);
+        // No data at all: zeros and no rate, never an error.
+        let empty = compute_overview_stats(starts, now_ts, &[], &[], &[]);
+        assert!(empty
+            .iter()
+            .all(|r| r.conns == 0 && r.dur_sec == 0 && r.files == 0 && r.online_rate.is_none()));
+    }
+
+    #[test]
+    fn presence_intervals_pairing() {
+        let events = vec![(100, true), (200, false), (300, true), (350, true)];
+        assert_eq!(
+            presence_intervals(&events, 500),
+            vec![(100, 200), (300, 500)]
+        );
+        // Offline without a preceding online is ignored.
+        assert_eq!(presence_intervals(&[(100, false)], 500), Vec::new());
+        assert_eq!(presence_intervals(&[], 500), Vec::new());
+    }
 
     #[test]
     fn totp_rfc4226_vectors_and_window() {

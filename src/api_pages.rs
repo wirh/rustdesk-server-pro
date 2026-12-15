@@ -432,7 +432,7 @@ const I18N={zh:{
 'lock.title':'被锁定 IP 与账号','lock.empty':'当前没有被锁定的 IP 或账号','lock.kind':'类型','lock.kind_ip':'IP','lock.kind_account':'账号','lock.key':'IP / 账号','lock.until':'到期时间','lock.level':'锁定级别','lock.unlock':'解除锁定','lock.admin_only':'权限不足！',
 'lset.title':'登录失败锁定','lset.note':'锁定顺序：优先锁定公网 IP；获取不到公网 IP 时（如来源为内网地址），才锁定账号。两类锁定可分别开启、分别设置时长。','lset.ip_title':'IP 锁定','lset.acct_title':'账号锁定','lset.priority':'● 优先','lset.fallback':'● 兜底','lset.view_locked':'查看被锁定 IP','lset.strategy':'锁定策略','lset.ip_first':'优先锁 IP（公网来源计 IP，内网来源计账号）','lset.both':'IP 与账号都计','lset.ip_en':'启用 IP 锁定','lset.ip_max':'IP 失败次数上限','lset.ip_secs':'IP 锁定时长（秒）','lset.acct_en':'启用账号锁定','lset.acct_max':'账号失败次数上限','lset.acct_secs':'账号锁定基础时长（秒，连续触发翻倍）','lset.window':'失败计数窗口（秒）','lset.retention':'操作日志保留天数（0 = 不自动清理）',
 'ov.users':'注册用户','ov.devices':'已绑定设备','ov.dev_online':'在线 {o} / 全部 {t}','ov.dev_online_unit':'在线 / 全部','ov.peers':'已注册终端（hbbs）',
-'ov.about':'说明','ov.about_text':'客户端在「设置 → 网络」填入本服务器地址，或直接使用「生成客户端」里预绑定配置的安装包，即可配合账号登录使用。设备在客户端登录账号后会通过心跳自动绑定到所属用户。',
+'ov.stats':'统计','ov.st_period':'时间','ov.st_today':'今天','ov.st_3d':'近 3 天','ov.st_7d':'近 7 天','ov.st_30d':'近 30 天','ov.st_conns':'连接次数','ov.st_dur':'连接时长','ov.st_files':'传输文件','ov.st_online':'在线率','ov.st_online_tip':'设备在线时长占已知时长的比例',
 'ov.load_fail':'概览加载失败，请刷新重试','ov.load_fail2':'概览加载失败：',
 'dev.title':'设备','dev.refresh':'刷新','dev.updated':'更新于 ',
 'dev.empty':'暂无设备。','dev.id':'设备 ID',
@@ -479,7 +479,7 @@ const I18N={zh:{
 'set.title':'服务器设置','set.host_label':'服务器公网地址（域名或 IP，不要带端口，生成客户端必填）',
 'set.host_ph':'如 rd.example.com 或 203.0.113.10',
 'set.api_label':'API 地址覆盖（可空，默认 http://公网地址:21114）','set.api_ph':'可空',
-'set.mirror_label':'GitHub 加速镜像（可空）',
+'set.mirror_label':'GitHub 加速镜像（可空，内置加速镜像）',
 'set.mirror_ph':'如 https://gh-proxy.com',
 'set.hide':'在客户端隐藏服务器/密钥设置（通过心跳下发）',
 'set.allowreg':'允许开放注册（任何人可自助注册账号）',
@@ -621,7 +621,7 @@ const I18N={zh:{
 'lock.title':'Locked IPs & Accounts','lock.empty':'No IPs or accounts are locked','lock.kind':'Type','lock.kind_ip':'IP','lock.kind_account':'Account','lock.key':'IP / Account','lock.until':'Locked Until','lock.level':'Level','lock.unlock':'Unlock','lock.admin_only':'Insufficient permissions!',
 'lset.title':'Login Failure Lockout','lset.note':'Order: lock the public IP first; only when no public IP is available (for example a private source address) is the account locked. Both kinds can be enabled and timed separately.','lset.ip_title':'IP Lockout','lset.acct_title':'Account Lockout','lset.priority':'● Priority','lset.fallback':'● Fallback','lset.view_locked':'View Locked IPs','lset.strategy':'Lockout strategy','lset.ip_first':'IP first (public sources count toward IP, private toward account)','lset.both':'Count both IP and account','lset.ip_en':'Enable IP lockout','lset.ip_max':'IP failure limit','lset.ip_secs':'IP lock duration (seconds)','lset.acct_en':'Enable account lockout','lset.acct_max':'Account failure limit','lset.acct_secs':'Account base lock duration (seconds, doubles on repeat)','lset.window':'Failure counting window (seconds)','lset.retention':'Operation log retention days (0 = never auto-clean)',
 'ov.users':'Registered users','ov.devices':'Bound devices','ov.dev_online':'Online {o} / {t} total','ov.dev_online_unit':'online / total','ov.peers':'Registered endpoints (hbbs)',
-'ov.about':'About','ov.about_text':'In the client, fill in this server address under Settings → Network, or use a pre-configured installer from Generate Client, then sign in with an account. Devices are bound to their owner automatically via heartbeat after signing in.',
+'ov.stats':'Statistics','ov.st_period':'Period','ov.st_today':'Today','ov.st_3d':'Last 3 days','ov.st_7d':'Last 7 days','ov.st_30d':'Last 30 days','ov.st_conns':'Connections','ov.st_dur':'Connection time','ov.st_files':'Files transferred','ov.st_online':'Online rate','ov.st_online_tip':'Device online time as a share of known time',
 'ov.load_fail':'Failed to load the overview. Refresh and retry.','ov.load_fail2':'Failed to load the overview: ',
 'dev.title':'Devices','dev.refresh':'Refresh','dev.updated':'Updated at ',
 'dev.empty':'No devices yet.',
@@ -669,7 +669,7 @@ const I18N={zh:{
 'set.title':'Server Settings','set.host_label':'Public server address (domain or IP, no port; required for generating clients)',
 'set.host_ph':'e.g. rd.example.com or 203.0.113.10',
 'set.api_label':'API URL override (optional; default http://<public address>:21114)','set.api_ph':'Optional',
-'set.mirror_label':'GitHub mirror (optional)',
+'set.mirror_label':'GitHub mirror (optional, built-in mirrors included)',
 'set.mirror_ph':'e.g. https://gh-proxy.com',
 'set.hide':'Hide server/key settings in clients (pushed via heartbeat)',
 'set.allowreg':'Allow open registration (anyone can self-register)',
@@ -2611,9 +2611,7 @@ var qrcode = function() {
 </div>
 <div class="err" id="ov-err"></div>
 <div class="card adminonly"><h2 data-i18n="link.title">链路诊断</h2><div id="link-body" data-i18n="app.loading">加载中…</div></div>
-<div class="card"><h2 data-i18n="ov.about">说明</h2>
-<p class="muted" data-i18n="ov.about_text">客户端在「设置 → 网络」填入本服务器地址，或直接使用「生成客户端」里预绑定配置的安装包，即可配合账号登录使用。设备在客户端登录账号后会通过心跳自动绑定到所属用户。</p>
-</div>
+<div class="card adminonly"><h2 data-i18n="ov.stats">统计</h2><div id="ov-stats" data-i18n="app.loading">加载中…</div></div>
 </section>
 
 <section id="s-devices">
@@ -2712,7 +2710,7 @@ var qrcode = function() {
 <input class="mono" id="set-host" placeholder="如 rd.example.com 或 203.0.113.10" data-i18n-ph="set.host_ph"></div>
 <div class="field-row set-row"><label for="set-api" data-i18n="set.api_label">API 地址覆盖（可空，默认 http://公网地址:21114）</label>
 <input class="mono" id="set-api" placeholder="可空" data-i18n-ph="set.api_ph"></div>
-<div class="field-row set-row"><label for="set-mirror" data-i18n="set.mirror_label">GitHub 加速镜像（可空）</label>
+<div class="field-row set-row"><label for="set-mirror" data-i18n="set.mirror_label">GitHub 加速镜像（可空，内置加速镜像）</label>
 <input class="mono" id="set-mirror" placeholder="如 https://gh-proxy.com" data-i18n-ph="set.mirror_ph"></div>
 <div class="set-item"><label class="switch-row"><input type="checkbox" id="set-hide"> <span data-i18n="set.hide">在客户端隐藏服务器/密钥设置（通过心跳下发）</span></label></div>
 <div class="set-item"><label class="switch-row"><input type="checkbox" id="set-allowreg"> <span data-i18n="set.allowreg">允许开放注册（任何人可自助注册账号）</span></label>
@@ -3459,7 +3457,19 @@ async function loadOverview(){
   if(!j.ok){ $('ov-err').textContent=t('ov.load_fail2')+(j.error||t('app.unknown_err')); return; }
   $('ov-err').textContent='';
   $('stat-users').textContent=j.users; $('stat-peers').textContent=j.peers; if(DEV_CACHE)renderDevStat(); else $('stat-devices').textContent=j.devices;
+  renderOvStats(j.stats||[]);
   loadLinkCheck();
+}
+function fmtDurLong(sec){
+  sec=Math.max(0,Math.round(sec||0));
+  if(sec>=86400)return Math.floor(sec/86400)+'d '+Math.floor(sec%86400/3600)+'h';
+  return fmtDur(sec);
+}
+function renderOvStats(stats){
+  const label={1:t('ov.st_today'),3:t('ov.st_3d'),7:t('ov.st_7d'),30:t('ov.st_30d')};
+  const head=[t('ov.st_period'),t('ov.st_conns'),t('ov.st_dur'),t('ov.st_files'),t('ov.st_online')];
+  $('ov-stats').innerHTML=tableOpen(t('ov.stats'),head,560,'','<colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>')+
+  stats.map(s=>'<tr><td>'+esc(label[s.days]||s.days)+'</td><td>'+s.conns+'</td><td>'+fmtDurLong(s.dur_sec)+'</td><td>'+s.files+'</td><td title="'+esc(t('ov.st_online_tip'))+'">'+(s.online_rate==null?'-':(s.online_rate*100).toFixed(1)+'%')+'</td></tr>').join('')+TABLE_CLOSE;
 }
 async function loadLinkCheck(){
   let j; try{ j=await api('/api/admin/link-check'); }catch(e){ return; }
