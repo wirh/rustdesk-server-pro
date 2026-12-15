@@ -3576,12 +3576,18 @@ async fn overview(Extension(st): Extension<Arc<ApiState>>, headers: HeaderMap) -
         .and_then(|r| r.try_get("c").ok())
         .unwrap_or(0);
     let peers = peer_count(&st.peer_db_path).await;
-    // Online endpoints: devices whose API heartbeat landed inside
-    // the same 300 s window the device list calls online.
-    let online_devices: i64 = sqlx::query(
-        "select count(distinct device_id) as c from devices where last_seen > ?",
+    // Registered relay nodes, and how many are online under the
+    // same agent-heartbeat window the relay list uses.
+    let relays: i64 = sqlx::query("select count(*) as c from relay_nodes")
+        .fetch_one(&st.pool)
+        .await
+        .ok()
+        .and_then(|r| r.try_get("c").ok())
+        .unwrap_or(0);
+    let relays_online: i64 = sqlx::query(
+        "select count(*) as c from relay_nodes where last_heartbeat > ?",
     )
-    .bind(now() - DEVICE_ONLINE_WINDOW_SECS)
+    .bind(now() - RELAY_ONLINE_THRESHOLD_SECS)
     .fetch_one(&st.pool)
     .await
     .ok()
@@ -3605,7 +3611,7 @@ async fn overview(Extension(st): Extension<Arc<ApiState>>, headers: HeaderMap) -
     jresp(
         StatusCode::OK,
         json!({ "ok": true, "users": users, "devices": devices, "peers": peers,
-                "online_devices": online_devices,
+                "relays": relays, "relays_online": relays_online,
                 "stats": stats, "stats_daily": stats_daily }),
     )
 }

@@ -97,6 +97,7 @@ tbody tr:hover td,tbody tr:hover th{background:var(--accent-soft)}
 .center{max-width:380px;margin:12vh auto}
 .row{display:flex;gap:16px;flex-wrap:wrap}.row .card{flex:1;min-width:240px}
 .stat{font-size:24px;font-weight:600;letter-spacing:-0.01em}
+.stat-sub{font-size:12px;color:var(--text-3);margin-top:2px}
 .stat-card{cursor:pointer}.stat-card:hover{background:var(--hover)}
 .stat-unit{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
 /* Overview statistics card per the AntD admin standard
@@ -488,7 +489,7 @@ const I18N={zh:{
 'log.act.login_ok':'登录成功','log.act.login_fail':'登录失败','log.act.logout':'退出','log.act.change_password':'修改密码','log.act.reset_password':'重置密码','log.act.create_user':'新建用户','log.act.delete_user':'删除用户','log.act.settings_save':'修改设置','log.act.gen_client':'生成客户端','log.act.delete_gen_client':'删除生成记录','log.act.delete_token':'删除 API key','log.act.delete_relay':'删除中继节点','log.act.unlock':'解除锁定','log.act.oplog_clear':'清空操作日志','log.act.device_bind':'绑定设备','log.act.device_unbind':'解绑设备',
 'lock.title':'被锁定 IP 与账号','lock.empty':'当前没有被锁定的 IP 或账号','lock.kind':'类型','lock.kind_ip':'IP','lock.kind_account':'账号','lock.key':'IP / 账号','lock.until':'到期时间','lock.level':'锁定级别','lock.unlock':'解除锁定','lock.admin_only':'权限不足！',
 'lset.title':'登录失败锁定','lset.note':'锁定顺序：优先锁定公网 IP；获取不到公网 IP 时（如来源为内网地址），才锁定账号。两类锁定可分别开启、分别设置时长。','lset.ip_title':'IP 锁定','lset.acct_title':'账号锁定','lset.priority':'● 优先','lset.fallback':'● 兜底','lset.view_locked':'查看被锁定 IP','lset.strategy':'锁定策略','lset.ip_first':'优先锁 IP（公网来源计 IP，内网来源计账号）','lset.both':'IP 与账号都计','lset.ip_en':'启用 IP 锁定','lset.ip_max':'IP 失败次数上限','lset.ip_secs':'IP 锁定时长（秒）','lset.acct_en':'启用账号锁定','lset.acct_max':'账号失败次数上限','lset.acct_secs':'账号锁定基础时长（秒，连续触发翻倍）','lset.window':'失败计数窗口（秒）','lset.retention':'操作日志保留天数（0 = 不自动清理）',
-'ov.users':'注册用户','ov.devices':'已绑定设备','ov.peers':'已注册终端（hbbs）','ov.online':'在线终端',
+'ov.users':'注册用户','ov.devices':'已绑定设备','ov.peers':'已注册终端（hbbs）','ov.relays':'已注册中继','ov.relays_online':'在线 {n}',
 'ov.stats':'统计','ov.st_today':'今天','ov.st_3d':'近 3 天','ov.st_7d':'近 7 天','ov.st_30d':'近 30 天','ov.st_conns':'连接次数','ov.st_dur':'连接时长','ov.st_files':'传输文件','ov.st_online':'在线率','ov.st_online_tip':'设备在线时长占已知时长的比例',
 'ov.load_fail':'概览加载失败，请刷新重试','ov.load_fail2':'概览加载失败：',
 'dev.title':'设备','dev.refresh':'刷新','dev.updated':'更新于 ',
@@ -677,7 +678,7 @@ const I18N={zh:{
 'log.act.login_ok':'Login OK','log.act.login_fail':'Login failed','log.act.logout':'Logout','log.act.change_password':'Change password','log.act.reset_password':'Reset password','log.act.create_user':'Create user','log.act.delete_user':'Delete user','log.act.settings_save':'Save settings','log.act.gen_client':'Generate client','log.act.delete_gen_client':'Delete generated client','log.act.delete_token':'Delete API key','log.act.delete_relay':'Delete relay node','log.act.unlock':'Unlock','log.act.oplog_clear':'Clear operation log','log.act.device_bind':'Bind device','log.act.device_unbind':'Unbind device',
 'lock.title':'Locked IPs & Accounts','lock.empty':'No IPs or accounts are locked','lock.kind':'Type','lock.kind_ip':'IP','lock.kind_account':'Account','lock.key':'IP / Account','lock.until':'Locked Until','lock.level':'Level','lock.unlock':'Unlock','lock.admin_only':'Insufficient permissions!',
 'lset.title':'Login Failure Lockout','lset.note':'Order: lock the public IP first; only when no public IP is available (for example a private source address) is the account locked. Both kinds can be enabled and timed separately.','lset.ip_title':'IP Lockout','lset.acct_title':'Account Lockout','lset.priority':'● Priority','lset.fallback':'● Fallback','lset.view_locked':'View Locked IPs','lset.strategy':'Lockout strategy','lset.ip_first':'IP first (public sources count toward IP, private toward account)','lset.both':'Count both IP and account','lset.ip_en':'Enable IP lockout','lset.ip_max':'IP failure limit','lset.ip_secs':'IP lock duration (seconds)','lset.acct_en':'Enable account lockout','lset.acct_max':'Account failure limit','lset.acct_secs':'Account base lock duration (seconds, doubles on repeat)','lset.window':'Failure counting window (seconds)','lset.retention':'Operation log retention days (0 = never auto-clean)',
-'ov.users':'Registered users','ov.devices':'Bound devices','ov.peers':'Registered endpoints (hbbs)','ov.online':'Online endpoints',
+'ov.users':'Registered users','ov.devices':'Bound devices','ov.peers':'Registered endpoints (hbbs)','ov.relays':'Registered relays','ov.relays_online':'{n} online',
 'ov.stats':'Statistics','ov.st_today':'Today','ov.st_3d':'Last 3 days','ov.st_7d':'Last 7 days','ov.st_30d':'Last 30 days','ov.st_conns':'Connections','ov.st_dur':'Connection time','ov.st_files':'Files transferred','ov.st_online':'Online rate','ov.st_online_tip':'Device online time as a share of known time',
 'ov.load_fail':'Failed to load the overview. Refresh and retry.','ov.load_fail2':'Failed to load the overview: ',
 'dev.title':'Devices','dev.refresh':'Refresh','dev.updated':'Updated at ',
@@ -2664,7 +2665,7 @@ var qrcode = function() {
 <div class="row adminonly">
 <div class="card stat-card" id="stat-card-users" role="button" tabindex="0"><div class="stat-ic ic-green"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.2" r="2.7"/><path d="M2.9 13.6c.6-2.8 2.7-4.3 5.1-4.3s4.5 1.5 5.1 4.3"/></svg></div><div class="muted" data-i18n="ov.users">注册用户</div><div class="stat" id="stat-users">-</div></div>
 <div class="card stat-card" id="stat-card-devices" role="button" tabindex="0"><div class="stat-ic ic-blue"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="9" rx="1.2"/><path d="M6 13.8h4M8 11.5v2.3"/></svg></div><div class="muted" data-i18n="ov.devices">已绑定设备</div><div class="stat" id="stat-devices">-</div></div>
-<div class="card stat-card" id="stat-card-online" role="button" tabindex="0"><div class="stat-ic ic-green"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 8h3l1.7-3.6 2.6 7.2 1.7-3.6h3.4"/></svg></div><div class="muted" data-i18n="ov.online">在线终端</div><div class="stat" id="stat-online">-</div></div>
+<div class="card stat-card" id="stat-card-relays" role="button" tabindex="0"><div class="stat-ic ic-green"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><circle cx="2.6" cy="3" r="1.6"/><circle cx="13.4" cy="3" r="1.6"/><circle cx="8" cy="13.6" r="1.6"/><path d="M3.8 4.1 6.4 6.4M12.2 4.1 9.6 6.4M8 10.2v1.8"/></svg></div><div class="muted" data-i18n="ov.relays">已注册中继</div><div class="stat" id="stat-relays">-</div><div class="stat-sub" id="stat-relays-online"></div></div>
 <div class="card stat-card" id="stat-card-peers" role="button" tabindex="0"><div class="stat-ic ic-orange"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="1.8" width="11" height="4.8" rx="1.2"/><rect x="2.5" y="9.4" width="11" height="4.8" rx="1.2"/><path d="M4.85 4.2h.1M4.85 11.8h.1"/></svg></div><div class="muted" data-i18n="ov.peers">已注册终端（hbbs）</div><div class="stat" id="stat-peers">-</div></div>
 </div>
 <div class="err" id="ov-err"></div>
@@ -3012,9 +3013,7 @@ function devIsOnline(d,now){return (now-d.last_seen)<300;}
 function renderDevStat(){
   if(!ME||!ME.is_admin||!DEV_CACHE)return;
   const devs=DEV_CACHE.devices||[];
-  const online=devs.filter(d=>devIsOnline(d,DEV_CACHE.now)).length;
   $('stat-devices').textContent=devs.length;
-  $('stat-online').textContent=online;
 }
 function renderDevices(){
   const j=DEV_CACHE; if(!j)return;
@@ -3515,7 +3514,7 @@ async function loadOverview(){
   let j; try{ j=await api('/api/admin/overview'); }catch(e){ if(e.message!=='unauth')$('ov-err').textContent=t('ov.load_fail'); return; }
   if(!j.ok){ $('ov-err').textContent=t('ov.load_fail2')+(j.error||t('app.unknown_err')); return; }
   $('ov-err').textContent='';
-  $('stat-users').textContent=j.users; $('stat-peers').textContent=j.peers; $('stat-online').textContent=j.online_devices; if(DEV_CACHE)renderDevStat(); else $('stat-devices').textContent=j.devices;
+  $('stat-users').textContent=j.users; $('stat-peers').textContent=j.peers; $('stat-relays').textContent=j.relays; $('stat-relays-online').textContent=t('ov.relays_online').replace('{n}',j.relays_online); if(DEV_CACHE)renderDevStat(); else $('stat-devices').textContent=j.devices;
   renderOvStats(j.stats||[],j.stats_daily||[]);
   loadLinkCheck();
 }
@@ -3644,7 +3643,7 @@ async function loadDevices(){
 function goSection(s){if(location.hash==='#/'+s)routeFromHash();else location.hash='#/'+s;}
 $('stat-card-users').onclick=()=>goSection('users');
 $('stat-card-devices').onclick=()=>{DEV_FILTER='online';document.querySelectorAll('[data-devfilter]').forEach(x=>x.classList.toggle('active',x.dataset.devfilter==='online'));goSection('devices');};
-$('stat-card-online').onclick=()=>{DEV_FILTER='online';document.querySelectorAll('[data-devfilter]').forEach(x=>x.classList.toggle('active',x.dataset.devfilter==='online'));goSection('devices');};
+$('stat-card-relays').onclick=()=>goSection('relays');
 $('stat-card-peers').onclick=()=>goSection('logs');
 document.querySelectorAll('.stat-card').forEach(c=>c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click();}}));
 let AUDIT_PAGE=1;
