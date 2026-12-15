@@ -155,7 +155,6 @@ docker run -d --name rustdesk-pro \
 
 ```bash
 git submodule update --init --recursive
-python3 scripts/patch_hbb_common_proto.py
 cargo build --release
 ```
 

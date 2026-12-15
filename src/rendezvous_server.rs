@@ -47,6 +47,7 @@ use std::{
 #[derive(Clone, Debug)]
 enum Data {
     Msg(Box<RendezvousMessage>, SocketAddr),
+    Ice(Box<RendezvousMessage>, SocketAddr, Arc<tokio::sync::OwnedSemaphorePermit>),
     RelayServers0(String),
     RelayServers(RelayServers),
 }
@@ -72,9 +73,142 @@ struct Sink {
 
 struct ParkedSink {
     conn_id: u64,
-    punch_replied: bool,
-    sink: Arc<Mutex<Sink>>,
+    outbound: mpsc::Sender<RendezvousMessage>,
+    ice: Option<IceAttempt>,
+    writer: tokio::task::JoinHandle<()>,
 }
+impl Drop for ParkedSink {
+    fn drop(&mut self) {
+        self.writer.abort();
+    }
+}
+
+const PARKED_QUEUE_SIZE: usize = 8;
+const PARKED_WRITE_TIMEOUT_MS: u64 = 3000;
+const MAX_WEBRTC_SDP_BYTES: usize = 32 * 1024;
+
+const ICE_TTL: Duration = Duration::from_secs(25);
+const ICE_PER_SECOND: usize = 32;
+const ICE_PER_DIRECTION: usize = 128;
+const MAX_ICE_BYTES: usize = 8192;
+static ICE_UDP_BUDGET: Lazy<Arc<tokio::sync::Semaphore>> =
+    Lazy::new(|| Arc::new(tokio::sync::Semaphore::new(128)));
+
+struct IceBudget {
+    window: Instant,
+    used_this_second: usize,
+    used_total: usize,
+}
+
+impl IceBudget {
+    fn new() -> Self {
+        Self {
+            window: Instant::now(),
+            used_this_second: 0,
+            used_total: 0,
+        }
+    }
+
+    fn take(&mut self, now: Instant) -> bool {
+        if now.duration_since(self.window) >= Duration::from_secs(1) {
+            self.window = now;
+            self.used_this_second = 0;
+        }
+        if self.used_this_second >= ICE_PER_SECOND || self.used_total >= ICE_PER_DIRECTION {
+            return false;
+        }
+        self.used_this_second += 1;
+        self.used_total += 1;
+        true
+    }
+}
+
+struct IceAttempt {
+    peer: String,
+    peer_addr: SocketAddr,
+    fingerprint: String,
+    return_key: Bytes,
+    started: Instant,
+    outbound: IceBudget,
+    inbound: IceBudget,
+}
+
+impl IceAttempt {
+    fn new(peer: String, peer_addr: SocketAddr, fingerprint: String, return_key: Bytes) -> Self {
+        Self {
+            peer,
+            peer_addr: try_into_v4(peer_addr),
+            fingerprint,
+            return_key,
+            started: Instant::now(),
+            outbound: IceBudget::new(),
+            inbound: IceBudget::new(),
+        }
+    }
+
+    fn current(&self, now: Instant, fingerprint: &str) -> bool {
+        now.duration_since(self.started) < ICE_TTL && self.fingerprint == fingerprint
+    }
+}
+
+// Stock 1.5.5 carries the offer fingerprint as the wire session_key.
+// Accept a SHA-256 fingerprint from the SDP session or application media,
+// not arbitrary session strings. Reject conflicting attributes.
+fn offer_fingerprint(offer: &str) -> Option<String> {
+    if offer.len() > MAX_WEBRTC_SDP_BYTES {
+        return None;
+    }
+    let json: serde_json::Value =
+        serde_json::from_slice(&base64::decode(offer.strip_prefix("webrtc://")?).ok()?).ok()?;
+    if json.get("type")?.as_str()? != "offer" {
+        return None;
+    }
+    let mut relevant = true;
+    let mut found = None;
+    for line in json.get("sdp")?.as_str()?.lines() {
+        if let Some(media) = line.strip_prefix("m=") {
+            relevant = media.split_ascii_whitespace().next() == Some("application");
+        }
+        if let Some(fp) = line.strip_prefix("a=fingerprint:").filter(|_| relevant) {
+            let hex = fp.strip_prefix("sha-256 ")?;
+            if hex.split(':').count() != 32
+                || !hex.split(':').all(|x| x.len() == 2 && x.bytes().all(|b| b.is_ascii_hexdigit()))
+                || found.is_some_and(|other| other != fp)
+            {
+                return None;
+            }
+            found = Some(fp);
+        }
+    }
+    found.map(str::to_owned)
+}
+
+// Guard the integer arithmetic in the pinned AddrMangle before decoding
+// network-supplied return routes. The caller also checks the exact echo.
+fn decode_ice_return(bytes: &[u8]) -> Option<SocketAddr> {
+    if bytes.is_empty() || bytes.len() > 18 || bytes.len() == 17 {
+        return None;
+    }
+    if bytes.len() <= 16 {
+        let mut padded = [0u8; 16];
+        padded[..bytes.len()].copy_from_slice(bytes);
+        let n = u128::from_le_bytes(padded);
+        let stamp = (n >> 17) & u32::MAX as u128;
+        (n >> 49).checked_sub(stamp)?;
+        (n & 0xff_ffff).checked_sub(stamp & 0xffff)?;
+    }
+    let addr = try_into_v4(AddrMangle::decode(bytes));
+    (addr.port() != 0).then_some(addr)
+}
+
+fn bounded_sdp(sdp: String, enabled: bool) -> String {
+    if enabled && sdp.len() <= MAX_WEBRTC_SDP_BYTES {
+        sdp
+    } else {
+        String::new()
+    }
+}
+
 type Sender = mpsc::UnboundedSender<Data>;
 type Receiver = mpsc::UnboundedReceiver<Data>;
 static ROTATION_RELAY_SERVER: AtomicUsize = AtomicUsize::new(0);
@@ -107,6 +241,7 @@ fn webrtc_fast_race_enabled() -> bool {
         )
     })
 }
+
 const MAX_RELAY_UUID_LEN: usize = 128;
 
 // The peer sends this uuid to whatever relay_server names, so keep control bytes out of it.
@@ -391,6 +526,7 @@ impl RendezvousServer {
                 Some(data) = rx.recv() => {
                     match data {
                         Data::Msg(msg, addr) => { allow_err!(socket.send(msg.as_ref(), addr).await); }
+                        Data::Ice(msg, addr, _permit) => { allow_err!(socket.send(msg.as_ref(), addr).await); }
                         Data::RelayServers0(rs) => { self.parse_relay_servers(&rs); }
                         Data::RelayServers(rs) => { self.relay_servers = Arc::new(rs); }
                     }
@@ -659,23 +795,19 @@ impl RendezvousServer {
         addr: SocketAddr,
         key: &str,
         ws: bool,
+        conn_id: u64,
+        encrypted: bool,
+        candidates: &mut IceBudget,
     ) -> bool {
         if let Ok(msg_in) = RendezvousMessage::parse_from_bytes(bytes) {
             match msg_in.union {
-                Some(rendezvous_message::Union::PunchHoleRequest(ph)) => {
+                Some(rendezvous_message::Union::PunchHoleRequest(mut ph)) => {
                     // there maybe several attempt, so sink can be none
-                    let addr_k = try_into_v4(addr);
                     if let Some(s) = sink.take() {
-                        self.tcp_punch.lock().await.insert(
-                            addr_k,
-                            ParkedSink {
-                                conn_id: s.conn_id,
-                                punch_replied: false,
-                                sink: Arc::new(Mutex::new(s)),
-                            },
-                        );
-                    } else if let Some(entry) = self.tcp_punch.lock().await.get_mut(&addr_k) {
-                        entry.punch_replied = false;
+                        self.park_sink(addr, s).await;
+                    }
+                    if !encrypted || offer_fingerprint(&ph.webrtc_sdp_offer).is_none() {
+                        ph.webrtc_sdp_offer.clear();
                     }
                     allow_err!(self.handle_tcp_punch_hole_request(addr, ph, key, ws).await);
                     return true;
@@ -689,16 +821,11 @@ impl RendezvousServer {
                         return false;
                     }
                     // there maybe several attempt, so sink can be none
-                    let addr_k = try_into_v4(addr);
                     if let Some(s) = sink.take() {
-                        self.tcp_punch.lock().await.insert(
-                            addr_k,
-                            ParkedSink {
-                                conn_id: s.conn_id,
-                                punch_replied: false,
-                                sink: Arc::new(Mutex::new(s)),
-                            },
-                        );
+                        self.park_sink(addr, s).await;
+                    }
+                    if let Some(entry) = self.tcp_punch.lock().await.get_mut(&try_into_v4(addr)) {
+                        entry.ice = None;
                     }
                     // Must-login: refuse relay requests from unlogged-in
                     // controllers. The peer honors a forwarded
@@ -719,7 +846,7 @@ impl RendezvousServer {
                             refuse_reason: Self::MUST_LOGIN_REJECT.to_owned(),
                             ..Default::default()
                         });
-                        allow_err!(self.send_to_tcp_sync(msg_out, addr).await);
+                        self.send_to_tcp(msg_out, addr).await;
                         return true;
                     }
                     // The relay this session will use, recorded against
@@ -759,7 +886,13 @@ impl RendezvousServer {
                         return false;
                     }
                     let addr_b = AddrMangle::decode(&rr.socket_addr);
+                    let allow_sdp = encrypted && self.tcp_punch.lock().await
+                        .get(&try_into_v4(addr_b)).and_then(|entry| entry.ice.as_ref())
+                        .is_some_and(|route| route.started.elapsed() < ICE_TTL
+                            && route.peer_addr.ip() == try_into_v4(addr).ip()
+                            && route.return_key == rr.socket_addr);
                     rr.socket_addr = Default::default();
+                    rr.webrtc_sdp_answer = bounded_sdp(rr.webrtc_sdp_answer, allow_sdp);
                     // The relay this session actually used, recorded
                     // against both peers. rr.id is the controlled peer
                     // (B); the controller (A) is identified by its
@@ -788,47 +921,17 @@ impl RendezvousServer {
                         let peer_a = self.pm.get_id_by_ip(addr_b.ip()).await;
                         Self::record_last_relay(&peer_b, peer_a.as_deref(), &relay_used).await;
                     }
-                    allow_err!(self.send_to_tcp_sync(msg_out, addr_b).await);
+                    self.send_to_tcp(msg_out, addr_b).await;
                 }
                 Some(rendezvous_message::Union::PunchHoleSent(phs)) => {
                     allow_err!(self.handle_hole_sent(phs, addr, false).await);
                 }
                 Some(rendezvous_message::Union::IceCandidate(ice)) => {
-                    if !ice.session_key.is_empty()
-                        && !ice.candidate.is_empty()
-                        && ice.session_key.len() <= 256
-                        && ice.candidate.len() <= 8192
-                    {
-                        if !ice.id.is_empty() {
-                            // Controller A -> Controlled Peer B (downlink via registered UDP mediator channel)
-                            if let Some(peer) = self.pm.get_in_memory(&ice.id).await {
-                                let (elapsed, peer_addr) = {
-                                    let r = peer.read().await;
-                                    (r.last_reg_time.elapsed().as_millis() as i64, r.socket_addr)
-                                };
-                                if elapsed < REG_TIMEOUT && peer_addr.port() > 0 {
-                                    let mut msg_out = RendezvousMessage::new();
-                                    msg_out.set_ice_candidate(IceCandidate {
-                                        session_key: ice.session_key,
-                                        candidate: ice.candidate,
-                                        ..Default::default()
-                                    });
-                                    self.tx.send(Data::Msg(msg_out.into(), peer_addr)).ok();
-                                }
-                            }
-                        } else if !ice.socket_addr.is_empty() {
-                            // Controlled Peer B -> Controller A (downlink via parked encrypted TCP punch socket)
-                            let addr_a = AddrMangle::decode(&ice.socket_addr);
-                            if addr_a.port() > 0 {
-                                let mut msg_out = RendezvousMessage::new();
-                                msg_out.set_ice_candidate(IceCandidate {
-                                    session_key: ice.session_key,
-                                    candidate: ice.candidate,
-                                    ..Default::default()
-                                });
-                                self.send_to_tcp_keep(msg_out, addr_a, false).await;
-                            }
-                        }
+                    if !encrypted {
+                        return false;
+                    }
+                    if candidates.take(Instant::now()) {
+                        self.forward_ice(ice, addr, conn_id).await;
                     }
                     return true;
                 }
@@ -954,6 +1057,11 @@ impl RendezvousServer {
             &addr_a,
             &addr
         );
+        let allow_sdp = self.tcp_punch.lock().await.get(&try_into_v4(addr_a))
+            .and_then(|entry| entry.ice.as_ref())
+            .is_some_and(|route| route.started.elapsed() < ICE_TTL
+                && route.peer == phs.id && route.peer_addr.ip() == try_into_v4(addr).ip()
+                && route.return_key == phs.socket_addr);
         let mut msg_out = RendezvousMessage::new();
         let mut p = PunchHoleResponse {
             socket_addr: AddrMangle::encode(addr).into(),
@@ -962,14 +1070,15 @@ impl RendezvousServer {
             is_udp,
             upnp_port: phs.upnp_port,
             socket_addr_v6: phs.socket_addr_v6,
-            webrtc_sdp_answer: phs.webrtc_sdp_answer,
+            webrtc_sdp_answer: bounded_sdp(phs.webrtc_sdp_answer, allow_sdp),
             ..Default::default()
         };
         if let Ok(t) = phs.nat_type.enum_value() {
             p.set_nat_type(t);
         }
         msg_out.set_punch_hole_response(p);
-        self.send_to_tcp_keep(msg_out, addr_a, true).await;
+        // Do not suppress a later TCP response when UDP arrives first.
+        self.send_to_tcp(msg_out, addr_a).await;
         Ok(())
     }
 
@@ -1245,9 +1354,8 @@ impl RendezvousServer {
             let peer_is_lan = self.is_lan(peer_addr);
             let is_lan = self.is_lan(addr);
             let mut relay_server = self.get_relay_server(addr.ip(), peer_addr.ip());
-            let cross_af = try_into_v4(addr).is_ipv6() != try_into_v4(peer_addr).is_ipv6();
-            let fast_webrtc_race = webrtc_fast_race_enabled() && !ph.webrtc_sdp_offer.is_empty();
-            if ALWAYS_USE_RELAY.load(Ordering::SeqCst) || (peer_is_lan ^ is_lan) || cross_af || fast_webrtc_race {
+            let relay_required = ALWAYS_USE_RELAY.load(Ordering::SeqCst) || (peer_is_lan ^ is_lan);
+            if relay_required {
                 if peer_is_lan {
                     // https://github.com/rustdesk/rustdesk-server/issues/24
                     relay_server = self.inner.local_ip.clone()
@@ -1277,6 +1385,12 @@ impl RendezvousServer {
                     ..Default::default()
                 });
             } else {
+                let offer = bounded_sdp(ph.webrtc_sdp_offer, !relay_required && !ph.force_relay);
+                // An opt-in legacy IPv4 relay race does not change the ICE policy.
+                // Keep the live offer and accept the corresponding encrypted answer.
+                if !offer.is_empty() && webrtc_fast_race_enabled() {
+                    ph.nat_type = NatType::SYMMETRIC.into();
+                }
                 log::debug!(
                     "Punch hole {:?} {:?} request from {:?} (udp_port={}, v6_len={}, webrtc={})",
                     id,
@@ -1284,7 +1398,7 @@ impl RendezvousServer {
                     addr,
                     ph.udp_port,
                     ph.socket_addr_v6.len(),
-                    !ph.webrtc_sdp_offer.is_empty()
+                    !offer.is_empty()
                 );
                 msg_out.set_punch_hole(PunchHole {
                     socket_addr,
@@ -1294,7 +1408,7 @@ impl RendezvousServer {
                     force_relay: ph.force_relay,
                     upnp_port: ph.upnp_port,
                     socket_addr_v6: ph.socket_addr_v6,
-                    webrtc_sdp_offer: ph.webrtc_sdp_offer,
+                    webrtc_sdp_offer: offer,
                     ..Default::default()
                 });
             }
@@ -1338,85 +1452,138 @@ impl RendezvousServer {
         Ok(())
     }
 
-    #[inline]
-    async fn send_to_tcp(&mut self, msg: RendezvousMessage, addr: SocketAddr) {
-        self.send_to_tcp_keep(msg, addr, false).await;
+    async fn park_sink(&self, addr: SocketAddr, mut sink: Sink) {
+        let addr = try_into_v4(addr);
+        let conn_id = sink.conn_id;
+        let (outbound, mut incoming) = mpsc::channel(PARKED_QUEUE_SIZE);
+        let parked = Arc::downgrade(&self.tcp_punch);
+        let mut map = self.tcp_punch.lock().await;
+        let writer = tokio::spawn(async move {
+            while let Some(msg) = incoming.recv().await {
+                if !matches!(
+                    timeout(PARKED_WRITE_TIMEOUT_MS, Self::write_sink(&mut sink, msg)).await,
+                    Ok(Ok(()))
+                ) {
+                    break;
+                }
+            }
+            if let Some(parked) = parked.upgrade() {
+                let mut map = parked.lock().await;
+                if map.get(&addr).map(|entry| entry.conn_id) == Some(conn_id) {
+                    map.remove(&addr);
+                }
+            }
+        });
+        map.insert(
+            addr,
+            ParkedSink {
+                conn_id,
+                outbound,
+                ice: None,
+                writer,
+            },
+        );
     }
 
-    #[inline]
-    async fn send_to_tcp_keep(
-        &mut self,
-        msg: RendezvousMessage,
+    async fn send_to_tcp(&self, msg: RendezvousMessage, addr: SocketAddr) {
+        let addr = try_into_v4(addr);
+        let mut map = self.tcp_punch.lock().await;
+        Self::enqueue_parked(&mut map, addr, msg);
+    }
+
+    fn try_enqueue_ice(outbound: &mpsc::Sender<RendezvousMessage>, msg: RendezvousMessage) -> bool {
+        outbound.capacity() > 1 && outbound.try_send(msg).is_ok()
+    }
+
+    fn enqueue_parked(
+        map: &mut HashMap<SocketAddr, ParkedSink>,
         addr: SocketAddr,
-        dedupe_punch_reply: bool,
+        msg: RendezvousMessage,
     ) {
-        let sink_arc = {
-            let mut map = self.tcp_punch.lock().await;
-            if let Some(entry) = map.get_mut(&try_into_v4(addr)) {
-                if dedupe_punch_reply {
-                    if entry.punch_replied {
-                        return;
-                    }
-                    entry.punch_replied = true;
-                }
-                Some(entry.sink.clone())
-            } else {
-                None
-            }
-        };
-        if let Some(sink_arc) = sink_arc {
-            tokio::spawn(async move {
-                let mut guard = sink_arc.lock().await;
-                Self::send_to_sink_ref(&mut guard, msg).await;
-            });
+        if map.get(&addr).is_some_and(|entry| entry.outbound.try_send(msg).is_err()) {
+            map.remove(&addr);
         }
     }
 
-    #[inline]
-    async fn send_to_sink_ref(sink: &mut Sink, msg: RendezvousMessage) {
-        if let Ok(mut bytes) = msg.write_to_bytes() {
-            if let Some(enc) = sink.key.lock().await.as_mut() {
-                bytes = enc.enc(&bytes);
-            }
-            match &mut sink.tx {
-                SinkType::TcpStream(s) => {
-                    if let Ok(res) = timeout(3000, s.send(Bytes::from(bytes))).await {
-                        allow_err!(res);
-                    }
-                }
-                SinkType::Ws(ws) => {
-                    if let Ok(res) =
-                        timeout(3000, ws.send(tungstenite::Message::Binary(Bytes::from(bytes)))).await
-                    {
-                        allow_err!(res);
-                    }
-                }
-            }
+    async fn write_sink(sink: &mut Sink, msg: RendezvousMessage) -> ResultType<()> {
+        let mut bytes = msg.write_to_bytes()?;
+        if let Some(enc) = sink.key.lock().await.as_mut() {
+            bytes = enc.enc(&bytes);
         }
-    }
-
-    #[inline]
-    async fn send_to_sink(sink: &mut Option<Sink>, msg: RendezvousMessage) {
-        if let Some(sink) = sink.as_mut() {
-            Self::send_to_sink_ref(sink, msg).await;
-        }
-    }
-
-    #[inline]
-    async fn send_to_tcp_sync(
-        &mut self,
-        msg: RendezvousMessage,
-        addr: SocketAddr,
-    ) -> ResultType<()> {
-        let sink_arc = {
-            let map = self.tcp_punch.lock().await;
-            map.get(&try_into_v4(addr)).map(|e| e.sink.clone())
-        };
-        if let Some(sink_arc) = sink_arc {
-            let mut guard = sink_arc.lock().await;
-            Self::send_to_sink_ref(&mut guard, msg).await;
+        match &mut sink.tx {
+            SinkType::TcpStream(s) => s.send(Bytes::from(bytes)).await?,
+            SinkType::Ws(ws) => ws.send(tungstenite::Message::Binary(Bytes::from(bytes))).await?,
         }
         Ok(())
+    }
+
+    async fn send_to_sink(sink: &mut Option<Sink>, msg: RendezvousMessage) {
+        if let Some(sink) = sink.as_mut() {
+            if let Ok(result) = timeout(PARKED_WRITE_TIMEOUT_MS, Self::write_sink(sink, msg)).await {
+                allow_err!(result);
+            }
+        }
+    }
+
+    async fn forward_ice(&self, ice: IceCandidate, sender: SocketAddr, conn_id: u64) {
+        if ice.candidate.is_empty() || ice.candidate.len() > MAX_ICE_BYTES
+            || ice.session_key.is_empty() || ice.session_key.len() > 128
+            || ice.socket_addr.len() > 18
+        {
+            return;
+        }
+        let now = Instant::now();
+        let sender = try_into_v4(sender);
+        let is_forward = !ice.id.is_empty() && ice.socket_addr.is_empty();
+        let target = if is_forward {
+            sender
+        } else if ice.id.is_empty() && !ice.socket_addr.is_empty() {
+            let Some(addr) = decode_ice_return(&ice.socket_addr) else { return };
+            addr
+        } else {
+            return;
+        };
+        let mut map = self.tcp_punch.lock().await;
+        let Some(entry) = map.get_mut(&target) else { return };
+        if is_forward && entry.conn_id != conn_id {
+            return;
+        }
+        let Some(route) = entry.ice.as_mut() else { return };
+        if !route.current(now, &ice.session_key) {
+            return;
+        }
+        let mut msg = RendezvousMessage::new();
+        // Use only server-stored routing; do not forward client-supplied addressing.
+        let peer_addr = route.peer_addr;
+        if is_forward {
+            if route.peer != ice.id || !route.outbound.take(now) {
+                return;
+            }
+            let Ok(permit) = ICE_UDP_BUDGET.clone().try_acquire_owned() else { return };
+            msg.set_ice_candidate(IceCandidate {
+                session_key: ice.session_key,
+                candidate: ice.candidate,
+                ..Default::default()
+            });
+            let _ = self.tx.send(Data::Ice(msg.into(), peer_addr, Arc::new(permit)));
+        } else {
+            // The stock answerer reconnects on a separate encrypted TCP socket,
+            // so source port cannot be pinned. The expected peer IP and offer
+            // fingerprint bind it to the attempt, not to a cryptographic device ID.
+            if sender.ip() != peer_addr.ip() || ice.socket_addr != route.return_key
+                || !route.inbound.take(now)
+            {
+                return;
+            }
+            msg.set_ice_candidate(IceCandidate {
+                session_key: ice.session_key,
+                candidate: ice.candidate,
+                ..Default::default()
+            });
+            // Keep the last writer slot for the answer or another control message.
+            // A congested best-effort ICE update must not abort the signaling sink.
+            Self::try_enqueue_ice(&entry.outbound, msg);
+        }
     }
 
     #[inline]
@@ -1427,11 +1594,29 @@ impl RendezvousServer {
         key: &str,
         ws: bool,
     ) -> ResultType<()> {
-        let (msg, to_addr) = self.handle_punch_hole_request(addr, ph, key, ws).await?;
+        let peer = ph.id.clone();
+        let (mut msg, to_addr) = self.handle_punch_hole_request(addr, ph, key, ws).await?;
+        if let Some(entry) = self.tcp_punch.lock().await.get_mut(&try_into_v4(addr)) {
+            match to_addr.zip(offer_fingerprint(&msg.punch_hole().webrtc_sdp_offer)) {
+                Some((peer_addr, fingerprint)) => {
+                    // Retries of the same offer must not refresh age or quota.
+                    let same = entry.ice.as_ref().is_some_and(|route|
+                        route.peer == peer && route.peer_addr == try_into_v4(peer_addr)
+                        && route.fingerprint == fingerprint);
+                    let return_key = msg.punch_hole().socket_addr.clone();
+                    if !same {
+                        entry.ice = Some(IceAttempt::new(peer, peer_addr, fingerprint, return_key));
+                    } else if let Some(route) = &mut entry.ice {
+                        msg.mut_punch_hole().socket_addr = route.return_key.clone();
+                    }
+                }
+                None => entry.ice = None,
+            }
+        }
         if let Some(addr) = to_addr {
             self.tx.send(Data::Msg(msg.into(), addr))?;
         } else {
-            self.send_to_tcp_sync(msg, addr).await?;
+            self.send_to_tcp(msg, addr).await;
         }
         Ok(())
     }
@@ -1738,6 +1923,7 @@ impl RendezvousServer {
     ) -> ResultType<()> {
         let conn_id = NEXT_CONN_ID.fetch_add(1, Ordering::Relaxed);
         let mut sink;
+        let mut candidates = IceBudget::new();
         if ws {
             use tokio_tungstenite::tungstenite::handshake::server::{Request, Response};
             let callback = |req: &Request, response: Response| {
@@ -1780,7 +1966,7 @@ impl RendezvousServer {
             });
             while let Ok(Some(Ok(msg))) = timeout(30_000, b.next()).await {
                 if let tungstenite::Message::Binary(bytes) = msg {
-                    if !self.handle_tcp(&bytes, &mut sink, addr, key, ws).await {
+                    if !self.handle_tcp(&bytes, &mut sink, addr, key, ws, conn_id, false, &mut candidates).await {
                         break;
                     }
                 }
@@ -1812,7 +1998,7 @@ impl RendezvousServer {
                 Self::send_to_sink(&mut sink, RendezvousMessage::new()).await;
             }
             while let Ok(Some(Ok(mut bytes))) = timeout(30_000, b.next()).await {
-                {
+                let encrypted = {
                     let mut enc_lock = enc.lock().await;
                     if let Some(enc) = enc_lock.as_mut() {
                         if enc.dec(&mut bytes).is_err() {
@@ -1820,8 +2006,9 @@ impl RendezvousServer {
                             break;
                         }
                     }
-                }
-                if !self.handle_tcp(&bytes, &mut sink, addr, key, ws).await {
+                    enc_lock.is_some()
+                };
+                if !self.handle_tcp(&bytes, &mut sink, addr, key, ws, conn_id, encrypted, &mut candidates).await {
                     break;
                 }
             }
@@ -2120,6 +2307,98 @@ mod tests {
             true,
             &Some("111222333".to_owned())
         ));
+    }
+
+    #[test]
+    fn sdp_limit_is_in_bytes_and_disabled_routes_omit_it() {
+        let limit = "x".repeat(MAX_WEBRTC_SDP_BYTES);
+        assert_eq!(bounded_sdp(limit.clone(), true), limit);
+        assert!(bounded_sdp("é".repeat(MAX_WEBRTC_SDP_BYTES / 2 + 1), true).is_empty());
+        assert!(bounded_sdp("offer".to_owned(), false).is_empty());
+    }
+
+    #[hbb_common::tokio::test]
+    async fn parked_queue_keeps_both_transport_responses_in_order() {
+        let addr = SocketAddr::from(([127, 0, 0, 1], 21116));
+        let (outbound, mut incoming) = mpsc::channel(PARKED_QUEUE_SIZE);
+        let parked = ParkedSink {
+            conn_id: 1,
+            outbound,
+            ice: None,
+            writer: tokio::spawn(std::future::pending::<()>()),
+        };
+        let mut map = HashMap::from([(addr, parked)]);
+        for is_udp in [true, false] {
+            let mut msg = RendezvousMessage::new();
+            msg.set_punch_hole_response(PunchHoleResponse {
+                is_udp,
+                ..Default::default()
+            });
+            RendezvousServer::enqueue_parked(&mut map, addr, msg);
+        }
+        assert!(incoming.try_recv().unwrap().punch_hole_response().is_udp);
+        assert!(!incoming.try_recv().unwrap().punch_hole_response().is_udp);
+        for _ in 0..PARKED_QUEUE_SIZE {
+            RendezvousServer::enqueue_parked(&mut map, addr, RendezvousMessage::new());
+            assert!(map.contains_key(&addr));
+        }
+        RendezvousServer::enqueue_parked(&mut map, addr, RendezvousMessage::new());
+        assert!(!map.contains_key(&addr));
+    }
+
+    #[test]
+    fn ice_offer_extracts_application_fingerprint_and_rejects_conflict() {
+        let fingerprint = format!("sha-256 {}", ["AA"; 32].join(":"));
+        let data = format!("v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\na=fingerprint:{fingerprint}\r\n");
+        let wrap = |sdp: &str| format!("webrtc://{}", base64::encode(
+            serde_json::json!({"type":"offer","sdp":sdp}).to_string()
+        ));
+        assert_eq!(offer_fingerprint(&wrap(&data)), Some(fingerprint));
+        assert!(offer_fingerprint(&wrap(&(data + "a=fingerprint:sha-256 invalid\r\n"))).is_none());
+        let addr = SocketAddr::from(([127, 0, 0, 1], 21116));
+        assert_eq!(decode_ice_return(&AddrMangle::encode(addr)), Some(addr));
+        assert!(decode_ice_return(&[]).is_none());
+    }
+
+    #[test]
+    fn ice_writer_reserves_a_slot_for_the_answer() {
+        let (outbound, mut rx) = mpsc::channel(PARKED_QUEUE_SIZE);
+        for _ in 1..PARKED_QUEUE_SIZE {
+            let mut msg = RendezvousMessage::new();
+            msg.set_ice_candidate(IceCandidate::new());
+            assert!(RendezvousServer::try_enqueue_ice(&outbound, msg));
+        }
+        let mut extra = RendezvousMessage::new();
+        extra.set_ice_candidate(IceCandidate::new());
+        assert!(!RendezvousServer::try_enqueue_ice(&outbound, extra));
+        let mut answer = RendezvousMessage::new();
+        answer.set_relay_response(RelayResponse::new());
+        assert!(outbound.try_send(answer).is_ok());
+        for _ in 1..PARKED_QUEUE_SIZE {
+            assert!(matches!(rx.try_recv().unwrap().union, Some(rendezvous_message::Union::IceCandidate(_))));
+        }
+        assert!(matches!(rx.try_recv().unwrap().union, Some(rendezvous_message::Union::RelayResponse(_))));
+    }
+
+    #[test]
+    fn ice_budget_bounds_burst_and_lifetime() {
+        let mut budget = IceBudget::new();
+        let now = budget.window;
+        for second in 0..ICE_PER_DIRECTION / ICE_PER_SECOND {
+            let time = now + Duration::from_secs(second as u64);
+            for _ in 0..ICE_PER_SECOND {
+                assert!(budget.take(time));
+            }
+            assert!(!budget.take(time));
+        }
+        assert!(!budget.take(now + Duration::from_secs(60)));
+        let route = IceAttempt::new(
+            "peer".into(), SocketAddr::from(([127, 0, 0, 1], 21116)),
+            "bound".into(), Bytes::new(),
+        );
+        assert!(route.current(route.started, "bound"));
+        assert!(!route.current(route.started, "different"));
+        assert!(!route.current(route.started + ICE_TTL, "bound"));
     }
 
     /// Scratch API database for login_context tests: settings table
