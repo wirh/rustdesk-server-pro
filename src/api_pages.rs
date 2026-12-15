@@ -104,22 +104,26 @@ tbody tr:hover td,tbody tr:hover th{background:var(--accent-soft)}
    (container bg, borderSecondary hairline, radius 8, border not
    shadow), Card head/body with 24px padding, spacing on the
    8-grid tokens (4/16/24). Body: one 30-day daily bar chart per
-   metric (hand-written SVG, no chart library) with the
-   today/3/7/30-day totals as a numeric strip under each chart;
-   daily bars avoid implying the nested windows are disjoint. */
+   metric (hand-written SVG, no chart library). The range labels
+   under each chart are buttons: clicking one redraws that chart
+   for the range and only then shows its total in the head; the
+   default state shows the 30-day chart with no totals. Daily
+   bars avoid implying the nested windows are disjoint. */
 .card.ov-stats-card{border-color:var(--border-2);box-shadow:none;padding:0}
 .ov-stats-head{padding:16px 24px;border-bottom:1px solid var(--border-2)}
 .ov-stats-head h2{margin:0}
 .ov-stats-body{padding:24px}
 .ov-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 32px}
-.ov-chart-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.ov-chart-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;min-height:28px}
 .ov-chart-head h3{font-size:14px;font-weight:600;margin:0}
 .ov-chart-today{font-size:20px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
 .ov-chart-today-label{font-size:12px;color:var(--text-3);margin-inline-end:6px}
 .ov-chart-svg{display:block;width:100%;height:72px}
 .ov-chart-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--text-3);margin-top:4px;font-variant-numeric:tabular-nums}
-.ov-chart-sum{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--text-3);margin-top:8px;font-variant-numeric:tabular-nums}
-.ov-chart-sum b{font-weight:600;color:var(--text);margin-inline-start:4px}
+.ov-range{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.ov-range button{min-height:28px;padding:2px 10px;font-size:12px;line-height:18px;border-radius:999px;background:transparent;border:1px solid transparent;color:var(--text-3)}
+.ov-range button:hover{background:var(--surface-2);color:var(--text)}
+.ov-range button.active{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
 @media (max-width:700px){.ov-stats-grid{grid-template-columns:1fr}}
 @media (max-width:640px){.ov-stats-head{padding:16px}.ov-stats-body{padding:16px}}
 .stat-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -454,7 +458,7 @@ const I18N={zh:{
 'log.act.login_ok':'登录成功','log.act.login_fail':'登录失败','log.act.logout':'退出','log.act.change_password':'修改密码','log.act.reset_password':'重置密码','log.act.create_user':'新建用户','log.act.delete_user':'删除用户','log.act.settings_save':'修改设置','log.act.gen_client':'生成客户端','log.act.delete_gen_client':'删除生成记录','log.act.delete_token':'删除 API key','log.act.delete_relay':'删除中继节点','log.act.unlock':'解除锁定','log.act.oplog_clear':'清空操作日志','log.act.device_bind':'绑定设备','log.act.device_unbind':'解绑设备',
 'lock.title':'被锁定 IP 与账号','lock.empty':'当前没有被锁定的 IP 或账号','lock.kind':'类型','lock.kind_ip':'IP','lock.kind_account':'账号','lock.key':'IP / 账号','lock.until':'到期时间','lock.level':'锁定级别','lock.unlock':'解除锁定','lock.admin_only':'权限不足！',
 'lset.title':'登录失败锁定','lset.note':'锁定顺序：优先锁定公网 IP；获取不到公网 IP 时（如来源为内网地址），才锁定账号。两类锁定可分别开启、分别设置时长。','lset.ip_title':'IP 锁定','lset.acct_title':'账号锁定','lset.priority':'● 优先','lset.fallback':'● 兜底','lset.view_locked':'查看被锁定 IP','lset.strategy':'锁定策略','lset.ip_first':'优先锁 IP（公网来源计 IP，内网来源计账号）','lset.both':'IP 与账号都计','lset.ip_en':'启用 IP 锁定','lset.ip_max':'IP 失败次数上限','lset.ip_secs':'IP 锁定时长（秒）','lset.acct_en':'启用账号锁定','lset.acct_max':'账号失败次数上限','lset.acct_secs':'账号锁定基础时长（秒，连续触发翻倍）','lset.window':'失败计数窗口（秒）','lset.retention':'操作日志保留天数（0 = 不自动清理）',
-'ov.users':'注册用户','ov.devices':'已绑定设备','ov.dev_online':'在线 {o} / 全部 {t}','ov.dev_online_unit':'在线 / 全部','ov.peers':'已注册终端（hbbs）','ov.online':'在线终端',
+'ov.users':'注册用户','ov.devices':'已绑定设备','ov.peers':'已注册终端（hbbs）','ov.online':'在线终端',
 'ov.stats':'统计','ov.st_today':'今天','ov.st_3d':'近 3 天','ov.st_7d':'近 7 天','ov.st_30d':'近 30 天','ov.st_conns':'连接次数','ov.st_dur':'连接时长','ov.st_files':'传输文件','ov.st_online':'在线率','ov.st_online_tip':'设备在线时长占已知时长的比例',
 'ov.load_fail':'概览加载失败，请刷新重试','ov.load_fail2':'概览加载失败：',
 'dev.title':'设备','dev.refresh':'刷新','dev.updated':'更新于 ',
@@ -643,7 +647,7 @@ const I18N={zh:{
 'log.act.login_ok':'Login OK','log.act.login_fail':'Login failed','log.act.logout':'Logout','log.act.change_password':'Change password','log.act.reset_password':'Reset password','log.act.create_user':'Create user','log.act.delete_user':'Delete user','log.act.settings_save':'Save settings','log.act.gen_client':'Generate client','log.act.delete_gen_client':'Delete generated client','log.act.delete_token':'Delete API key','log.act.delete_relay':'Delete relay node','log.act.unlock':'Unlock','log.act.oplog_clear':'Clear operation log','log.act.device_bind':'Bind device','log.act.device_unbind':'Unbind device',
 'lock.title':'Locked IPs & Accounts','lock.empty':'No IPs or accounts are locked','lock.kind':'Type','lock.kind_ip':'IP','lock.kind_account':'Account','lock.key':'IP / Account','lock.until':'Locked Until','lock.level':'Level','lock.unlock':'Unlock','lock.admin_only':'Insufficient permissions!',
 'lset.title':'Login Failure Lockout','lset.note':'Order: lock the public IP first; only when no public IP is available (for example a private source address) is the account locked. Both kinds can be enabled and timed separately.','lset.ip_title':'IP Lockout','lset.acct_title':'Account Lockout','lset.priority':'● Priority','lset.fallback':'● Fallback','lset.view_locked':'View Locked IPs','lset.strategy':'Lockout strategy','lset.ip_first':'IP first (public sources count toward IP, private toward account)','lset.both':'Count both IP and account','lset.ip_en':'Enable IP lockout','lset.ip_max':'IP failure limit','lset.ip_secs':'IP lock duration (seconds)','lset.acct_en':'Enable account lockout','lset.acct_max':'Account failure limit','lset.acct_secs':'Account base lock duration (seconds, doubles on repeat)','lset.window':'Failure counting window (seconds)','lset.retention':'Operation log retention days (0 = never auto-clean)',
-'ov.users':'Registered users','ov.devices':'Bound devices','ov.dev_online':'Online {o} / {t} total','ov.dev_online_unit':'online / total','ov.peers':'Registered endpoints (hbbs)','ov.online':'Online endpoints',
+'ov.users':'Registered users','ov.devices':'Bound devices','ov.peers':'Registered endpoints (hbbs)','ov.online':'Online endpoints',
 'ov.stats':'Statistics','ov.st_today':'Today','ov.st_3d':'Last 3 days','ov.st_7d':'Last 7 days','ov.st_30d':'Last 30 days','ov.st_conns':'Connections','ov.st_dur':'Connection time','ov.st_files':'Files transferred','ov.st_online':'Online rate','ov.st_online_tip':'Device online time as a share of known time',
 'ov.load_fail':'Failed to load the overview. Refresh and retry.','ov.load_fail2':'Failed to load the overview: ',
 'dev.title':'Devices','dev.refresh':'Refresh','dev.updated':'Updated at ',
@@ -2979,7 +2983,7 @@ function renderDevStat(){
   if(!ME||!ME.is_admin||!DEV_CACHE)return;
   const devs=DEV_CACHE.devices||[];
   const online=devs.filter(d=>devIsOnline(d,DEV_CACHE.now)).length;
-  $('stat-devices').innerHTML=online+'<span class="stat-unit">/ '+devs.length+' '+t('ov.dev_online_unit')+'</span>';
+  $('stat-devices').textContent=devs.length;
   $('stat-online').textContent=online;
 }
 function renderDevices(){
@@ -3490,6 +3494,7 @@ function fmtDurLong(sec){
   if(sec>=86400)return Math.floor(sec/86400)+'d '+Math.floor(sec%86400/3600)+'h';
   return fmtDur(sec);
 }
+let OV_STATS_SEL=[0,0,0,0]; // per-chart selected range in days; 0 = not switched yet
 function renderOvStats(stats,daily){
   const byDays={}; stats.forEach(s=>byDays[s.days]=s);
   const pct=v=>v==null?'-':(v*100).toFixed(1)+'%';
@@ -3500,29 +3505,40 @@ function renderOvStats(stats,daily){
     {label:t('ov.st_online'),color:'var(--stat-blue)',get:s=>s.online_rate,fmt:pct,scale:1,tip:t('ov.st_online_tip')},
   ];
   const md=ts=>{const d=new Date(ts*1000);return (d.getMonth()+1)+'/'+d.getDate();};
-  const chart=m=>{
-    const vals=daily.map(d=>m.get(d));
+  const rangeLabel=days=>days===1?t('ov.st_today'):t('ov.st_'+days+'d');
+  const chart=(m,days)=>{
+    const rows=daily.slice(-days);
+    const vals=rows.map(d=>m.get(d));
     const max=m.scale||Math.max(0,...vals.map(v=>v||0));
-    const bars=daily.map((d,i)=>{
+    const slot=300/Math.max(1,rows.length);
+    const bw=Math.min(28,Math.max(4,slot*0.6));
+    const bars=rows.map((d,i)=>{
       const v=vals[i],h=max>0&&v?Math.max(2,Math.round(v/max*60)):0;
-      const today=i===daily.length-1;
-      return '<rect x="'+(i*10)+'" y="0" width="10" height="72" fill="transparent"><title>'+esc(md(d.date)+' · '+m.fmt(v))+'</title></rect>'+
-        (h?'<rect x="'+(i*10+2)+'" y="'+(64-h)+'" width="6" height="'+h+'" rx="1.5" fill="'+m.color+'" opacity="'+(today?1:.55)+'" pointer-events="none"/>':'');
+      const today=i===rows.length-1;
+      return '<rect x="'+(i*slot)+'" y="0" width="'+slot+'" height="72" fill="transparent"><title>'+esc(md(d.date)+' · '+m.fmt(v))+'</title></rect>'+
+        (h?'<rect x="'+(i*slot+(slot-bw)/2)+'" y="'+(64-h)+'" width="'+bw+'" height="'+h+'" rx="1.5" fill="'+m.color+'" opacity="'+(today?1:.55)+'" pointer-events="none"/>':'');
     }).join('');
     return '<svg class="ov-chart-svg" viewBox="0 0 300 72" preserveAspectRatio="none" role="img" aria-label="'+esc(m.label)+'">'+bars+
       '<line x1="0" y1="64.5" x2="300" y2="64.5" stroke="var(--border-2)"/></svg>';
   };
-  const strip=m=>[3,7,30].map(days=>{
-    const s=byDays[days];
-    return '<span>'+esc(t('ov.st_'+days+'d'))+'<b>'+esc(s?m.fmt(m.get(s)):'-')+'</b></span>';
-  }).join('');
-  $('ov-stats').innerHTML='<div class="ov-stats-grid">'+metrics.map(m=>{
-    const today=byDays[1];
-    return '<div'+(m.tip?' title="'+esc(m.tip)+'"':'')+'><div class="ov-chart-head"><h3>'+esc(m.label)+'</h3>'+
-      '<span><span class="ov-chart-today-label">'+esc(t('ov.st_today'))+'</span><span class="ov-chart-today">'+esc(today?m.fmt(m.get(today)):'-')+'</span></span></div>'+chart(m)+
-      '<div class="ov-chart-axis"><span>'+(daily.length?esc(md(daily[0].date)):'')+'</span><span>'+(daily.length?esc(md(daily[daily.length-1].date)):'')+'</span></div>'+
-      '<div class="ov-chart-sum">'+strip(m)+'</div></div>';
+  $('ov-stats').innerHTML='<div class="ov-stats-grid">'+metrics.map((m,mi)=>{
+    const sel=OV_STATS_SEL[mi];
+    const days=sel||30;
+    const rows=daily.slice(-days);
+    const total=sel&&byDays[sel]?m.fmt(m.get(byDays[sel])):'';
+    const head=sel?'<span><span class="ov-chart-today-label">'+esc(rangeLabel(sel))+'</span><span class="ov-chart-today">'+esc(total)+'</span></span>':'<span></span>';
+    const axis=rows.length>1?'<span>'+esc(md(rows[0].date))+'</span><span>'+esc(md(rows[rows.length-1].date))+'</span>'
+      :'<span></span><span>'+(rows.length?esc(md(rows[0].date)):'')+'</span>';
+    const btns=[1,3,7,30].map(d=>'<button type="button" data-ovrange="'+mi+':'+d+'" aria-pressed="'+(sel===d)+'"'+(sel===d?' class="active"':'')+'>'+esc(rangeLabel(d))+'</button>').join('');
+    return '<div'+(m.tip?' title="'+esc(m.tip)+'"':'')+'><div class="ov-chart-head"><h3>'+esc(m.label)+'</h3>'+head+'</div>'+chart(m,days)+
+      '<div class="ov-chart-axis">'+axis+'</div>'+
+      '<div class="ov-range" role="group" aria-label="'+esc(m.label)+'">'+btns+'</div></div>';
   }).join('')+'</div>';
+  document.querySelectorAll('[data-ovrange]').forEach(b=>b.onclick=()=>{
+    const parts=b.dataset.ovrange.split(':');
+    OV_STATS_SEL[Number(parts[0])]=Number(parts[1]);
+    renderOvStats(stats,daily);
+  });
 }
 async function loadLinkCheck(){
   let j; try{ j=await api('/api/admin/link-check'); }catch(e){ return; }
