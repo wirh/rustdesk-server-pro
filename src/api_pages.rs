@@ -119,8 +119,21 @@ tbody tr:hover td,tbody tr:hover th{background:var(--accent-soft)}
 .ov-chart-today{font-size:20px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
 .ov-chart-today-label{font-size:12px;color:var(--text-3);margin-inline-end:6px}
 .ov-chart-svg{display:block;width:100%;height:72px}
+.ov-chart-wrap{position:relative}
+.ov-chart-val{position:absolute;transform:translateX(-50%);font-size:11px;line-height:1.2;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.ov-chart-val.today{color:var(--text-2);font-weight:600}
+.ov-chart-val.end{transform:translateX(-85%)}
+/* Bar grow-in (motion guide: animate transform/opacity on the
+   compositor, opt in under no-preference so reduced-motion users
+   get the static final state). */
+@media (prefers-reduced-motion:no-preference){
+.ov-bar{transform-box:fill-box;transform-origin:50% 100%;animation:ov-bar-grow .5s ease-out backwards}
+.ov-chart-val{animation:ov-val-in .3s ease-out backwards}
+@keyframes ov-bar-grow{from{transform:scaleY(0)}}
+@keyframes ov-val-in{from{opacity:0}}
+}
 .ov-chart-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--text-3);margin-top:4px;font-variant-numeric:tabular-nums}
-.ov-range{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.ov-range{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin-top:8px}
 .ov-range button{min-height:28px;padding:2px 10px;font-size:12px;line-height:18px;border-radius:999px;background:transparent;border:1px solid transparent;color:var(--text-3)}
 .ov-range button:hover{background:var(--surface-2);color:var(--text)}
 .ov-range button.active{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
@@ -3512,14 +3525,25 @@ function renderOvStats(stats,daily){
     const max=m.scale||Math.max(0,...vals.map(v=>v||0));
     const slot=300/Math.max(1,rows.length);
     const bw=Math.min(28,Math.max(4,slot*0.6));
+    const n=rows.length;
     const bars=rows.map((d,i)=>{
-      const v=vals[i],h=max>0&&v?Math.max(2,Math.round(v/max*60)):0;
-      const today=i===rows.length-1;
+      const v=vals[i],h=max>0&&v?Math.max(2,Math.round(v/max*48)):0;
+      const today=i===n-1;
       return '<rect x="'+(i*slot)+'" y="0" width="'+slot+'" height="72" fill="transparent"><title>'+esc(md(d.date)+' · '+m.fmt(v))+'</title></rect>'+
-        (h?'<rect x="'+(i*slot+(slot-bw)/2)+'" y="'+(64-h)+'" width="'+bw+'" height="'+h+'" rx="1.5" fill="'+m.color+'" opacity="'+(today?1:.55)+'" pointer-events="none"/>':'');
+        (h?'<rect class="ov-bar" style="animation-delay:'+(i*8)+'ms" x="'+(i*slot+(slot-bw)/2)+'" y="'+(64-h)+'" width="'+bw+'" height="'+h+'" rx="1.5" fill="'+m.color+'" opacity="'+(today?1:.55)+'" pointer-events="none"/>':'');
     }).join('');
-    return '<svg class="ov-chart-svg" viewBox="0 0 300 72" preserveAspectRatio="none" role="img" aria-label="'+esc(m.label)+'">'+bars+
-      '<line x1="0" y1="64.5" x2="300" y2="64.5" stroke="var(--border-2)"/></svg>';
+    // Value labels above bars (HTML overlay: SVG text would distort
+    // under preserveAspectRatio="none"). All bars labelled up to 7;
+    // at 30 every 3rd counting back from today, hover for the rest.
+    const labels=rows.map((d,i)=>{
+      if(n>7&&(n-1-i)%3!==0)return '';
+      const v=vals[i],h=max>0&&v?Math.max(2,Math.round(v/max*48)):0;
+      const today=i===n-1;
+      const cls='ov-chart-val'+(today?' today':'')+(today&&n>7?' end':'');
+      return '<span class="'+cls+'" style="left:'+((i+0.5)/n*100).toFixed(2)+'%;top:'+(50-h)+'px;animation-delay:'+(i*8+280)+'ms">'+esc(m.fmt(v))+'</span>';
+    }).join('');
+    return '<div class="ov-chart-wrap"><svg class="ov-chart-svg" viewBox="0 0 300 72" preserveAspectRatio="none" role="img" aria-label="'+esc(m.label)+'">'+bars+
+      '<line x1="0" y1="64.5" x2="300" y2="64.5" stroke="var(--border-2)"/></svg>'+labels+'</div>';
   };
   $('ov-stats').innerHTML='<div class="ov-stats-grid">'+metrics.map((m,mi)=>{
     const sel=OV_STATS_SEL[mi];
