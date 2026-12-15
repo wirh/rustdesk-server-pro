@@ -28,14 +28,14 @@ pub const CSS: &str = r#"
    in dark mode the accent blue as text on surface / accent-soft
    falls below WCAG AA 4.5:1, so text uses a brighter blue while
    buttons keep the accent fill. */
-html[data-theme="light"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1c64d8;--accent-hover:#174eb4;--accent-soft:#e3edfc;--link:#1d5fd6;--accent-text:#1d5fd6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e3edfc;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
-html[data-theme="dark"]{--bg:#0c1015;--surface:#141a21;--surface-2:#1c242e;--border:#232c37;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2f6fe0;--accent-hover:#2659b8;--accent-soft:#1d2b45;--link:#6ea8fe;--accent-text:#6ea8fe;--muted:#9aa7b4;--inset:#1c242e;--hover:#1c242e;--thead:#1c242e;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--danger:#b62324;--danger-hover:#8e1b1c;--switch-off:#2a3542;--topbar-bg:rgba(12,16,21,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:14px;color-scheme:dark}
-html[data-theme="system"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--border:#e0e5ea;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1c64d8;--accent-hover:#174eb4;--accent-soft:#e3edfc;--link:#1d5fd6;--accent-text:#1d5fd6;--muted:#57616e;--inset:#edf0f3;--hover:#edf0f3;--thead:#edf0f3;--badge-bg:#e3edfc;--err:#d1242f;--ok:#1a7f37;--danger:#cf222e;--danger-hover:#a40e26;--switch-off:#cbd4de;--topbar-bg:rgba(243,245,247,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:14px;color-scheme:light}
-@media (prefers-color-scheme: dark){html[data-theme="system"]{--bg:#0c1015;--surface:#141a21;--surface-2:#1c242e;--border:#232c37;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2f6fe0;--accent-hover:#2659b8;--accent-soft:#1d2b45;--link:#6ea8fe;--accent-text:#6ea8fe;--muted:#9aa7b4;--inset:#1c242e;--hover:#1c242e;--thead:#1c242e;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--danger:#b62324;--danger-hover:#8e1b1c;--switch-off:#2a3542;--topbar-bg:rgba(12,16,21,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:14px;color-scheme:dark}}
+html[data-theme="light"]{--bg:#f5f5f5;--surface:#ffffff;--surface-2:#f0f0f0;--elevated:#ffffff;--border:#d9d9d9;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1c64d8;--accent-hover:#2470e0;--accent-soft:#e3edfc;--link:#1c64d8;--accent-text:#1c64d8;--muted:#57616e;--inset:#f5f5f5;--hover:#f5f5f5;--thead:#fafafa;--badge-bg:#e3edfc;--err:#d1242f;--ok:#1a7f37;--ok-bg:#e6f4ea;--warn:#b45309;--warn-bg:#fdf0e0;--danger:#cf222e;--danger-hover:#d92d20;--switch-off:#cbd4de;--topbar-bg:rgba(245,245,245,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:8px;--stat-blue-bg:rgba(28,100,216,.12);--stat-blue:#1c64d8;--stat-green-bg:rgba(26,127,55,.12);--stat-green:#1a7f37;--stat-orange-bg:rgba(180,83,9,.13);--stat-orange:#b45309;color-scheme:light}
+html[data-theme="dark"]{--bg:#141414;--surface:#1f1f1f;--surface-2:#262626;--elevated:#2a2a2a;--border:#303030;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2b68d8;--accent-hover:#2f6fe0;--accent-soft:#1d2b45;--link:#6ea8fe;--accent-text:#6ea8fe;--muted:#9aa7b4;--inset:#262626;--hover:#262626;--thead:#262626;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--ok-bg:rgba(63,185,80,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--danger:#b62324;--danger-hover:#c62b2c;--switch-off:#3a3a3a;--topbar-bg:rgba(20,20,20,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:8px;--stat-blue-bg:rgba(110,168,254,.16);--stat-blue:#6ea8fe;--stat-green-bg:rgba(63,185,80,.16);--stat-green:#3fb950;--stat-orange-bg:rgba(251,191,36,.15);--stat-orange:#fbbf24;color-scheme:dark}
+html[data-theme="system"]{--bg:#f5f5f5;--surface:#ffffff;--surface-2:#f0f0f0;--elevated:#ffffff;--border:#d9d9d9;--text:#131820;--text-2:#57616e;--text-3:#6b7684;--accent:#1c64d8;--accent-hover:#2470e0;--accent-soft:#e3edfc;--link:#1c64d8;--accent-text:#1c64d8;--muted:#57616e;--inset:#f5f5f5;--hover:#f5f5f5;--thead:#fafafa;--badge-bg:#e3edfc;--err:#d1242f;--ok:#1a7f37;--ok-bg:#e6f4ea;--warn:#b45309;--warn-bg:#fdf0e0;--danger:#cf222e;--danger-hover:#d92d20;--switch-off:#cbd4de;--topbar-bg:rgba(245,245,245,.82);--shadow:0 1px 2px rgba(19,24,32,.05),0 1px 3px rgba(19,24,32,.04);--radius:8px;--stat-blue-bg:rgba(28,100,216,.12);--stat-blue:#1c64d8;--stat-green-bg:rgba(26,127,55,.12);--stat-green:#1a7f37;--stat-orange-bg:rgba(180,83,9,.13);--stat-orange:#b45309;color-scheme:light}
+@media (prefers-color-scheme: dark){html[data-theme="system"]{--bg:#141414;--surface:#1f1f1f;--surface-2:#262626;--elevated:#2a2a2a;--border:#303030;--text:#e9edf1;--text-2:#9aa7b4;--text-3:#8a97a5;--accent:#2b68d8;--accent-hover:#2f6fe0;--accent-soft:#1d2b45;--link:#6ea8fe;--accent-text:#6ea8fe;--muted:#9aa7b4;--inset:#262626;--hover:#262626;--thead:#262626;--badge-bg:#1d2b45;--err:#f85149;--ok:#3fb950;--ok-bg:rgba(63,185,80,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--danger:#b62324;--danger-hover:#c62b2c;--switch-off:#3a3a3a;--topbar-bg:rgba(20,20,20,.8);--shadow:0 1px 2px rgba(0,0,0,.35);--radius:8px;--stat-blue-bg:rgba(110,168,254,.16);--stat-blue:#6ea8fe;--stat-green-bg:rgba(63,185,80,.16);--stat-green:#3fb950;--stat-orange-bg:rgba(251,191,36,.15);--stat-orange:#fbbf24;color-scheme:dark}}
 /* Self-hosted Manrope (variable, wght 200..800) served by hbbs at
    /fonts/manrope.woff2; no external font CDN is ever referenced. */
 @font-face{font-family:"Manrope";src:url("/fonts/manrope.woff2") format("woff2");font-weight:200 800;font-display:swap}
-*{box-sizing:border-box}body{margin:0;font-family:"Manrope","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0;font-family:"Manrope","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.57;font-variant-numeric:tabular-nums}
 .avatar{border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;vertical-align:middle}
 .avatar svg{width:100%;height:100%;display:block}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
@@ -44,22 +44,22 @@ html[data-theme="system"]{--bg:#f3f5f7;--surface:#ffffff;--surface-2:#edf0f3;--b
 .av-opt{cursor:pointer;border:2px solid transparent;border-radius:50%;padding:0;background:transparent}
 .av-opt:hover{background:transparent}
 .av-opt.sel{border-color:var(--accent)}
-pre.logview{background:var(--inset);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12.8px;line-height:1.55;max-height:420px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:0}
-#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:8px 18px;font-size:14px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+pre.logview{background:var(--inset);border:1px solid var(--border);border-radius:6px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;line-height:1.55;max-height:420px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:0}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 16px;font-size:14px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 #toast.ok{color:var(--ok);border-color:var(--ok)}
 #toast.err{color:var(--err);border-color:var(--err)}
 #menu-btn{display:none}
 .sb-overlay{display:none}
-a{color:var(--link)}.wrap{max-width:1240px;margin:0 auto;padding:0 28px 26px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+a{color:var(--link)}.wrap{max-width:1240px;margin:0 auto;padding:0 24px 24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:16px}
 h1{font-size:20px;font-weight:600;margin:0 0 16px}h2{font-size:16px;font-weight:600;margin:0 0 12px}
-input,select{width:min(420px,100%);min-height:40px;padding:9px 10px;margin:6px 0 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px}
+input,select{width:min(420px,100%);min-height:36px;padding:6px 12px;margin:4px 0 12px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px}
 select{width:auto;min-width:160px;max-width:100%}
 input[type="number"]{width:120px}
 #set-host,#set-api{width:min(320px,100%)}#set-mirror{width:min(360px,100%)}
 /* Name and input on one row (settings page + manual-config card);
    inputs sized to content, wrap under the label on narrow screens. */
-.field-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.field-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
 .field-row label{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
 /* Server-settings labels share one fixed column so the three inputs
    start on the same vertical line; 612px fits the longest Chinese
@@ -73,12 +73,14 @@ input[type="number"]{width:120px}
 .cfg-row input{field-sizing:content;width:auto;min-width:16ch;max-width:100%}
 .dl input{width:auto}
 input:not([type="checkbox"]):focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
-label{display:block;font-size:13px}
-label:has(>input[type="checkbox"]){font-size:14.5px}
-button{min-height:40px;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-size:14px;line-height:20px;white-space:nowrap;flex-shrink:0}
+label{display:block;font-size:14px}
+.req::after{content:" *";color:var(--err)}
+label:has(>input[type="checkbox"]){font-size:14px}
+button{min-height:36px;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:6px 16px;cursor:pointer;font-size:14px;line-height:20px;white-space:nowrap;flex-shrink:0}
 button:hover{background:var(--accent-hover)}button.danger{background:var(--danger)}button.danger:hover{background:var(--danger-hover)}button.ghost{background:var(--surface);border:1px solid var(--border);color:var(--text)}
 button.ghost:hover{background:var(--surface-2)}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}td,th{padding:8px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);text-align:center;vertical-align:middle}td:last-child,th:last-child{border-right:0}th{font-size:12px;font-weight:500}
 tbody tr:nth-child(even) td,tbody tr:nth-child(even) th{background:var(--surface-2)}
 tbody tr:hover td,tbody tr:hover th{background:var(--accent-soft)}
@@ -90,27 +92,20 @@ tbody tr:hover td,tbody tr:hover th{background:var(--accent-soft)}
    outside tables (config card, link banners) keep full-width inputs. */
 .table-wrapper td .dl{justify-content:center}
 .table-wrapper td .dl input{flex:0 1 220px}
-.err{color:var(--err);min-height:20px}.ok{color:var(--ok)}.muted{color:var(--muted);font-size:12.5px}
-/* Font-size role alignment with the UI preview type scale: generic
-   auxiliary text is .muted (12.5px); the roles below keep their own
-   preview sizes instead of inheriting the generic one. */
-.row .card>.muted{font-size:13px}
-#who{font-size:14px}
-#log-list td,#tok-list td{font-size:14px}
-#locks-card h2{font-size:14.5px}
-#av-dialog h2{font-size:17px}
-#cfg-body>p.muted:last-child{font-size:13px}
+.err{color:var(--err)}.ok{color:var(--ok)}.err:empty,.ok:empty{display:none}.muted{color:var(--muted);font-size:12px}
 .center{max-width:380px;margin:12vh auto}
 .row{display:flex;gap:16px;flex-wrap:wrap}.row .card{flex:1;min-width:240px}
-.stat{font-size:27px;font-weight:600;letter-spacing:-0.01em}
-.stat-card{cursor:pointer}
+.stat{font-size:24px;font-weight:600;letter-spacing:-0.01em}
+.stat-card{cursor:pointer}.stat-card:hover{background:var(--hover)}
+.stat-unit{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
 .stat-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 nav button{background:var(--surface-2);border:1px solid var(--border)}nav button.active{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
 section{display:none}section.active{display:block}
 .dl{display:flex;gap:8px;align-items:center}.dl input{margin:0;min-width:0;flex:1}
 table.gent{table-layout:fixed}
-td.fname{word-break:break-all;font-size:12.5px;line-height:1.5}
+td.fname{word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;line-height:1.5}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px}
 td.nowrap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* v43: responsive tables (modern-web-guidance responsive-table +
    single-line-overflow guides). Every console table sits in a
@@ -164,21 +159,24 @@ td.trunc:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 #dev-list td:nth-child(4),#dev-list td:nth-child(5),#dev-list td:nth-child(6),#dev-list td:nth-child(8){display:none}
 #dev-list .table-wrapper.show-all td:nth-child(4),#dev-list .table-wrapper.show-all td:nth-child(5),#dev-list .table-wrapper.show-all td:nth-child(6),#dev-list .table-wrapper.show-all td:nth-child(8){display:block}
 }
-code{background:var(--inset);padding:2px 6px;border-radius:6px;font-size:13px}
-.cap{display:flex;gap:8px;align-items:center}.cap img{height:54px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);display:block}.cap input{margin:0}
+code{background:var(--inset);padding:2px 6px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px}
+.cap{display:flex;gap:8px;align-items:center}.cap img{height:36px;width:auto;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);display:block}.cap input{margin:0}
 .capbtn{background:transparent;border:0;padding:0;cursor:pointer}.capbtn:hover{background:transparent}
-.capq{font-size:18px;font-weight:500;white-space:nowrap}
-.linkbtn{background:none;border:0;color:var(--link);padding:0;font-size:13.5px;cursor:pointer;text-decoration:underline}.linkbtn:hover{background:none}
+.capq{font-size:16px;font-weight:500;white-space:nowrap}
+.linkbtn{background:none;border:0;color:var(--link);padding:0;font-size:14px;cursor:pointer;text-decoration:underline}.linkbtn:hover{background:none}
 .linkbtn.danger{background:none;color:var(--danger)}.linkbtn.danger:hover{background:none}
 #user-list .linkbtn{margin:0 7px;font-size:14px;min-height:32px}
 #dev-list .linkbtn{font-size:14px;min-height:32px}
 .table-wrapper .linkbtn{font-size:14px;min-height:32px;margin:0 7px}
-.changelog{white-space:pre-wrap;word-break:break-word;max-height:280px;overflow-y:auto;background:var(--inset);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:13px;line-height:1.6}
+.changelog{white-space:pre-wrap;word-break:break-word;max-height:280px;overflow-y:auto;background:var(--inset);border:1px solid var(--border);border-radius:6px;padding:12px;font-size:12px;line-height:1.6}
 .langrow{display:flex;gap:6px;justify-content:flex-end;margin-bottom:12px}
-button.langbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
-.badge{display:inline-block;background:var(--badge-bg);color:var(--accent-text);border-radius:999px;padding:1px 8px;font-size:11.5px;margin-left:6px;white-space:nowrap}
-footer{border-top:1px solid var(--border);margin-top:8px;padding:16px 0 8px}
-footer h2{font-size:14px}
+.langbtn{min-height:32px;padding:4px 8px;background:transparent;border:1px solid transparent;color:var(--text-2)}
+.langbtn:hover{background:var(--hover)}
+button.langbtn.active{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
+.badge{display:inline-block;background:var(--badge-bg);color:var(--accent-text);border-radius:999px;padding:1px 8px;font-size:12px;margin-left:6px;white-space:nowrap}
+.sb-foot{padding:12px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--text-3)}
+.sb-foot a{color:var(--text-2)}
+.sidebar.collapsed .sb-foot{display:none}
 /* v46: sidebar layout (modern-web-guidance navigation-drawer guide,
    sidebar variant: the same element is a persistent sidebar on wide
    screens and an icon rail on narrower ones; responsive-design guide:
@@ -187,45 +185,45 @@ footer h2{font-size:14px}
 .sidebar{width:250px;flex-shrink:0;position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--surface);border-inline-end:1px solid var(--border)}
 .sb-brand{display:flex;align-items:center;gap:10px;padding:16px 16px 12px}
 .sb-logo{flex-shrink:0;width:28px;height:28px;border-radius:6px;display:block}
-.topbar-logo{flex-shrink:0;width:24px;height:24px;border-radius:5px;display:block}
+.topbar-logo{flex-shrink:0;width:24px;height:24px;border-radius:4px;display:block}
 .auth-brand{display:flex;align-items:center;gap:10px}
 .auth-logo{flex-shrink:0;width:30px;height:30px;border-radius:6px;display:block}
 .sb-brand h1{font-size:16px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sidebar nav{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:4px 8px;margin:0}
-.nav-group-label{padding:10px 10px 4px;font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sidebar nav button{display:flex;align-items:center;gap:10px;min-height:42px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:9px 10px;color:var(--text);font-size:14.5px;font-weight:500}
+.nav-group-label{padding:12px 12px 4px;font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar nav button{display:flex;align-items:center;gap:8px;min-height:36px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;padding:7px 12px;color:var(--text);font-size:14px;font-weight:500;line-height:20px}
 .sidebar nav button:hover{background:var(--hover)}
 .sidebar nav button.active{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
 .sidebar nav button.active:hover{background:var(--accent-soft)}
 .nav-ic{flex-shrink:0;width:16px;height:16px}
 .nav-ic svg{width:16px;height:16px;display:block}
 .nav-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-collapse{margin:8px;border:1px solid var(--border);background:var(--surface-2);border-radius:10px;padding:8px;cursor:pointer;color:var(--text)}
+.sb-collapse{margin:8px;border:1px solid var(--border);background:var(--surface-2);border-radius:6px;padding:8px;min-height:36px;cursor:pointer;color:var(--text)}
 .sb-collapse:hover{background:var(--accent-soft)}
 .sidebar.collapsed{width:60px}
 .sidebar.collapsed .sb-brand h1,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-group-label{display:none}
 .sidebar.collapsed .sb-brand{justify-content:center;padding:16px 0 12px}
-.sidebar.collapsed nav button{justify-content:center;padding:9px 0}
+.sidebar.collapsed nav button{justify-content:center;padding:8px 0}
 .main{flex:1;min-width:0}
 /* Preview-style topbar: full-bleed sticky bar over the page
    background, translucent with a backdrop blur (not a solid strip). */
-.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:30;background:var(--topbar-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border);margin:0 -28px 20px;padding:14px 28px}
-.topbar-title{font-size:19px;font-weight:600;margin-inline-end:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:30;background:var(--topbar-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border);margin:0 -24px 16px;padding:12px 24px}
+.topbar-title{font-size:20px;font-weight:600;margin-inline-end:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* No bold anywhere: weights cap at 600 (headings/stats), with
    emphasis elements included so JS-rendered markup follows too. */
 b,strong{font-weight:600}
 /* Topbar icon buttons (theme cycle, language toggle): the current
    state is carried by the icon + title/aria-label, not text. */
-.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0}
 .iconbtn svg{width:18px;height:18px;display:block}
 /* Topbar user menu: the avatar + username chip opens a dropdown
    holding the avatar / change-password / logout entries. */
 .user-menu-wrap{position:relative}
-.user-chip{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid transparent;border-radius:10px;padding:4px 8px 4px 4px;color:var(--text)}
+.user-chip{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 8px 2px 2px;min-height:36px;color:var(--text)}
 .user-chip:hover{background:var(--surface-2)}
 .user-chip .caret{flex-shrink:0;color:var(--text-3)}
-.user-menu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);min-width:160px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:6px;z-index:50}
-.user-menu button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:8px 10px;color:var(--text);font-size:14px}
+.user-menu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);min-width:160px;background:var(--elevated);border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:6px;z-index:50}
+.user-menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:8px 12px;min-height:36px;color:var(--text);font-size:14px}
 .user-menu button:hover{background:var(--surface-2)}
 .user-menu button svg{width:16px;height:16px;flex-shrink:0}
 .user-menu button.danger{color:var(--danger)}
@@ -238,20 +236,20 @@ b,strong{font-weight:600}
 .search-wrap input{width:230px;margin:0;padding-inline-start:32px;background:var(--surface)}
 .search-ic{position:absolute;inset-inline-start:9px;top:50%;transform:translateY(-50%);color:var(--text-3);display:inline-flex;pointer-events:none}
 .search-ic svg{width:15px;height:15px;display:block}
-.search-results{position:absolute;inset-inline-end:0;top:calc(100% + 6px);width:320px;max-width:86vw;max-height:60vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:6px;z-index:50}
-.srch-group{padding:7px 10px 3px;font-size:11.5px;color:var(--text-3)}
-.srch-item{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:7px 10px;color:var(--text);font-size:14px;cursor:pointer}
+.search-results{position:absolute;inset-inline-end:0;top:calc(100% + 6px);width:320px;max-width:86vw;max-height:60vh;overflow:auto;background:var(--elevated);border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:6px;z-index:50}
+.srch-group{padding:8px 12px 4px;font-size:12px;color:var(--text-3)}
+.srch-item{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:8px 12px;min-height:36px;color:var(--text);font-size:14px;cursor:pointer}
 .srch-item:hover{background:var(--surface-2)}
 .srch-item.active{background:var(--surface-2)}
 .srch-item .sub{display:block;font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.srch-empty{padding:9px 10px;font-size:13px;color:var(--text-3)}
+.srch-empty{padding:8px 12px;font-size:12px;color:var(--text-3)}
 tbody tr.srch-hit td{background:var(--accent-soft)}
 /* Overview stat cards: soft tinted icon block (preview language). */
-.stat-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.stat-ic{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
 .stat-ic svg{width:20px;height:20px;display:block}
-.ic-blue{background:rgba(59,130,246,.13);color:#2f7cf6}
-.ic-green{background:rgba(34,197,94,.14);color:#16a34a}
-.ic-orange{background:rgba(245,158,11,.16);color:#d97706}
+.ic-blue{background:var(--stat-blue-bg);color:var(--stat-blue)}
+.ic-green{background:var(--stat-green-bg);color:var(--stat-green)}
+.ic-orange{background:var(--stat-orange-bg);color:var(--stat-orange)}
 /* Under 1080px the sidebar is an icon rail by CSS (same look as
    .collapsed, so the two rule sets must stay in sync) and the
    collapse toggle is hidden; the rail keeps every nav entry one
@@ -260,7 +258,7 @@ tbody tr.srch-hit td{background:var(--accent-soft)}
 .sidebar{width:60px}
 .sidebar .sb-brand h1,.sidebar .nav-label,.sidebar .nav-group-label{display:none}
 .sidebar .sb-brand{justify-content:center;padding:16px 0 12px}
-.sidebar nav button{justify-content:center;padding:9px 0}
+.sidebar nav button{justify-content:center;padding:8px 0}
 .sb-collapse{display:none}
 }
 @media (max-width:599px){
@@ -273,17 +271,22 @@ button#dev-details-toggle{display:inline-block}
 .sidebar{position:fixed;inset-inline-start:0;top:0;z-index:40;width:250px;transform:translateX(-105%);transition:transform .2s ease}
 .sidebar .sb-brand h1,.sidebar .nav-label,.sidebar .nav-group-label{display:block}
 .sidebar .sb-brand{justify-content:flex-start;padding:16px 16px 12px}
-.sidebar nav button{justify-content:flex-start;padding:9px 10px}
+.sidebar nav button{justify-content:flex-start;padding:8px 12px}
 .sidebar.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.45)}
 .sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:39}
 .sb-overlay.show{display:block}
 #menu-btn{display:inline-flex}
 }
 @media (max-width:640px){
-.stat{font-size:23px}
-.wrap{padding:0 14px 18px}
-.topbar{margin:0 -14px 16px;padding:12px 14px}
+.stat{font-size:20px}
+.wrap{padding:0 16px 16px}
+.card{padding:16px}
+.topbar{margin:0 -16px 16px;padding:12px 16px}
 .set-savebar{top:116px}
+button,input,select{min-height:40px}
+.sidebar nav button{min-height:40px}
+.switch-row{min-height:40px}
+.cap img{height:40px}
 }
 /* Toggle switches (preview spec 46x27): every checkbox in the
    console renders as a switch; the underlying control stays a
@@ -294,8 +297,8 @@ input[type="checkbox"]:checked{background:var(--accent)}
 input[type="checkbox"]:checked::after{transform:translateX(19px)}
 input[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input[type="checkbox"]:disabled{opacity:.5;cursor:default}
-.switch-row{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
-dialog{border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);padding:20px}
+.switch-row{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
+dialog{border:1px solid var(--border);border-radius:8px;background:var(--elevated);color:var(--text);padding:24px}
 dialog:modal{overscroll-behavior:contain}
 dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .set-duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
@@ -305,36 +308,31 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .card-spacer{flex:1}
 #tpl-ver{width:calc(8ch + 24px)}
 .ports-badges{display:flex;flex-wrap:wrap;gap:8px;margin:0}
-.port-badge{display:inline-flex;gap:6px;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--text-2)}
+.port-badge{display:inline-flex;gap:6px;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--text-2)}
 .port-badge b{color:var(--text)}
-.lock-note{background:var(--accent-soft);color:var(--text);border-radius:10px;padding:10px 14px;font-size:13.5px;margin:0 0 14px}
+.lock-note{background:var(--accent-soft);color:var(--text);border-radius:6px;padding:12px 16px;font-size:14px;margin:0 0 16px}
 .lock-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.lock-sub{border:1px solid var(--border);border-radius:12px;padding:16px}
+.lock-sub{border:1px solid var(--border);border-radius:8px;padding:16px}
 .lock-sub-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.lock-sub-head h3{font-size:15px;font-weight:600;margin:0}
+.lock-sub-head h3{font-size:14px;font-weight:600;margin:0}
 .lock-sub-head .switch-row{margin-left:auto;min-height:27px}
 .lock-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .lock-common{display:grid;grid-template-columns:2fr 1fr 1fr;gap:0 16px;margin-top:14px}
-.badge-priority{background:rgba(209,36,47,.12);color:var(--err)}
-.badge-fallback{background:rgba(245,158,11,.16);color:#b45309}
-html[data-theme="dark"] .badge-fallback{color:#fbbf24}
+.badge-priority{background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err)}
+.badge-fallback{background:var(--warn-bg);color:var(--warn)}
 /* Profile page type scale aligned with the global hierarchy
    (weights capped at 600, no bold): card titles 16px/600, account
    name 18px/600, labels 13px/500 in text-2, status 14px/500,
    buttons 14px/500 at 40px height, radius 14 cards. */
-.profile-col{font-size:15px;line-height:1.55}
-.profile-col .card{padding:15px 18px 16px;margin-bottom:14px}
-.profile-col h2{font-size:16px;font-weight:600;margin:0 0 13px}
-.profile-col label{display:block;font-size:13px;font-weight:500;color:var(--text-2)}
+.profile-col label{font-weight:500;color:var(--text-2)}
 .profile-col input{max-width:420px;font-size:14px}
-.profile-col button{font-size:14px;font-weight:500;border-radius:11px}
-.profile-col .muted{font-size:13px}
+.profile-col button{font-weight:500}
 .profile-col .err:empty,.profile-col .ok:empty{display:none}
 .pwd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,300px));gap:0 20px}
 .account-card{display:flex;align-items:center;gap:16px}
 .account-meta{flex:1;min-width:0}
-.account-name{font-size:18px;font-weight:600;line-height:1.35;letter-spacing:-0.01em}
-#profile-role{font-size:13px}
+.account-name{font-size:16px;font-weight:600;line-height:1.35;letter-spacing:-0.01em}
+#profile-role{font-size:12px}
 .mfa-setup-grid{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;margin-top:8px}
 .mfa-setup-grid #mfa-qr{margin:0}
 #pwd-card input,#mfa-pwd{width:min(300px,100%)}
@@ -347,17 +345,32 @@ html[data-theme="dark"] .badge-fallback{color:#fbbf24}
 #mfa-codes{max-width:420px}
 @media (max-width:880px){.set-duo,.lock-grid{grid-template-columns:1fr}.lock-common{grid-template-columns:1fr}}
 @media (max-width:640px){.mfa-setup-grid{grid-template-columns:1fr}}
-.set-savebar{position:sticky;top:66px;z-index:5;display:none;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:14px}
-#set-dirty{font-size:13px;color:var(--text-2)}
+.set-savebar{position:sticky;top:68px;z-index:5;display:none;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px 12px;margin-bottom:16px}
+#set-dirty{font-size:12px;color:var(--text-2)}
 .set-savebar.dirty{display:flex}
 #dev-details-toggle{display:none}
-.dev-stale{color:#b45309;font-size:13px}
-html[data-theme="dark"] .dev-stale{color:#fbbf24}
+.dev-stale{color:var(--warn);font-size:12px}
 /* Device status pill + OS chip (preview table language). */
-.pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12.5px;line-height:1.5;white-space:nowrap}
-.pill.on{background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}
+.pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12px;line-height:1.5;white-space:nowrap}
+.pill.on{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
 .pill.off{background:var(--surface-2);color:var(--text-2)}
-.os-chip{display:inline-block;background:var(--surface-2);color:var(--text-2);border-radius:6px;padding:1px 8px;font-size:12.5px;white-space:nowrap;vertical-align:middle}
+.os-chip{display:inline-block;background:var(--surface-2);color:var(--text-2);border-radius:4px;padding:1px 8px;font-size:12px;white-space:nowrap;vertical-align:middle}
+.kv-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.kv-item{display:grid;grid-template-columns:128px 1fr;border-bottom:1px solid var(--border)}
+.kv-item:nth-last-child(-n+2){border-bottom:0}
+.kv-k{background:var(--surface-2);color:var(--text-2);padding:8px 12px;font-size:12px;display:flex;align-items:center}
+.kv-v{padding:8px 12px;overflow-wrap:anywhere;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+@media (max-width:640px){.kv-grid{grid-template-columns:1fr}.kv-item{border-bottom:1px solid var(--border)}.kv-item:last-child{border-bottom:0}}
+.pager{display:flex;align-items:center;gap:12px;margin-top:16px}
+.link-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}
+.link-row:last-child{border-bottom:0}
+.link-k{color:var(--text-2);flex:0 0 128px}
+.link-row .pill{white-space:normal}
+@media (max-width:640px){.link-k{flex-basis:88px}}
+.prog{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;height:14px;overflow:hidden}
+.prog-bar{height:100%;width:0%;background:var(--accent);transition:width .5s}
+@media (max-width:640px){.cfg-row{flex-wrap:nowrap}.cfg-row label{width:88px;flex-shrink:0}.cfg-row input{min-width:0;flex:1}}
 .filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .filter-row label{display:inline}
 .filter-row input,.filter-row select{margin:0}
@@ -379,7 +392,7 @@ const I18N={zh:{
 'app.unknown_err':'未知错误','app.network_err':'网络错误，请重试','app.op_failed':'操作失败',
 'app.failed':'失败','app.copy':'复制','app.copied':'已复制','app.copy_failed':'复制失败',
 'app.download':'下载','app.delete':'删除','app.cancel':'取消','app.close':'关闭','app.confirm':'请确认',
-'app.load_fail_refresh':'加载失败，请检查网络后刷新页面','app.who_admin':'（管理员）',
+'app.load_fail_refresh':'加载失败，请检查网络后刷新页面','app.who_admin':'（管理员）','app.total':'共 {t} 条',
 'auth.username':'用户名','auth.password':'密码','auth.password_min':'密码（至少 6 位）',
 'auth.captcha':'验证码','auth.cap_img_ph':'输入图片中的字符','auth.cap_text_ph':'输入计算结果',
 'auth.cap_refresh':'点击刷新验证码','auth.cap_aria':'刷新验证码','auth.cap_alt':'图片验证码','auth.cap_loading':'加载中…',
@@ -392,7 +405,7 @@ const I18N={zh:{
 'auth.oidc_title':'登录 RustDesk','auth.oidc_desc':'使用你的账号登录，登录后请返回 RustDesk 客户端。','auth.oidc_device':'设备',
 'auth.oidc_ok_title':'登录成功','auth.oidc_ok_desc':'请返回 RustDesk 客户端，登录状态会自动完成。可以关闭此页面。',
 'pwd.title':'修改密码','pwd.old':'旧密码','pwd.new':'新密码','pwd.confirm':'确认新密码',
-'pwd.old_ph':'当前使用的密码','pwd.new_ph':'新密码（至少 6 位）','pwd.confirm_ph':'再次输入新密码',
+'pwd.old_ph':'当前使用的密码','pwd.new_ph':'请输入新密码','pwd.confirm_ph':'再次输入新密码',
 'pwd.submit':'确认修改','pwd.open':'修改','pwd.collapse':'收起','pwd.ok':'密码已修改。其他设备上的登录已失效，请用新密码重新登录。',
 'pwd.mismatch':'两次输入的新密码不一致','pwd.empty_old':'请输入旧密码','pwd.short':'新密码至少 6 位',
 'mfa.title':'多因素认证','mfa.on':'已开启','mfa.off':'未开启','mfa.enable':'开启','mfa.disable':'关闭',
@@ -403,7 +416,7 @@ const I18N={zh:{
 'link.title':'链路诊断','link.relays':'中继节点 {o}/{t} 在线','link.no_relay':'未注册中继节点，连接走本机中继或直连。',
 'link.hbbr_down':'{n} 个在线节点的中继进程未运行，检查节点状态。','link.rotation':'轮询列表 {n} 条',
 'link.rotation_empty':'轮询列表为空，中继分配走默认地址。','link.devices':'设备 {o}/{t} 在线',
-'link.relayed':'{n} 台设备最近经中继连接，其余为直连或未连接。','link.all_relayed':'多数设备经中继连接，检查打洞与端口转发可降低延迟。',
+'link.relayed':'{n} 台设备最近经中继连接，其余为直连或未连接。','link.all_relayed':'多数设备经中继连接，检查打洞与端口转发可降低延迟。','link.k_relays':'中继节点','link.k_rotation':'轮询列表','link.k_devices':'设备在线','link.k_relayed':'经中继连接','link.k_warn':'注意','link.online_n':'在线 {o} / {t}','link.entries':'{n} 条','link.devices_n':'{n} 台',
 'relay.ai_prompt':'复制 AI 部署提示词','relay.ai_text':'帮我在这台机器上部署 RustDesk 中继节点：1) 下载并解压中继节点包（含 relay-agent 与 hbbr）；2) 在解压目录执行：{cmd}；3) 确认防火墙放行 TCP 21117 与 21119；4) 注册成功后告诉我节点名称，我在控制台把它加入轮询。注册链接只能用一次，不要转发。',
 'log.act.mfa_enable':'开启 MFA','log.act.mfa_disable':'关闭 MFA','log.act.mfa_recovery':'重新生成恢复码','log.act.mfa_reset':'重置 MFA',
 'nav.overview':'概览','nav.devices':'设备','nav.audit':'审计日志','nav.users':'用户管理','nav.tokens':'API key',
@@ -417,7 +430,7 @@ const I18N={zh:{
 'log.act.login_ok':'登录成功','log.act.login_fail':'登录失败','log.act.logout':'退出','log.act.change_password':'修改密码','log.act.reset_password':'重置密码','log.act.create_user':'新建用户','log.act.delete_user':'删除用户','log.act.settings_save':'修改设置','log.act.gen_client':'生成客户端','log.act.delete_gen_client':'删除生成记录','log.act.delete_token':'删除 API key','log.act.delete_relay':'删除中继节点','log.act.unlock':'解除锁定','log.act.oplog_clear':'清空操作日志','log.act.device_bind':'绑定设备','log.act.device_unbind':'解绑设备',
 'lock.title':'被锁定 IP 与账号','lock.empty':'当前没有被锁定的 IP 或账号','lock.kind':'类型','lock.kind_ip':'IP','lock.kind_account':'账号','lock.key':'IP / 账号','lock.until':'到期时间','lock.level':'锁定级别','lock.unlock':'解除锁定','lock.admin_only':'权限不足！',
 'lset.title':'登录失败锁定','lset.note':'锁定顺序：优先锁定公网 IP；获取不到公网 IP 时（如来源为内网地址），才锁定账号。两类锁定可分别开启、分别设置时长。','lset.ip_title':'IP 锁定','lset.acct_title':'账号锁定','lset.priority':'● 优先','lset.fallback':'● 兜底','lset.view_locked':'查看被锁定 IP','lset.strategy':'锁定策略','lset.ip_first':'优先锁 IP（公网来源计 IP，内网来源计账号）','lset.both':'IP 与账号都计','lset.ip_en':'启用 IP 锁定','lset.ip_max':'IP 失败次数上限','lset.ip_secs':'IP 锁定时长（秒）','lset.acct_en':'启用账号锁定','lset.acct_max':'账号失败次数上限','lset.acct_secs':'账号锁定基础时长（秒，连续触发翻倍）','lset.window':'失败计数窗口（秒）','lset.retention':'操作日志保留天数（0 = 不自动清理）',
-'ov.users':'注册用户','ov.devices':'已绑定设备','ov.dev_online':'在线 {o} / 全部 {t}','ov.peers':'已注册终端（hbbs）',
+'ov.users':'注册用户','ov.devices':'已绑定设备','ov.dev_online':'在线 {o} / 全部 {t}','ov.dev_online_unit':'在线 / 全部','ov.peers':'已注册终端（hbbs）',
 'ov.about':'说明','ov.about_text':'客户端在「设置 → 网络」填入本服务器地址，或直接使用「生成客户端」里预绑定配置的安装包，即可配合账号登录使用。设备在客户端登录账号后会通过心跳自动绑定到所属用户。',
 'ov.load_fail':'概览加载失败，请刷新重试','ov.load_fail2':'概览加载失败：',
 'dev.title':'设备','dev.refresh':'刷新','dev.updated':'更新于 ',
@@ -431,7 +444,7 @@ const I18N={zh:{
 'usr.unadmin':'取消管理员','usr.make_admin':'设管理员','usr.reset_pwd':'重置密码','usr.disable_confirm':'禁用 {n}？该账号将无法登录。','usr.admin_confirm':'设 {n} 为管理员？管理员可管理全部设置与用户。','usr.unadmin_confirm':'取消 {n} 的管理员权限？',
 'usr.delete_confirm':'删除用户 {n}？该账号将无法登录，其设备变为未绑定，名下 API key 同时吊销；删除不可恢复。',
 'usr.pwd_prompt':'为 {n} 设置新密码（至少 6 位）','usr.pwd_reset':'已重置',
-'usr.create':'新建用户','usr.create_submit':'创建','usr.password':'密码','usr.new_name_ph':'用户名（3-32 位字母、数字、_-.)','usr.new_pass_ph':'密码（至少 6 位）','usr.created_ok':'用户已创建',
+'usr.create':'新建用户','usr.create_submit':'创建','usr.password':'密码','usr.new_name_ph':'请输入用户名','usr.new_pass_ph':'请输入密码','usr.created_ok':'用户已创建',
 'tok.title':'API key（供第三方系统集成）','tok.desc1':'请求带',
 'tok.desc2':'即可调用管理接口。API key 只在创建时显示一次。','tok.remark':'备注',
 'tok.remark_ph':'如：内部系统','tok.create':'添加 API key','tok.created':'创建时间',
@@ -556,7 +569,7 @@ const I18N={zh:{
 'aud.from':'起始日期','aud.to':'结束日期',
 'aud.col_started':'开始时间','aud.col_controller':'控制端','aud.col_controlled':'被控端',
 'aud.col_ip':'控制端 IP','aud.col_relay':'中继/直连','aud.col_relay_server':'中继服务器','aud.col_duration':'时长','aud.col_status':'状态',
-'aud.relayed':'中继','aud.direct':'直连','aud.unknown':'—','aud.open':'进行中','aud.closed':'已结束','aud.closed_stale':'（无关闭记录）','aud.closed_offline':'（设备离线）',
+'aud.relayed':'中继','aud.direct':'直连','aud.unknown':'-','aud.open':'进行中','aud.closed':'已结束','aud.closed_stale':'（无关闭记录）','aud.closed_offline':'（设备离线）',
 'aud.empty':'暂无审计记录。','aud.page':'第 {p} / {n} 页（共 {t} 条）','aud.prev':'上一页','aud.next':'下一页',
 'about.title':'关于项目','about.intro':'自托管远程桌面服务端，内置账号体系、网页控制台、客户端生成、中继节点管理与连接审计。基于开源 RustDesk Server。','about.home_label':'项目主页：'
 },en:{
@@ -567,7 +580,7 @@ const I18N={zh:{
 'app.unknown_err':'Unknown error','app.network_err':'Network error, please retry',
 'app.op_failed':'Operation failed','app.failed':'Failed','app.copy':'Copy','app.copied':'Copied',
 'app.copy_failed':'Copy failed','app.download':'Download','app.delete':'Delete','app.cancel':'Cancel','app.close':'Close','app.confirm':'Confirm','app.load_fail_refresh':'Failed to load. Check your network and refresh the page.',
-'app.who_admin':' (admin)',
+'app.who_admin':' (admin)','app.total':'{t} total',
 'auth.username':'Username','auth.password':'Password','auth.password_min':'Password (at least 6 characters)',
 'auth.captcha':'Captcha','auth.cap_img_ph':'Enter the characters in the image',
 'auth.cap_text_ph':'Enter the calculation result','auth.cap_refresh':'Click to refresh the captcha','auth.cap_aria':'Refresh captcha',
@@ -581,7 +594,7 @@ const I18N={zh:{
 'auth.oidc_title':'Sign in to RustDesk','auth.oidc_desc':'Sign in with your account, then return to the RustDesk client.','auth.oidc_device':'Device',
 'auth.oidc_ok_title':'Signed in','auth.oidc_ok_desc':'Return to the RustDesk client; the sign-in will complete automatically. You can close this page.',
 'pwd.title':'Change Password','pwd.old':'Current password','pwd.new':'New password','pwd.confirm':'Confirm new password',
-'pwd.old_ph':'Your current password','pwd.new_ph':'New password (at least 6 characters)','pwd.confirm_ph':'Enter the new password again',
+'pwd.old_ph':'Your current password','pwd.new_ph':'Enter the new password','pwd.confirm_ph':'Enter the new password again',
 'pwd.submit':'Confirm change','pwd.open':'Change','pwd.collapse':'Collapse','pwd.ok':'Password changed. Other devices have been signed out; sign in again with the new password.',
 'pwd.mismatch':'The new passwords do not match','pwd.empty_old':'Enter the current password','pwd.short':'The new password must be at least 6 characters',
 'mfa.title':'Two-factor authentication','mfa.on':'On','mfa.off':'Off','mfa.enable':'Enable','mfa.disable':'Disable',
@@ -592,7 +605,7 @@ const I18N={zh:{
 'link.title':'Link Check','link.relays':'Relay nodes {o}/{t} online','link.no_relay':'No relay nodes registered; sessions use the local relay or direct connections.',
 'link.hbbr_down':'The relay process is not running on {n} online node(s); check node status.','link.rotation':'{n} rotation entries',
 'link.rotation_empty':'Rotation list is empty; relay assignment uses the default address.','link.devices':'Devices {o}/{t} online',
-'link.relayed':'{n} device(s) last connected via relay; the rest are direct or idle.','link.all_relayed':'Most devices connect via relay; check hole punching and port forwarding to cut latency.',
+'link.relayed':'{n} device(s) last connected via relay; the rest are direct or idle.','link.all_relayed':'Most devices connect via relay; check hole punching and port forwarding to cut latency.','link.k_relays':'Relay nodes','link.k_rotation':'Rotation list','link.k_devices':'Devices online','link.k_relayed':'Via relay','link.k_warn':'Note','link.online_n':'{o} / {t} online','link.entries':'{n} entries','link.devices_n':'{n} device(s)',
 'relay.ai_prompt':'Copy AI deployment prompt','relay.ai_text':'Help me deploy a RustDesk relay node on this machine: 1) download and extract the relay node package (relay-agent and hbbr); 2) in the extracted directory run: {cmd}; 3) make sure the firewall allows TCP 21117 and 21119; 4) after registration, tell me the node name so I can add it to the rotation in the console. The registration link works once; do not forward it.',
 'log.act.mfa_enable':'Enable MFA','log.act.mfa_disable':'Disable MFA','log.act.mfa_recovery':'Regenerate recovery codes','log.act.mfa_reset':'Reset MFA',
 'nav.overview':'Overview','nav.devices':'Devices','nav.audit':'Audit Log','nav.users':'User Management','nav.tokens':'API keys',
@@ -606,7 +619,7 @@ const I18N={zh:{
 'log.act.login_ok':'Login OK','log.act.login_fail':'Login failed','log.act.logout':'Logout','log.act.change_password':'Change password','log.act.reset_password':'Reset password','log.act.create_user':'Create user','log.act.delete_user':'Delete user','log.act.settings_save':'Save settings','log.act.gen_client':'Generate client','log.act.delete_gen_client':'Delete generated client','log.act.delete_token':'Delete API key','log.act.delete_relay':'Delete relay node','log.act.unlock':'Unlock','log.act.oplog_clear':'Clear operation log','log.act.device_bind':'Bind device','log.act.device_unbind':'Unbind device',
 'lock.title':'Locked IPs & Accounts','lock.empty':'No IPs or accounts are locked','lock.kind':'Type','lock.kind_ip':'IP','lock.kind_account':'Account','lock.key':'IP / Account','lock.until':'Locked Until','lock.level':'Level','lock.unlock':'Unlock','lock.admin_only':'Insufficient permissions!',
 'lset.title':'Login Failure Lockout','lset.note':'Order: lock the public IP first; only when no public IP is available (for example a private source address) is the account locked. Both kinds can be enabled and timed separately.','lset.ip_title':'IP Lockout','lset.acct_title':'Account Lockout','lset.priority':'● Priority','lset.fallback':'● Fallback','lset.view_locked':'View Locked IPs','lset.strategy':'Lockout strategy','lset.ip_first':'IP first (public sources count toward IP, private toward account)','lset.both':'Count both IP and account','lset.ip_en':'Enable IP lockout','lset.ip_max':'IP failure limit','lset.ip_secs':'IP lock duration (seconds)','lset.acct_en':'Enable account lockout','lset.acct_max':'Account failure limit','lset.acct_secs':'Account base lock duration (seconds, doubles on repeat)','lset.window':'Failure counting window (seconds)','lset.retention':'Operation log retention days (0 = never auto-clean)',
-'ov.users':'Registered users','ov.devices':'Bound devices','ov.dev_online':'Online {o} / {t} total','ov.peers':'Registered endpoints (hbbs)',
+'ov.users':'Registered users','ov.devices':'Bound devices','ov.dev_online':'Online {o} / {t} total','ov.dev_online_unit':'online / total','ov.peers':'Registered endpoints (hbbs)',
 'ov.about':'About','ov.about_text':'In the client, fill in this server address under Settings → Network, or use a pre-configured installer from Generate Client, then sign in with an account. Devices are bound to their owner automatically via heartbeat after signing in.',
 'ov.load_fail':'Failed to load the overview. Refresh and retry.','ov.load_fail2':'Failed to load the overview: ',
 'dev.title':'Devices','dev.refresh':'Refresh','dev.updated':'Updated at ',
@@ -620,7 +633,7 @@ const I18N={zh:{
 'usr.unadmin':'Remove admin','usr.make_admin':'Make admin','usr.reset_pwd':'Reset password','usr.disable_confirm':'Disable {n}? The account will no longer be able to sign in.','usr.admin_confirm':'Make {n} an admin? Admins can manage all settings and users.','usr.unadmin_confirm':'Remove admin rights from {n}?',
 'usr.delete_confirm':'Delete user {n}? The account will no longer be able to sign in, its devices will become unbound, and its API keys will be revoked. This cannot be undone.',
 'usr.pwd_prompt':'Set a new password for {n} (at least 6 characters)','usr.pwd_reset':'Password reset',
-'usr.create':'Create user','usr.create_submit':'Create','usr.password':'Password','usr.new_name_ph':'Username (3-32 letters, digits, _-.)','usr.new_pass_ph':'Password (at least 6 characters)','usr.created_ok':'User created',
+'usr.create':'Create user','usr.create_submit':'Create','usr.password':'Password','usr.new_name_ph':'Enter a username','usr.new_pass_ph':'Enter a password','usr.created_ok':'User created',
 'tok.title':'API keys (for third-party integrations)','tok.desc1':'Send requests with',
 'tok.desc2':'to call the management APIs. An API key is shown only once, when created.',
 'tok.remark':'Remark','tok.remark_ph':'e.g. internal system','tok.create':'Add API key',
@@ -746,7 +759,7 @@ const I18N={zh:{
 'aud.from':'From','aud.to':'To',
 'aud.col_started':'Started','aud.col_controller':'Controller','aud.col_controlled':'Controlled',
 'aud.col_ip':'Controller IP','aud.col_relay':'Relay/Direct','aud.col_relay_server':'Relay Server','aud.col_duration':'Duration','aud.col_status':'Status',
-'aud.relayed':'Relay','aud.direct':'Direct','aud.unknown':'—','aud.open':'In progress','aud.closed':'Ended','aud.closed_stale':'(no close record)','aud.closed_offline':'(device offline)',
+'aud.relayed':'Relay','aud.direct':'Direct','aud.unknown':'-','aud.open':'In progress','aud.closed':'Ended','aud.closed_stale':'(no close record)','aud.closed_offline':'(device offline)',
 'aud.empty':'No audit records yet.','aud.page':'Page {p} / {n} ({t} total)','aud.prev':'Previous','aud.next':'Next',
 'about.title':'About','about.intro':'Self-hosted remote desktop server with built-in accounts, web console, client generation, relay management, and connection audit. Based on open-source RustDesk Server.','about.home_label':'Project homepage: '
 }};
@@ -778,9 +791,9 @@ pub fn login_page() -> String {
         "登录 - RustDesk 服务控制台",
         r#"<div class="center"><div class="langrow"><button type="button" class="langbtn ghost" data-lang="zh">中文</button><button type="button" class="langbtn ghost" data-lang="en">English</button></div><div class="card"><h1 class="auth-brand"><img class="auth-logo" src="/logo.png" alt="" aria-hidden="true"><span data-i18n="app.title">RustDesk 服务控制台</span></h1>
 <div class="err" id="err"></div>
-<label data-i18n="auth.username">用户名</label><input id="u" autocomplete="username">
-<label data-i18n="auth.password">密码</label><input id="p" type="password" autocomplete="current-password">
-<label data-i18n="auth.captcha">验证码</label><div class="cap"><input id="c" autocomplete="off" placeholder="输入图片中的字符" data-i18n-ph="auth.cap_img_ph"><button type="button" id="capbtn" class="capbtn" title="点击刷新验证码" data-i18n-title="auth.cap_refresh" aria-label="刷新验证码" data-i18n-aria="auth.cap_aria"><img id="cap" src="/api/captcha" alt="图片验证码" data-i18n-alt="auth.cap_alt"></button><span id="capq" class="capq" style="display:none"></span></div>
+<label class="req" data-i18n="auth.username">用户名</label><input id="u" autocomplete="username" required>
+<label class="req" data-i18n="auth.password">密码</label><input id="p" type="password" autocomplete="current-password" required>
+<label class="req" data-i18n="auth.captcha">验证码</label><div class="cap"><input id="c" autocomplete="off" required placeholder="输入图片中的字符" data-i18n-ph="auth.cap_img_ph"><button type="button" id="capbtn" class="capbtn" title="点击刷新验证码" data-i18n-title="auth.cap_refresh" aria-label="刷新验证码" data-i18n-aria="auth.cap_aria"><img id="cap" src="/api/captcha" alt="图片验证码" data-i18n-alt="auth.cap_alt"></button><span id="capq" class="capq" style="display:none"></span></div>
 <p class="muted"><button type="button" id="capmode" class="linkbtn">看不清？改用文字题</button></p>
 <div id="mfa-step" style="display:none"><label data-i18n="mfa.code">验证码</label><input id="mfa-code" autocomplete="one-time-code" inputmode="numeric" placeholder="6 位验证码或恢复码" data-i18n-ph="mfa.code_ph"></div>
 <button id="btn" style="width:100%" data-i18n="auth.signin">登录</button>
@@ -828,9 +841,9 @@ pub fn register_page() -> String {
         "注册 - RustDesk 服务控制台",
         r#"<div class="center"><div class="langrow"><button type="button" class="langbtn ghost" data-lang="zh">中文</button><button type="button" class="langbtn ghost" data-lang="en">English</button></div><div class="card"><h1 class="auth-brand"><img class="auth-logo" src="/logo.png" alt="" aria-hidden="true"><span data-i18n="auth.signup_title">注册账号</span></h1>
 <div class="err" id="err"></div>
-<label data-i18n="auth.username">用户名</label><input id="u" autocomplete="username">
-<label data-i18n="auth.password_min">密码（至少 6 位）</label><input id="p" type="password" autocomplete="new-password">
-<label data-i18n="auth.captcha">验证码</label><div class="cap"><input id="c" autocomplete="off" placeholder="输入图片中的字符" data-i18n-ph="auth.cap_img_ph"><button type="button" id="capbtn" class="capbtn" title="点击刷新验证码" data-i18n-title="auth.cap_refresh" aria-label="刷新验证码" data-i18n-aria="auth.cap_aria"><img id="cap" src="/api/captcha" alt="图片验证码" data-i18n-alt="auth.cap_alt"></button><span id="capq" class="capq" style="display:none"></span></div>
+<label class="req" data-i18n="auth.username">用户名</label><input id="u" autocomplete="username" required>
+<label class="req" data-i18n="auth.password_min">密码（至少 6 位）</label><input id="p" type="password" autocomplete="new-password" required minlength="6">
+<label class="req" data-i18n="auth.captcha">验证码</label><div class="cap"><input id="c" autocomplete="off" required placeholder="输入图片中的字符" data-i18n-ph="auth.cap_img_ph"><button type="button" id="capbtn" class="capbtn" title="点击刷新验证码" data-i18n-title="auth.cap_refresh" aria-label="刷新验证码" data-i18n-aria="auth.cap_aria"><img id="cap" src="/api/captcha" alt="图片验证码" data-i18n-alt="auth.cap_alt"></button><span id="capq" class="capq" style="display:none"></span></div>
 <p class="muted"><button type="button" id="capmode" class="linkbtn">看不清？改用文字题</button></p>
 <button id="btn" style="width:100%" data-i18n="auth.signup">注册</button>
 <p class="muted"><span data-i18n="auth.has_account">已有账号？</span><a href="/console/login" data-i18n="auth.signin">登录</a></p>
@@ -892,9 +905,9 @@ pub fn oidc_login_page(code: &str, err: &str, device_id: &str) -> String {
 {err_html}
 <form method="post" action="/oidc/login">
 <input type="hidden" name="code" value="{code}">
-<label data-i18n="auth.username">用户名</label><input name="username" autocomplete="username" required>
-<label data-i18n="auth.password">密码</label><input name="password" type="password" autocomplete="current-password" required>
-<label data-i18n="auth.captcha">验证码</label><div class="cap"><input name="captcha" id="c" autocomplete="off" placeholder="输入图片中的字符" data-i18n-ph="auth.cap_img_ph"><button type="button" id="capbtn" class="capbtn" title="点击刷新验证码" data-i18n-title="auth.cap_refresh" aria-label="刷新验证码" data-i18n-aria="auth.cap_aria"><img id="cap" src="/api/captcha" alt="图片验证码" data-i18n-alt="auth.cap_alt"></button><span id="capq" class="capq" style="display:none"></span></div>
+<label class="req" data-i18n="auth.username">用户名</label><input name="username" autocomplete="username" required>
+<label class="req" data-i18n="auth.password">密码</label><input name="password" type="password" autocomplete="current-password" required>
+<label class="req" data-i18n="auth.captcha">验证码</label><div class="cap"><input name="captcha" id="c" autocomplete="off" placeholder="输入图片中的字符" data-i18n-ph="auth.cap_img_ph"><button type="button" id="capbtn" class="capbtn" title="点击刷新验证码" data-i18n-title="auth.cap_refresh" aria-label="刷新验证码" data-i18n-aria="auth.cap_aria"><img id="cap" src="/api/captcha" alt="图片验证码" data-i18n-alt="auth.cap_alt"></button><span id="capq" class="capq" style="display:none"></span></div>
 <p class="muted"><button type="button" id="capmode" class="linkbtn">看不清？改用文字题</button></p>
 <button style="width:100%" data-i18n="auth.signin">登录</button>
 </form>
@@ -932,7 +945,7 @@ pub fn oidc_mfa_page(pending: &str, err: &str) -> String {
 {err_html}
 <form method="post" action="/oidc/mfa">
 <input type="hidden" name="pending" value="{pending}">
-<label data-i18n="mfa.code">验证码</label><input name="code" autocomplete="one-time-code" inputmode="numeric" placeholder="6 位验证码或恢复码" data-i18n-ph="mfa.code_ph" required autofocus>
+<label class="req" data-i18n="mfa.code">验证码</label><input name="code" autocomplete="one-time-code" inputmode="numeric" placeholder="6 位验证码或恢复码" data-i18n-ph="mfa.code_ph" required autofocus>
 <button style="width:100%" data-i18n="auth.signin">登录</button>
 </form>
 </div></div>
@@ -2510,6 +2523,7 @@ var qrcode = function() {
 <button data-s="settings" class="adminonly" title="服务器设置" data-i18n-title="nav.settings"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.5"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M4.2 4.2l1.4 1.4M10.4 10.4l1.4 1.4M11.8 4.2l-1.4 1.4M5.6 10.4l-1.4 1.4"/></svg></span><span class="nav-label" data-i18n="nav.settings">服务器设置</span></button>
 <button data-s="tokens" title="API key" data-i18n-title="nav.tokens"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="8" r="3"/><path d="M8.5 8H14M11.5 8v2.5M14 8v1.8"/></svg></span><span class="nav-label" data-i18n="nav.tokens">API key</span></button>
 </nav>
+<div class="sb-foot"><span data-i18n="about.title">关于项目</span> · <a href="https://github.com/wirh/rustdesk-server-pro" target="_blank" rel="noopener">GitHub</a></div>
 <button type="button" class="sb-collapse" id="sb-collapse" aria-label="收起侧边栏" aria-expanded="true">«</button>
 </aside>
 <div class="main">
@@ -2520,26 +2534,26 @@ var qrcode = function() {
 <div class="search-wrap"><span class="search-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg></span><input type="search" id="top-search" data-i18n-ph="search.ph" data-i18n-aria="search.ph" placeholder="搜索设备 / 用户 / IP" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list"><div class="search-results" id="search-results" role="listbox" hidden></div></div><button type="button" class="ghost iconbtn" id="theme-btn"></button><button type="button" class="ghost iconbtn" id="lang-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4"/><path d="M8 1.8c1.7 1.8 2.5 3.9 2.5 6.2s-.8 4.4-2.5 6.2c-1.7-1.8-2.5-3.9-2.5-6.2S6.3 3.6 8 1.8z"/></svg></button><div class="user-menu-wrap"><button type="button" class="user-chip" id="user-menu-btn" aria-haspopup="true" aria-expanded="false"><span id="who-av"></span><span id="who" class="muted"></span><svg class="caret" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><div class="user-menu" id="user-menu" hidden><div class="um-head"><span id="um-av"></span><div><div class="um-name" id="um-name"></div><div class="um-sub" id="um-sub"></div></div></div><button type="button" id="profilemenu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.4" r="2.6"/><path d="M3 13.4c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/></svg><span data-i18n="nav.profile">个人设置</span></button><button type="button" id="logout" class="danger"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5H4.2A1.7 1.7 0 0 0 2.5 4.2v7.6A1.7 1.7 0 0 0 4.2 13.5H6"/><path d="M9.8 5.2 13 8l-3.2 2.8M12.8 8H6.5"/></svg><span data-i18n="app.logout">退出登录</span></button></div></div>
 </div>
 <div id="toast" role="status"></div>
-<dialog id="av-dialog" style="border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);max-width:420px;width:92vw;padding:20px">
+<dialog id="av-dialog" style="max-width:420px;width:92vw">
 <h2 data-i18n="av.title" style="margin-top:0">修改头像</h2>
 <div class="av-grid" id="av-grid"></div>
 <label data-i18n="av.upload">上传图片</label><input type="file" id="av-file" accept="image/*">
 <div class="err" id="av-err"></div>
 <p style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 0"><button class="ghost" id="av-close" data-i18n="app.close">关闭</button></p>
 </dialog>
-<dialog id="confirm-dialog" style="border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);max-width:420px;width:92vw;padding:20px">
+<dialog id="confirm-dialog" style="max-width:420px;width:92vw">
 <h2 id="confirm-title" style="margin-top:0" data-i18n="app.confirm">请确认</h2>
 <p id="confirm-msg" style="margin:0"></p>
 <p style="display:flex;gap:8px;justify-content:flex-end;margin:16px 0 0"><button class="ghost" id="confirm-cancel" data-i18n="app.cancel">取消</button><button id="confirm-ok" class="danger" type="button">确定</button></p>
 </dialog>
-<dialog id="pwd-dialog" style="border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);max-width:420px;width:92vw;padding:20px">
+<dialog id="pwd-dialog" style="max-width:420px;width:92vw">
 <h2 style="margin-top:0" data-i18n="usr.reset_pwd">重置密码</h2>
 <p id="pwd-dialog-msg" style="margin:0"></p>
-<label data-i18n="pwd.new">新密码</label><input id="pwd-dialog-input" type="password" autocomplete="new-password" placeholder="密码（至少 6 位）" data-i18n-ph="usr.new_pass_ph">
+<label data-i18n="pwd.new">新密码</label><input id="pwd-dialog-input" type="password" autocomplete="new-password" placeholder="请输入密码" data-i18n-ph="usr.new_pass_ph">
 <div class="err" id="pwd-dialog-err"></div>
 <p style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 0"><button class="ghost" id="pwd-dialog-cancel" data-i18n="app.cancel">取消</button><button id="pwd-dialog-ok" data-i18n="usr.reset_pwd">重置密码</button></p>
 </dialog>
-<dialog id="dev-owner-dialog" aria-labelledby="dev-owner-title" style="border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);max-width:420px;width:92vw;padding:20px">
+<dialog id="dev-owner-dialog" aria-labelledby="dev-owner-title" style="max-width:420px;width:92vw">
 <h2 id="dev-owner-title" style="margin-top:0" data-i18n="dev.owner_title">修改所属用户</h2>
 <p class="muted" id="dev-owner-device" style="margin:0"></p>
 <form id="dev-owner-form" method="post">
@@ -2564,9 +2578,9 @@ var qrcode = function() {
 <div class="err" id="pwd-err"></div><div class="ok" id="pwd-ok"></div>
 <div id="pwd-form" style="display:none">
 <div class="pwd-grid">
-<div><label data-i18n="pwd.old">旧密码</label><input id="pwd-old" type="password" placeholder="当前使用的密码" data-i18n-ph="pwd.old_ph"></div>
-<div><label data-i18n="pwd.new">新密码</label><input id="pwd-new" type="password" placeholder="新密码（至少 6 位）" data-i18n-ph="pwd.new_ph"></div>
-<div><label data-i18n="pwd.confirm">确认新密码</label><input id="pwd-confirm" type="password" placeholder="再次输入新密码" data-i18n-ph="pwd.confirm_ph"></div>
+<div><label class="req" data-i18n="pwd.old">旧密码</label><input id="pwd-old" type="password" placeholder="当前使用的密码" data-i18n-ph="pwd.old_ph"></div>
+<div><label class="req" data-i18n="pwd.new">新密码</label><input id="pwd-new" type="password" placeholder="请输入新密码" data-i18n-ph="pwd.new_ph"></div>
+<div><label class="req" data-i18n="pwd.confirm">确认新密码</label><input id="pwd-confirm" type="password" placeholder="再次输入新密码" data-i18n-ph="pwd.confirm_ph"></div>
 </div>
 <div><button id="pwd-submit" data-i18n="pwd.submit">确认修改</button> <button class="ghost" id="pwd-cancel" data-i18n="app.cancel">取消</button></div></div></div>
 <div class="card" id="mfa-card">
@@ -2574,11 +2588,11 @@ var qrcode = function() {
 <div class="err" id="mfa-err"></div><div class="ok" id="mfa-ok"></div>
 <div id="mfa-setup" style="display:none"><p class="muted" data-i18n="mfa.scan">用验证器 App 扫码，或手动输入密钥</p>
 <div class="mfa-setup-grid"><canvas id="mfa-qr"></canvas>
-<div class="mfa-fields"><label data-i18n="mfa.secret">密钥</label><div class="dl"><input readonly id="mfa-secret"><button class="ghost" id="mfa-copy" data-i18n="app.copy">复制</button></div>
+<div class="mfa-fields"><label data-i18n="mfa.secret">密钥</label><div class="dl"><input class="mono" readonly id="mfa-secret"><button class="ghost" id="mfa-copy" data-i18n="app.copy">复制</button></div>
 <label data-i18n="mfa.code">验证码</label><input id="mfa-enable-code" autocomplete="one-time-code" inputmode="numeric" placeholder="6 位验证码或恢复码" data-i18n-ph="mfa.code_ph">
 <div><button id="mfa-enable" data-i18n="mfa.verify_enable">验证并开启</button></div></div></div></div>
 <div id="mfa-manage" style="display:none">
-<label data-i18n="auth.password">密码</label><input id="mfa-pwd" type="password" autocomplete="current-password">
+<label class="req" data-i18n="auth.password">密码</label><input id="mfa-pwd" type="password" autocomplete="current-password">
 <label data-i18n="mfa.code">验证码</label><input id="mfa-manage-code" autocomplete="one-time-code" placeholder="6 位验证码或恢复码" data-i18n-ph="mfa.code_ph">
 <button id="mfa-regen" data-i18n="mfa.regen">重新生成恢复码</button> <button class="danger" id="mfa-disable" data-i18n="mfa.disable">关闭</button></div>
 <div id="mfa-recovery" style="display:none"><p class="err" data-i18n="mfa.recovery_warn">恢复码只显示一次，请妥善保存。每个恢复码只能用一次。</p>
@@ -2602,14 +2616,14 @@ var qrcode = function() {
 </section>
 
 <section id="s-devices">
-<div class="card"><h2 data-i18n="dev.title">设备</h2>
+<div class="card">
 <p class="muted"><button class="ghost" id="dev-refresh" data-i18n="dev.refresh">刷新</button> <span id="dev-updated"></span> <span class="dev-stale" id="dev-stale" data-i18n="dev.stale" hidden>数据可能过期</span> <button class="ghost" id="dev-details-toggle">详情</button></p>
 <p><button class="ghost aud-tab active" data-devfilter="all" data-i18n="dev.filter_all">全部</button> <button class="ghost aud-tab" data-devfilter="online" data-i18n="dev.filter_online">在线</button> <button class="ghost aud-tab" data-devfilter="offline" data-i18n="dev.filter_offline">离线</button> <button class="ghost aud-tab" data-devfilter="unbound" data-i18n="dev.filter_unbound">未绑定</button></p>
 <div id="dev-list" data-i18n="app.loading">加载中…</div></div>
 </section>
 
 <section id="s-relays">
-<div class="card adminonly" id="relay-card"><h2 data-i18n="relay.title">中继节点</h2>
+<div class="card adminonly" id="relay-card">
 <p class="muted" data-i18n="relay.desc">中继节点由常驻代理（relay-agent）管理：代理注册后每 20 秒心跳上报状态，控制台下发的配置随心跳响应加密回传。注册只建立管理关系，不会自动把节点加入中继轮询列表；在节点详情页可手动加入或移除轮询。</p>
 <div class="err" id="relay-err"></div>
 <label data-i18n="relay.label">备注（可选）</label><input id="relay-label" placeholder="如：香港中继" data-i18n-ph="relay.label_ph">
@@ -2626,11 +2640,11 @@ var qrcode = function() {
 <div class="card adminonly"><h2 data-i18n="log.op_title">操作日志</h2>
 <p class="filter-row"><input id="log-user" placeholder="账号" data-i18n-ph="log.user_ph" style="width:160px"> <select id="log-action" style="width:150px"><option value="" data-i18n="log.all_actions">全部动作</option></select> <label for="log-from" data-i18n="aud.from">起始日期</label> <input id="log-from" type="date" lang="zh-CN" style="width:150px"> <label for="log-to" data-i18n="aud.to">结束日期</label> <input id="log-to" type="date" lang="zh-CN" style="width:150px"> <button id="log-search" data-i18n="aud.search">搜索</button> <button class="ghost" id="log-refresh" data-i18n="aud.refresh">刷新</button> <button class="danger" id="log-clear" data-i18n="log.clear">清空</button></p>
 <div id="log-list" data-i18n="app.loading">加载中…</div>
-<p id="log-pager" style="margin-top:12px"></p></div>
+<p class="pager" id="log-pager"></p></div>
 <div class="card"><h2 data-i18n="log.presence_title">设备日志</h2>
 <p><input id="pres-q" placeholder="设备 ID / 用户名" data-i18n-ph="log.presence_ph" style="width:200px"> <button id="pres-search" data-i18n="aud.search">搜索</button> <button class="ghost" id="pres-refresh" data-i18n="aud.refresh">刷新</button></p>
 <div id="pres-list" data-i18n="app.loading">加载中…</div>
-<p id="pres-pager" style="margin-top:12px"></p></div>
+<p class="pager" id="pres-pager"></p></div>
 <div class="card adminonly" id="locks-card"><h2 data-i18n="lock.title">被锁定 IP 与账号</h2>
 <div id="locks-list" data-i18n="app.loading">加载中…</div></div>
 <div class="card adminonly"><h2 data-i18n="log.srv_title">服务端日志</h2>
@@ -2639,7 +2653,7 @@ var qrcode = function() {
 </section>
 
 <section id="s-audit">
-<div class="card"><h2 data-i18n="aud.title">审计日志</h2>
+<div class="card">
 <p class="muted" data-i18n="aud.desc">被控端上报的审计记录：连接会话、文件传输与告警。用户名来自设备绑定，未绑定设备只显示 ID。</p>
 <p><button class="ghost aud-tab active" data-atab="conn" data-i18n="aud.tab_conn">连接</button> <button class="ghost aud-tab" data-atab="file" data-i18n="aud.tab_file">文件传输</button> <button class="ghost aud-tab" data-atab="alarm" data-i18n="aud.tab_alarm">告警</button> <button class="ghost" id="aud-export" data-i18n="aud.export">导出 CSV</button></p>
 <p class="filter-row"><input id="aud-q" placeholder="搜索控制端/被控端 ID、用户名、主机名" data-i18n-ph="aud.search_ph" style="width:320px"> <button id="aud-search" data-i18n="aud.search">搜索</button>
@@ -2647,21 +2661,21 @@ var qrcode = function() {
 <button class="ghost" id="aud-refresh" data-i18n="aud.refresh">刷新</button>
 <label for="aud-from" data-i18n="aud.from">起始日期</label> <input id="aud-from" type="date" lang="zh-CN" style="width:150px"> <label for="aud-to" data-i18n="aud.to">结束日期</label> <input id="aud-to" type="date" lang="zh-CN" style="width:150px"></p>
 <div id="aud-list" data-i18n="app.loading">加载中…</div>
-<p id="aud-pager" style="margin-top:12px"></p>
+<p class="pager" id="aud-pager"></p>
 <div id="aud-list-file" style="display:none"></div>
-<p id="aud-pager-file" style="margin-top:12px;display:none"></p>
+<p class="pager" id="aud-pager-file" style="display:none"></p>
 <div id="aud-list-alarm" style="display:none"></div>
-<p id="aud-pager-alarm" style="margin-top:12px;display:none"></p></div>
+<p class="pager" id="aud-pager-alarm" style="display:none"></p></div>
 </section>
 
 <section id="s-users">
-<div class="card"><h2 data-i18n="usr.title">用户管理</h2>
+<div class="card">
 <p><button id="usr-new-toggle" data-i18n="usr.create">新建用户</button></p>
 <div id="usr-new-form" style="display:none">
 <div class="err" id="usr-new-err"></div><div class="ok" id="usr-new-ok"></div>
-<label data-i18n="usr.username">用户名</label><input id="usr-new-name" placeholder="用户名（3-32 位字母、数字、_-.)" data-i18n-ph="usr.new_name_ph">
-<label data-i18n="usr.password">密码</label><input id="usr-new-pass" type="password" placeholder="密码（至少 6 位）" data-i18n-ph="usr.new_pass_ph">
-<button id="usr-new-btn" data-i18n="usr.create_submit">创建</button> <button class="ghost" id="usr-new-cancel" data-i18n="app.cancel">取消</button>
+<label class="req" data-i18n="usr.username">用户名</label><input id="usr-new-name" placeholder="请输入用户名" data-i18n-ph="usr.new_name_ph" required>
+<label class="req" data-i18n="usr.password">密码</label><input id="usr-new-pass" type="password" placeholder="请输入密码" data-i18n-ph="usr.new_pass_ph" required minlength="6">
+<p style="display:flex;gap:8px;margin:12px 0 0"><button id="usr-new-btn" data-i18n="usr.create_submit">创建</button><button class="ghost" id="usr-new-cancel" data-i18n="app.cancel">取消</button></p>
 </div>
 <div id="user-list" style="margin-top:12px" data-i18n="app.loading">加载中…</div></div>
 </section>
@@ -2692,14 +2706,13 @@ var qrcode = function() {
 
 <section id="s-settings">
 <div class="card"><div class="set-savebar" id="set-savebar"><span id="set-dirty" data-i18n="set.unsaved">有未保存更改</span><button id="set-save-top" data-i18n="set.save">保存设置</button></div>
-<h2 data-i18n="set.title">服务器设置</h2>
 <div class="err" id="set-err"></div><div class="ok" id="set-ok"></div>
-<div class="field-row set-row"><label for="set-host" data-i18n="set.host_label">服务器公网地址（域名或 IP，不要带端口，生成客户端必填）</label>
-<input id="set-host" placeholder="如 rd.example.com 或 203.0.113.10" data-i18n-ph="set.host_ph"></div>
+<div class="field-row set-row"><label class="req" for="set-host" data-i18n="set.host_label">服务器公网地址（域名或 IP，不要带端口，生成客户端必填）</label>
+<input class="mono" id="set-host" placeholder="如 rd.example.com 或 203.0.113.10" data-i18n-ph="set.host_ph"></div>
 <div class="field-row set-row"><label for="set-api" data-i18n="set.api_label">API 地址覆盖（可空，默认 http://公网地址:21114）</label>
-<input id="set-api" placeholder="可空" data-i18n-ph="set.api_ph"></div>
+<input class="mono" id="set-api" placeholder="可空" data-i18n-ph="set.api_ph"></div>
 <div class="field-row set-row"><label for="set-mirror" data-i18n="set.mirror_label">GitHub 加速镜像前缀（可空，下载官方客户端模板时优先使用；内置多个公共镜像自动轮询，最后直连）</label>
-<input id="set-mirror" placeholder="如 https://gh-proxy.com" data-i18n-ph="set.mirror_ph"></div>
+<input class="mono" id="set-mirror" placeholder="如 https://gh-proxy.com" data-i18n-ph="set.mirror_ph"></div>
 <label class="switch-row"><input type="checkbox" id="set-hide"> <span data-i18n="set.hide">在客户端隐藏服务器/密钥设置（通过心跳下发）</span></label>
 <label class="switch-row"><input type="checkbox" id="set-allowreg"> <span data-i18n="set.allowreg">允许开放注册（任何人可自助注册账号）</span></label>
 <p class="muted" data-i18n="set.allowreg_note">关闭后仅管理员可建号；公网部署建议关闭。</p>
@@ -2735,11 +2748,11 @@ var qrcode = function() {
 <div class="card"><h2 data-i18n="set.tpl_title">官方客户端模板</h2>
 <p class="muted" id="tpl-status" data-i18n="set.tpl_checking">检查中…</p>
 <div class="card-spacer"></div>
-<label data-i18n="set.tpl_ver_label">版本（可空 = 最新版）</label><input id="tpl-ver" placeholder="如 1.4.2" data-i18n-ph="set.tpl_ver_ph">
+<label data-i18n="set.tpl_ver_label">版本（可空 = 最新版）</label><input class="mono" id="tpl-ver" placeholder="如 1.4.2" data-i18n-ph="set.tpl_ver_ph">
 <button id="tpl-btn" data-i18n="set.tpl_btn">下载/更新模板</button>
 <div id="tpl-prog" style="display:none;margin-top:12px">
-<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:6px;height:14px;overflow:hidden">
-<div id="tpl-bar" style="height:100%;width:0%;background:var(--accent);transition:width .5s"></div>
+<div class="prog">
+<div class="prog-bar" id="tpl-bar"></div>
 </div>
 <p class="muted" id="tpl-detail"></p>
 </div>
@@ -2752,19 +2765,14 @@ var qrcode = function() {
 <label class="switch-row"><input type="checkbox" id="upd-prerelease"> <span data-i18n="set.upd_prerelease">检测预览版</span></label>
 <div id="upd-result" style="display:none;margin-top:12px"></div>
 <div id="upd-prog" style="display:none;margin-top:12px">
-<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;height:14px;overflow:hidden">
-<div id="upd-bar" style="height:100%;width:0%;background:var(--accent);transition:width .5s"></div>
+<div class="prog">
+<div class="prog-bar" id="upd-bar"></div>
 </div>
 <p class="muted" id="upd-detail"></p>
 </div>
 </div>
 </div>
 </section>
-<footer>
-<h2 data-i18n="about.title">关于项目</h2>
-<p class="muted" data-i18n="about.intro">自托管远程桌面服务端，内置账号体系、网页控制台、客户端生成、中继节点管理与连接审计。基于开源 RustDesk Server。</p>
-<p class="muted"><span data-i18n="about.home_label">项目主页：</span><a href="https://github.com/wirh/rustdesk-server-pro" target="_blank" rel="noopener">github.com/wirh/rustdesk-server-pro</a></p>
-</footer>
 </div>
 </div>
 </div>
@@ -2793,6 +2801,11 @@ function tableOpen(label,headers,minW,attrs,colgroup){
   return '<div class="table-wrapper" tabindex="0" role="region" aria-label="'+esc(label)+'"><table'+(attrs?' '+attrs:'')+' style="'+st+'">'+(colgroup||'')+'<thead><tr>'+th+'</tr></thead><tbody>';
 }
 const TABLE_CLOSE='</tbody></table></div>';
+function pagerHtml(page,total,perPage,fnName){
+  const pages=Math.max(1,Math.ceil(total/perPage));
+  return '<button class="ghost" '+(page<=1?'disabled ':'')+'onclick="'+fnName+'('+(page-1)+')">'+t('aud.prev')+'</button><span class="muted">'+t('aud.page').replace('{p}',page).replace('{n}',pages).replace('{t}',total)+'</span><button class="ghost" '+(page>=pages?'disabled ':'')+'onclick="'+fnName+'('+(page+1)+')">'+t('aud.next')+'</button>';
+}
+function totalLine(n){return '<p class="muted" style="margin:0 0 8px">'+t('app.total').replace('{t}',n)+'</p>';}
 // v44: click a truncated table cell to expand the full text in place,
 // click again to collapse (single-line-overflow guide: do not rely on
 // title alone, it is unreachable from the keyboard and on touch, so
@@ -2943,7 +2956,7 @@ function renderDevStat(){
   if(!ME||!ME.is_admin||!DEV_CACHE)return;
   const devs=DEV_CACHE.devices||[];
   const online=devs.filter(d=>devIsOnline(d,DEV_CACHE.now)).length;
-  $('stat-devices').textContent=t('ov.dev_online').replace('{o}',online).replace('{t}',devs.length);
+  $('stat-devices').innerHTML=online+'<span class="stat-unit">/ '+devs.length+' '+t('ov.dev_online_unit')+'</span>';
 }
 function renderDevices(){
   const j=DEV_CACHE; if(!j)return;
@@ -2954,8 +2967,8 @@ function renderDevices(){
   DEV_RENDERED=list;
   if(!list.length){$('dev-list').innerHTML='<p class="muted">'+t('dev.empty')+'</p>';return;}
   const admin=!!(ME&&ME.is_admin);
-  $('dev-list').innerHTML=tableOpen(t('dev.title'),[t('dev.id'),t('dev.status'),t('dev.hostname'),t('dev.os'),t('dev.owner'),t('dev.version'),t('dev.last_seen'),t('dev.last_relay')],820,'','<colgroup><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:13%"><col style="width:14%"><col style="width:7%"><col style="width:16%"><col style="width:17%"></colgroup>')+
-    list.map((d,i)=>`<tr><td>${esc(d.device_id)}</td><td>${devIsOnline(d,j.now)?'<span class="pill on">'+t('dev.online')+'</span>':'<span class="pill off">'+t('dev.offline')+'</span>'}</td><td class="trunc" title="${esc(d.hostname||'')}">${esc(d.hostname||'')}</td><td class="trunc" title="${esc(d.os||'')}"><span class="os-chip">${esc(d.os||'')}</span></td>${devOwnerCell(d,i,admin)}<td>${esc(d.version||'')}</td><td class="trunc" title="${esc(d.last_seen?fmtTime(d.last_seen):'-')}">${d.last_seen?fmtTime(d.last_seen):'-'}</td><td class="trunc" title="${esc(d.last_relay||'-')}">${esc(d.last_relay||'-')}</td></tr>`).join('')+TABLE_CLOSE;
+  $('dev-list').innerHTML=totalLine(list.length)+tableOpen(t('dev.title'),[t('dev.id'),t('dev.status'),t('dev.hostname'),t('dev.os'),t('dev.owner'),t('dev.version'),t('dev.last_seen'),t('dev.last_relay')],860,'','<colgroup><col style="width:11%"><col style="width:8%"><col style="width:14%"><col style="width:16%"><col style="width:13%"><col style="width:7%"><col style="width:15%"><col style="width:16%"></colgroup>')+
+    list.map((d,i)=>`<tr><td class="mono">${esc(d.device_id)}</td><td>${devIsOnline(d,j.now)?'<span class="pill on">'+t('dev.online')+'</span>':'<span class="pill off">'+t('dev.offline')+'</span>'}</td><td class="trunc" title="${esc(d.hostname||'-')}">${esc(d.hostname||'-')}</td><td class="trunc" title="${esc(d.os||'-')}">${d.os?'<span class="os-chip">'+esc(d.os)+'</span>':'-'}</td>${devOwnerCell(d,i,admin)}<td class="mono">${esc(d.version||'-')}</td><td class="trunc" title="${esc(d.last_seen?fmtTime(d.last_seen):'-')}">${d.last_seen?fmtTime(d.last_seen):'-'}</td><td class="trunc mono" title="${esc(d.last_relay||'-')}">${esc(d.last_relay||'-')}</td></tr>`).join('')+TABLE_CLOSE;
   syncDevDetailsToggle();
 }
 function devOwnerCell(d,i,admin){
@@ -3384,10 +3397,9 @@ async function loadOpLog(page){
   if(!j.items.length){ $('log-list').innerHTML='<p class="muted">'+t('log.empty')+'</p>'; }
   else{
     $('log-list').innerHTML=tableOpen(t('log.op_title'),[t('log.time'),t('usr.username'),t('log.ip'),t('log.action'),t('log.detail')],760,'','<colgroup><col style="width:18%"><col style="width:13%"><col style="width:14%"><col style="width:12%"><col style="width:43%"></colgroup>')+
-    j.items.map(x=>'<tr><td class="trunc" title="'+esc(fmtTime(x.ts))+'">'+fmtTime(x.ts)+'</td><td class="trunc" title="'+esc(x.username)+'">'+esc(x.username)+'</td><td class="trunc" title="'+esc(x.ip||'-')+'">'+esc(x.ip||'-')+'</td><td>'+esc(t('log.act.'+x.action)===('log.act.'+x.action)?x.action:t('log.act.'+x.action))+'</td><td class="trunc" title="'+esc(x.detail||'')+'">'+esc(x.detail||'')+'</td></tr>').join('')+TABLE_CLOSE;
+    j.items.map(x=>'<tr><td class="trunc" title="'+esc(fmtTime(x.ts))+'">'+fmtTime(x.ts)+'</td><td class="trunc" title="'+esc(x.username)+'">'+esc(x.username)+'</td><td class="trunc mono" title="'+esc(x.ip||'-')+'">'+esc(x.ip||'-')+'</td><td>'+esc(t('log.act.'+x.action)===('log.act.'+x.action)?x.action:t('log.act.'+x.action))+'</td><td class="trunc" title="'+esc(x.detail||'-')+'">'+esc(x.detail||'-')+'</td></tr>').join('')+TABLE_CLOSE;
   }
-  const pages=Math.max(1,Math.ceil(j.total/50));
-  $('log-pager').innerHTML=(LOG_PAGE>1?'<button class="ghost" onclick="loadOpLog('+(LOG_PAGE-1)+')">'+t('aud.prev')+'</button> ':'')+'<span class="muted">'+LOG_PAGE+' / '+pages+' · '+j.total+'</span>'+(LOG_PAGE<pages?' <button class="ghost" onclick="loadOpLog('+(LOG_PAGE+1)+')">'+t('aud.next')+'</button>':'');
+  $('log-pager').innerHTML=pagerHtml(LOG_PAGE,j.total,50,'loadOpLog');
 }
 let PRES_PAGE=1;
 async function loadPresence(page){
@@ -3398,10 +3410,9 @@ async function loadPresence(page){
   if(!j.items.length){ $('pres-list').innerHTML='<p class="muted">'+t('log.empty')+'</p>'; }
   else{
     $('pres-list').innerHTML=tableOpen(t('log.presence_title'),[t('log.time'),t('dev.id'),t('usr.username'),t('log.event')],760,'','<colgroup><col style="width:22%"><col style="width:24%"><col style="width:24%"><col style="width:30%"></colgroup>')+
-    j.items.map(x=>'<tr><td class="trunc" title="'+esc(fmtTime(x.ts))+'">'+fmtTime(x.ts)+'</td><td class="trunc" title="'+esc(x.device_id)+'">'+esc(x.device_id)+'</td><td class="trunc" title="'+esc(x.username||'')+'">'+(x.username?esc(x.username):'<span class=muted>'+t('dev.unbound')+'</span>')+'</td><td>'+(x.event==='online'?'<span class="pill on">'+t('dev.online')+'</span>':'<span class="pill off">'+t('dev.offline')+'</span>')+'</td></tr>').join('')+TABLE_CLOSE;
+    j.items.map(x=>'<tr><td class="trunc" title="'+esc(fmtTime(x.ts))+'">'+fmtTime(x.ts)+'</td><td class="trunc mono" title="'+esc(x.device_id)+'">'+esc(x.device_id)+'</td><td class="trunc" title="'+esc(x.username||'')+'">'+(x.username?esc(x.username):'<span class=muted>'+t('dev.unbound')+'</span>')+'</td><td>'+(x.event==='online'?'<span class="pill on">'+t('dev.online')+'</span>':'<span class="pill off">'+t('dev.offline')+'</span>')+'</td></tr>').join('')+TABLE_CLOSE;
   }
-  const pages=Math.max(1,Math.ceil(j.total/50));
-  $('pres-pager').innerHTML=(PRES_PAGE>1?'<button class="ghost" onclick="loadPresence('+(PRES_PAGE-1)+')">'+t('aud.prev')+'</button> ':'')+'<span class="muted">'+PRES_PAGE+' / '+pages+' · '+j.total+'</span>'+(PRES_PAGE<pages?' <button class="ghost" onclick="loadPresence('+(PRES_PAGE+1)+')">'+t('aud.next')+'</button>':'');
+  $('pres-pager').innerHTML=pagerHtml(PRES_PAGE,j.total,50,'loadPresence');
 }
 $('pres-search').onclick=()=>loadPresence(1);
 $('pres-refresh').onclick=()=>loadPresence(PRES_PAGE);
@@ -3432,7 +3443,7 @@ async function loadLocks(){
   if(!rows.length){ $('locks-list').innerHTML='<p class="muted">'+t('lock.empty')+'</p>'; return; }
   window.__LOCKS=rows;
   $('locks-list').innerHTML=tableOpen(t('lock.title'),[t('lock.kind'),t('lock.key'),t('lock.until'),t('lock.level'),t('usr.actions')],680,'','<colgroup><col style="width:12%"><col style="width:30%"><col style="width:24%"><col style="width:10%"><col style="width:24%"></colgroup>')+
-  rows.map((x,i)=>'<tr><td>'+(x.kind==='ip'?t('lock.kind_ip'):t('lock.kind_account'))+'</td><td class="trunc" title="'+esc(x.key)+'">'+esc(x.key)+'</td><td class="trunc" title="'+esc(fmtTime(x.until))+'">'+fmtTime(x.until)+'</td><td>'+x.level+'</td><td><button class="linkbtn" onclick="unlockLock('+i+')">'+t('lock.unlock')+'</button></td></tr>').join('')+TABLE_CLOSE;
+  rows.map((x,i)=>'<tr><td>'+(x.kind==='ip'?t('lock.kind_ip'):t('lock.kind_account'))+'</td><td class="trunc mono" title="'+esc(x.key)+'">'+esc(x.key)+'</td><td class="trunc" title="'+esc(fmtTime(x.until))+'">'+fmtTime(x.until)+'</td><td>'+x.level+'</td><td><button class="linkbtn" onclick="unlockLock('+i+')">'+t('lock.unlock')+'</button></td></tr>').join('')+TABLE_CLOSE;
 }
 async function unlockLock(i){
   if(!ME||!ME.is_admin){showToast(t('lock.admin_only'),'err');return;}
@@ -3452,14 +3463,16 @@ async function loadOverview(){
 async function loadLinkCheck(){
   let j; try{ j=await api('/api/admin/link-check'); }catch(e){ return; }
   if(!j.ok)return;
-  const lines=[];
-  lines.push(j.relays?t('link.relays').replace('{o}',j.relays_online).replace('{t}',j.relays):t('link.no_relay'));
-  if(j.hbbr_down)lines.push(t('link.hbbr_down').replace('{n}',j.hbbr_down));
-  lines.push(j.rotation?t('link.rotation').replace('{n}',j.rotation):t('link.rotation_empty'));
-  lines.push(t('link.devices').replace('{o}',j.devices_online).replace('{t}',j.devices));
-  lines.push(t('link.relayed').replace('{n}',j.relayed_devices));
-  if(j.devices>0&&j.relayed_devices*2>j.devices)lines.push(t('link.all_relayed'));
-  $('link-body').innerHTML=lines.map(l=>'<p class="muted" style="margin:4px 0">'+esc(l)+'</p>').join('');
+  const row=(k,v)=>'<div class="link-row"><span class="link-k">'+esc(k)+'</span><span>'+v+'</span></div>';
+  const pill=(cls,txt)=>'<span class="pill '+cls+'">'+esc(txt)+'</span>';
+  const rows=[];
+  rows.push(row(t('link.k_relays'),j.relays?pill(j.relays_online?'on':'off',t('link.online_n').replace('{o}',j.relays_online).replace('{t}',j.relays)):pill('warn',t('link.no_relay'))));
+  if(j.hbbr_down)rows.push(row(t('link.k_warn'),pill('warn',t('link.hbbr_down').replace('{n}',j.hbbr_down))));
+  rows.push(row(t('link.k_rotation'),j.rotation?pill('on',t('link.entries').replace('{n}',j.rotation)):pill('warn',t('link.rotation_empty'))));
+  rows.push(row(t('link.k_devices'),pill(j.devices_online?'on':'off',t('link.online_n').replace('{o}',j.devices_online).replace('{t}',j.devices))));
+  rows.push(row(t('link.k_relayed'),esc(t('link.devices_n').replace('{n}',j.relayed_devices))));
+  if(j.devices>0&&j.relayed_devices*2>j.devices)rows.push(row(t('link.k_warn'),pill('warn',t('link.all_relayed'))));
+  $('link-body').innerHTML=rows.join('');
 }
 async function loadDevices(){
   let j; try{ j=await api('/api/devices'); }catch(e){ if(e.message!=='unauth')loadFail($('dev-list'),'loadDevices'); return; }
@@ -3489,7 +3502,7 @@ function fmtDur(sec){
 function whoCell(id,name,username){
   const main=esc(name||id||'-');
   const sub=[id,username].filter(Boolean).map(esc).join(' · ');
-  return main+(sub&&sub!==main?'<br><span class="muted">'+sub+'</span>':'');
+  return main+(sub&&sub!==main?'<br><span class="muted mono">'+sub+'</span>':'');
 }
 function auditFilterQS(page){
   const q=$('aud-q').value.trim(), days=$('aud-days').value;
@@ -3521,7 +3534,7 @@ function setAuditTab(tab){
 document.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>setAuditTab(b.dataset.atab));
 function auditPager(el,page,total,perPage,fn){
   const pages=Math.max(1,Math.ceil(total/perPage));
-  el.innerHTML='<button class="ghost" data-pg="prev"'+(page<=1?' disabled':'')+'>'+t('aud.prev')+'</button> <span class="muted">'+t('aud.page').replace('{p}',page).replace('{n}',pages).replace('{t}',total)+'</span> <button class="ghost" data-pg="next"'+(page>=pages?' disabled':'')+'>'+t('aud.next')+'</button>';
+  el.innerHTML='<button class="ghost" data-pg="prev"'+(page<=1?' disabled':'')+'>'+t('aud.prev')+'</button><span class="muted">'+t('aud.page').replace('{p}',page).replace('{n}',pages).replace('{t}',total)+'</span><button class="ghost" data-pg="next"'+(page>=pages?' disabled':'')+'>'+t('aud.next')+'</button>';
   el.querySelector('[data-pg="prev"]').onclick=()=>fn(page-1);
   el.querySelector('[data-pg="next"]').onclick=()=>fn(page+1);
 }
@@ -3548,7 +3561,7 @@ async function loadAuditAlarms(page){
       const info=r.info||{};
       const detail=info.message||info.conn_type||'';
       const raw=JSON.stringify(info);
-      return `<tr><td class="trunc" title="${esc(fmtTime(r.received_at))}">${fmtTime(r.received_at)}</td><td>${whoCell(r.device_id,r.hostname,r.username)}</td><td>${esc(alarmTypeName(r.typ))}</td><td>${whoCell(r.peer_id,r.peer_name,r.peer_username)}${r.ip?'<br><span class="muted">'+esc(r.ip)+'</span>':''}</td><td class="trunc" title="${esc(raw)}">${detail?esc(detail):'<span class="muted">'+esc(raw)+'</span>'}</td></tr>`;
+      return `<tr><td class="trunc" title="${esc(fmtTime(r.received_at))}">${fmtTime(r.received_at)}</td><td>${whoCell(r.device_id,r.hostname,r.username)}</td><td>${esc(alarmTypeName(r.typ))}</td><td>${whoCell(r.peer_id,r.peer_name,r.peer_username)}${r.ip?'<br><span class="muted mono">'+esc(r.ip)+'</span>':''}</td><td class="trunc" title="${esc(raw)}">${detail?esc(detail):'<span class="muted">'+esc(raw)+'</span>'}</td></tr>`;
     }).join('')+TABLE_CLOSE;}
   auditPager($('aud-pager-alarm'),AUDITA_PAGE,j.total,j.per_page,loadAuditAlarms);
 }
@@ -3588,13 +3601,10 @@ async function loadAudit(page){
       const relay=s.relayed===true?t('aud.relayed'):s.relayed===false?t('aud.direct'):t('aud.unknown');
       const closedMark=s.closed_by==='stale'?' <span class="muted">'+t('aud.closed_stale')+'</span>':s.closed_by==='offline'?' <span class="muted">'+t('aud.closed_offline')+'</span>':'';
       const statusCell=open?'<span class="pill on">'+t('aud.open')+'</span> <button class="linkbtn danger" data-disc-did="'+esc(s.device_id)+'" data-disc-cid="'+s.conn_id+'">'+t('aud.disconnect')+'</button>':'<span class="pill off">'+t('aud.closed')+'</span>'+closedMark;
-      return `<tr><td class="trunc" title="${esc(fmtTime(s.started_at))}">${fmtTime(s.started_at)}</td><td>${whoCell(s.controller_id,s.controller_name,s.controller_username)}</td><td>${whoCell(s.device_id,s.controlled_hostname,s.controlled_username)}</td><td class="trunc" title="${esc(s.controller_ip||'-')}">${esc(s.controller_ip||'-')}</td><td>${relay}</td><td class="trunc" title="${esc(s.relay_server||'—')}">${esc(s.relay_server||'—')}</td><td class="nowrap">${dur}</td><td>${statusCell}</td></tr>`;
+      return `<tr><td class="trunc" title="${esc(fmtTime(s.started_at))}">${fmtTime(s.started_at)}</td><td>${whoCell(s.controller_id,s.controller_name,s.controller_username)}</td><td>${whoCell(s.device_id,s.controlled_hostname,s.controlled_username)}</td><td class="trunc mono" title="${esc(s.controller_ip||'-')}">${esc(s.controller_ip||'-')}</td><td>${relay}</td><td class="trunc" title="${esc(s.relay_server||'-')}">${esc(s.relay_server||'-')}</td><td class="nowrap">${dur}</td><td>${statusCell}</td></tr>`;
     }).join('')+TABLE_CLOSE;}
-  const pages=Math.max(1,Math.ceil(j.total/j.per_page));
-  $('aud-pager').innerHTML='<button class="ghost" id="aud-prev"'+(AUDIT_PAGE<=1?' disabled':'')+'>'+t('aud.prev')+'</button> <span class="muted">'+t('aud.page').replace('{p}',AUDIT_PAGE).replace('{n}',pages).replace('{t}',j.total)+'</span> <button class="ghost" id="aud-next"'+(AUDIT_PAGE>=pages?' disabled':'')+'>'+t('aud.next')+'</button>';
+  $('aud-pager').innerHTML=pagerHtml(AUDIT_PAGE,j.total,j.per_page,'loadAudit');
   document.querySelectorAll('#aud-list [data-disc-did]').forEach(b=>{b.onclick=()=>disconnectSession(b.dataset.discDid,+b.dataset.discCid);});
-  $('aud-prev').onclick=()=>loadAudit(AUDIT_PAGE-1);
-  $('aud-next').onclick=()=>loadAudit(AUDIT_PAGE+1);
 }
 $('aud-search').onclick=()=>loadAuditCurrent(1);
 $('aud-days').onchange=()=>loadAuditCurrent(1);
@@ -3618,14 +3628,14 @@ function renderRelays(relays){
   const el=$('relay-list'); if(!el)return;
   if(!relays.length){el.innerHTML='<p class="muted">'+t('relay.empty')+'</p>';return;}
   el.innerHTML=tableOpen(t('relay.title'),[t('relay.node'),t('relay.status'),t('relay.address'),t('relay.port'),t('relay.sessions'),t('relay.throughput'),t('relay.last_hb')],760,'','<colgroup><col style="width:17%"><col style="width:10%"><col style="width:22%"><col style="width:9%"><col style="width:10%"><col style="width:13%"><col style="width:19%"></colgroup>')+
-    relays.map(r=>`<tr><td><a href="javascript:void(0)" onclick="showRelay(${r.id})">${esc(r.name)}</a><span class="badge">${t('relay.badge')}</span></td><td>${r.online?'<span class="pill on">'+t('relay.online')+'</span>':'<span class="pill off">'+t('relay.offline')+'</span>'}</td><td class="trunc" title="${esc(r.address||r.public_ip||r.last_ip||'')}">${esc(r.address||r.public_ip||r.last_ip||'')}</td><td>${r.listen_port||'-'}</td><td>${r.sessions}</td><td>${r.total_kbps} kb/s</td><td class="trunc" title="${r.last_heartbeat?esc(fmtTime(r.last_heartbeat)):t('relay.never')}">${r.last_heartbeat?fmtTime(r.last_heartbeat):t('relay.never')}</td></tr>`).join('')+TABLE_CLOSE;
+    relays.map(r=>`<tr><td><a href="javascript:void(0)" onclick="showRelay(${r.id})">${esc(r.name)}</a><span class="badge">${t('relay.badge')}</span></td><td>${r.online?'<span class="pill on">'+t('relay.online')+'</span>':'<span class="pill off">'+t('relay.offline')+'</span>'}</td><td class="trunc mono" title="${esc(r.address||r.public_ip||r.last_ip||'-')}">${esc(r.address||r.public_ip||r.last_ip||'-')}</td><td class="mono">${r.listen_port||'-'}</td><td>${r.sessions}</td><td>${r.total_kbps} kb/s</td><td class="trunc" title="${r.last_heartbeat?esc(fmtTime(r.last_heartbeat)):t('relay.never')}">${r.last_heartbeat?fmtTime(r.last_heartbeat):t('relay.never')}</td></tr>`).join('')+TABLE_CLOSE;
 }
 async function loadRelayLinks(){
   let j; try{ j=await api('/api/admin/relays/reg-tokens'); }catch(e){ if(e.message!=='unauth')$('relay-links').innerHTML='<p class="err">'+t('relay.load_fail')+'</p>'; return; }
   if(!j.ok){ $('relay-links').innerHTML='<p class="err">'+esc(j.error||t('relay.load_fail'))+'</p>'; return; }
   const open=j.tokens.filter(x=>!x.used_at);
   if(!open.length){$('relay-links').innerHTML='<p class="muted">'+t('relay.links_empty')+'</p>';return;}
-  $('relay-links').innerHTML=tableOpen(t('relay.links_title'),[t('relay.label'),t('relay.links_created'),t('relay.links_expires'),''],560,'','<colgroup><col style="width:30%"><col style="width:25%"><col style="width:25%"><col style="width:20%"></colgroup>')+
+  $('relay-links').innerHTML=tableOpen(t('relay.links_title'),[t('relay.label'),t('relay.links_created'),t('relay.links_expires'),t('usr.actions')],560,'','<colgroup><col style="width:30%"><col style="width:25%"><col style="width:25%"><col style="width:20%"></colgroup>')+
     open.map(x=>`<tr><td class="trunc" title="${esc(x.label||x.token_id.slice(0,8))}">${esc(x.label||x.token_id.slice(0,8))}</td><td class="trunc" title="${esc(fmtTime(x.created_at))}">${fmtTime(x.created_at)}</td><td class="trunc" title="${esc(fmtTime(x.expires_at))}">${fmtTime(x.expires_at)}</td><td><button class="linkbtn danger" onclick="relayRevokeLink('${esc(x.token_id)}')">${t('relay.links_revoke')}</button></td></tr>`).join('')+TABLE_CLOSE;
 }
 async function relayRevokeLink(tokenId){
@@ -3663,28 +3673,28 @@ async function showRelay(id){
   const lim=v=>(v==null?'':v);
   $('relay-detail').innerHTML='<p><button class="ghost" onclick="backRelay()">'+t('relay.detail_back')+'</button></p>'+
     '<h2>'+esc(n.name)+'<span class="badge">'+t('relay.badge')+'</span></h2>'+
-    '<div class="table-wrapper" tabindex="0" role="region" aria-label="'+esc(n.name||t('relay.title'))+'"><table class="kv" style="min-width:360px"><colgroup><col style="width:30%"><col style="width:70%"></colgroup><tbody>'+
-    '<tr><th>'+t('relay.status')+'</th><td>'+(n.online?'<span class="ok">'+t('relay.online')+'</span>':'<span class="muted">'+t('relay.offline')+'</span>')+'</td></tr>'+
-    '<tr><th>'+t('relay.address')+'</th><td>'+esc(n.address||n.public_ip||n.last_ip||t('relay.unknown_time'))+'</td></tr>'+
-    '<tr><th>'+t('relay.rotation')+'</th><td>'+(n.in_rotation?'<span class="ok">'+t('relay.rotation_in')+'</span>':'<span class="muted">'+t('relay.rotation_out')+'</span>')+'</td></tr>'+
-    '<tr><th>'+t('relay.port')+'</th><td>'+(n.listen_port||'-')+'</td></tr>'+
-    '<tr><th>'+t('relay.last_ip')+'</th><td>'+esc(n.last_ip||t('relay.unknown_time'))+'</td></tr>'+
-    '<tr><th>'+t('relay.agent_ver')+'</th><td>'+esc(n.agent_version||t('relay.unknown_time'))+'</td></tr>'+
-    '<tr><th>'+t('relay.hbbr_ver')+'</th><td>'+esc(n.hbbr_version||t('relay.unknown_time'))+'</td></tr>'+
-    '<tr><th>'+t('relay.hbbr_running')+'</th><td>'+(n.hbbr_running?'<span class="ok">'+t('relay.hbbr_running')+'</span>':'<span class="muted">'+t('relay.hbbr_down')+'</span>')+'</td></tr>'+
-    '<tr><th>'+t('relay.started_at')+'</th><td>'+(n.hbbr_started_at?fmtTime(n.hbbr_started_at):t('relay.unknown_time'))+'</td></tr>'+
-    '<tr><th>'+t('relay.last_hb')+'</th><td>'+(n.last_heartbeat?fmtTime(n.last_heartbeat):t('relay.never'))+'</td></tr>'+
-    '<tr><th>'+t('relay.sessions')+'</th><td>'+n.sessions+'</td></tr>'+
-    '<tr><th>'+t('relay.throughput')+'</th><td>'+n.total_kbps+' kb/s</td></tr>'+
-    '<tr><th>'+t('relay.key_done')+'</th><td>'+(n.key_delivered?'<span class="ok">'+t('relay.key_done')+'</span>':'<span class="muted">'+t('relay.key_pending')+'</span>')+'</td></tr>'+
-    '<tr><th>'+t('relay.cfg_ver')+'</th><td>'+n.applied_version+' / '+n.config_version+'</td></tr>'+
-    '<tr><th>'+t('relay.pending_cmd')+'</th><td>'+esc(n.pending_command||'-')+'</td></tr></tbody></table></div>'+
+    '<div class="kv-grid">'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.status')+'</span><span class="kv-v">'+(n.online?'<span class="pill on">'+t('relay.online')+'</span>':'<span class="pill off">'+t('relay.offline')+'</span>')+'</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.address')+'</span><span class="kv-v mono">'+esc(n.address||n.public_ip||n.last_ip||t('relay.unknown_time'))+'</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.rotation')+'</span><span class="kv-v">'+(n.in_rotation?'<span class="pill on">'+t('relay.rotation_in')+'</span>':'<span class="pill off">'+t('relay.rotation_out')+'</span>')+'</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.port')+'</span><span class="kv-v mono">'+(n.listen_port||'-')+'</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.last_ip')+'</span><span class="kv-v mono">'+esc(n.last_ip||t('relay.unknown_time'))+'</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.agent_ver')+'</span><span class="kv-v mono">'+esc(n.agent_version||t('relay.unknown_time'))+'</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.hbbr_ver')+'</span><span class="kv-v mono">'+esc(n.hbbr_version||t('relay.unknown_time'))+'</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.hbbr_running')+'</span><span class="kv-v">'+(n.hbbr_running?'<span class="pill on">'+t('relay.hbbr_running')+'</span>':'<span class="pill off">'+t('relay.hbbr_down')+'</span>')+'</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.started_at')+'</span><span class="kv-v">'+(n.hbbr_started_at?fmtTime(n.hbbr_started_at):t('relay.unknown_time'))+'</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.last_hb')+'</span><span class="kv-v">'+(n.last_heartbeat?fmtTime(n.last_heartbeat):t('relay.never'))+'</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.sessions')+'</span><span class="kv-v">'+n.sessions+'</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.throughput')+'</span><span class="kv-v mono">'+n.total_kbps+' kb/s</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.key_done')+'</span><span class="kv-v">'+(n.key_delivered?'<span class="pill on">'+t('relay.key_done')+'</span>':'<span class="pill warn">'+t('relay.key_pending')+'</span>')+'</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.cfg_ver')+'</span><span class="kv-v mono">'+n.applied_version+' / '+n.config_version+'</span></div>'+
+    '<div class="kv-item"><span class="kv-k">'+t('relay.pending_cmd')+'</span><span class="kv-v">'+esc(n.pending_command||'-')+'</span></div></div>'+
     '<h2 style="margin-top:20px">'+t('relay.cfg_title')+'</h2>'+
     '<p class="muted">'+t('relay.port_change_note')+'</p><div class="err" id="relay-cfg-err"></div><div class="ok" id="relay-cfg-ok"></div>'+
     '<label>'+t('relay.port')+'</label><input id="rcfg-port" type="number" value="'+(cfg.port||21117)+'">'+
-    '<label>'+t('relay.limit_speed')+'</label><input id="rcfg-ls" type="number" step="any" min="0" value="'+lim(cfg.limit_speed)+'" placeholder="'+t('relay.default_hint')+'">'+
-    '<label>'+t('relay.limit_total')+'</label><input id="rcfg-tb" type="number" step="any" min="0" value="'+lim(cfg.total_bandwidth)+'" placeholder="'+t('relay.default_hint')+'">'+
-    '<label>'+t('relay.limit_single')+'</label><input id="rcfg-sb" type="number" step="any" min="0" value="'+lim(cfg.single_bandwidth)+'" placeholder="'+t('relay.default_hint')+'">'+
+    '<label>'+t('relay.limit_speed')+'</label><input id="rcfg-ls" type="number" style="width:min(320px,100%)" step="any" min="0" value="'+lim(cfg.limit_speed)+'" placeholder="'+t('relay.default_hint')+'">'+
+    '<label>'+t('relay.limit_total')+'</label><input id="rcfg-tb" type="number" style="width:min(320px,100%)" step="any" min="0" value="'+lim(cfg.total_bandwidth)+'" placeholder="'+t('relay.default_hint')+'">'+
+    '<label>'+t('relay.limit_single')+'</label><input id="rcfg-sb" type="number" style="width:min(320px,100%)" step="any" min="0" value="'+lim(cfg.single_bandwidth)+'" placeholder="'+t('relay.default_hint')+'">'+
     '<p><button id="rcfg-push" onclick="relayPushCfg('+n.id+')">'+t('relay.push')+'</button> '+
     '<button class="ghost" aria-pressed="'+(n.in_rotation?'true':'false')+'" onclick="relayToggleRotation('+n.id+','+(n.in_rotation?'true':'false')+')">'+t(n.in_rotation?'relay.rotation_remove':'relay.rotation_add')+'</button> '+
     '<button class="ghost" onclick="relayRestart('+n.id+')">'+t('relay.restart')+'</button> '+
@@ -3722,8 +3732,8 @@ async function loadUsers(){
   let j; try{ j=await api('/api/admin/users'); }catch(e){ if(e.message!=='unauth')loadFail($('user-list'),'loadUsers'); return; }
   if(!j.ok){ loadFail($('user-list'),'loadUsers',j.error); return; }
   USERS=j.users;
-  $('user-list').innerHTML=tableOpen(t('usr.title'),[t('usr.username'),t('usr.role'),t('usr.status'),t('usr.created'),t('usr.actions')],720,'','<colgroup><col style="width:18%"><col style="width:10%"><col style="width:10%"><col style="width:20%"><col style="width:42%"></colgroup>')+
-    j.users.map((u,i)=>`<tr><td class="trunc" title="${esc(u.username)}">${avatarHtml(u.avatar,26)} ${esc(u.username)}</td><td>${u.is_admin?t('usr.admin'):t('usr.regular')}</td><td>${u.disabled?t('usr.disabled'):t('usr.active')}</td><td class="trunc" title="${esc(fmtTime(u.created_at))}">${fmtTime(u.created_at)}</td>
+  $('user-list').innerHTML=totalLine(j.users.length)+tableOpen(t('usr.title'),[t('usr.username'),t('usr.role'),t('usr.status'),t('usr.created'),t('usr.actions')],760,'','<colgroup><col style="width:22%"><col style="width:12%"><col style="width:12%"><col style="width:24%"><col style="width:30%"></colgroup>')+
+    j.users.map((u,i)=>`<tr><td class="trunc" title="${esc(u.username)}">${avatarHtml(u.avatar,26)} ${esc(u.username)}</td><td><span class="badge">${u.is_admin?t('usr.admin'):t('usr.regular')}</span></td><td>${u.disabled?'<span class="pill off">'+t('usr.disabled')+'</span>':'<span class="pill on">'+t('usr.active')+'</span>'}</td><td class="trunc" title="${esc(fmtTime(u.created_at))}">${fmtTime(u.created_at)}</td>
     <td><button class="linkbtn" onclick="uact(USERS[${i}].username,'${u.disabled?'enable':'disable'}')">${u.disabled?t('usr.enable'):t('usr.disable')}</button>
     <button class="linkbtn" onclick="uact(USERS[${i}].username,'${u.is_admin?'unadmin':'admin'}')">${u.is_admin?t('usr.unadmin'):t('usr.make_admin')}</button>
     <button class="linkbtn" onclick="upwd(USERS[${i}].username)">${t('usr.reset_pwd')}</button>
@@ -3768,7 +3778,7 @@ async function loadTokens(){
   let j; try{ j=await api('/api/tokens'); }catch(e){ if(e.message!=='unauth')loadFail($('tok-list'),'loadTokens'); return; }
   if(!j.ok){ loadFail($('tok-list'),'loadTokens',j.error); return; }
   TOKENS=j.tokens;
-  $('tok-list').innerHTML=j.tokens.length?tableOpen(t('tok.title'),[t('tok.remark'),t('tok.created'),t('tok.last_used'),''],560,'','<colgroup><col style="width:30%"><col style="width:25%"><col style="width:25%"><col style="width:20%"></colgroup>')+
+  $('tok-list').innerHTML=j.tokens.length?totalLine(j.tokens.length)+tableOpen(t('tok.title'),[t('tok.remark'),t('tok.created'),t('tok.last_used'),t('usr.actions')],560,'','<colgroup><col style="width:30%"><col style="width:25%"><col style="width:25%"><col style="width:20%"></colgroup>')+
     j.tokens.map((t,i)=>`<tr><td class="trunc" title="${esc(t.name)}">${esc(t.name)}</td><td class="trunc" title="${esc(fmtTime(t.created_at))}">${fmtTime(t.created_at)}</td><td class="trunc" title="${t.last_used_at?esc(fmtTime(t.last_used_at)):'-'}">${t.last_used_at?fmtTime(t.last_used_at):'-'}</td><td><button class="linkbtn danger" onclick="tdel(${i})">${window.t('tok.revoke')}</button></td></tr>`).join('')+TABLE_CLOSE:'<p class="muted">'+t('tok.empty')+'</p>';
 }
 $('tok-create').onclick=async()=>{
@@ -3793,16 +3803,16 @@ async function loadGen(){
   let j; try{ j=await api('/api/admin/gen-clients'); }catch(e){ if(e.message!=='unauth')loadFail($('gen-list'),'loadGen'); return; }
   if(!j.ok){ loadFail($('gen-list'),'loadGen',j.error); return; }
   GEN=j.clients;
-  $('gen-list').innerHTML=j.clients.length?tableOpen(t('gen.title'),[t('gen.file'),t('gen.remark'),t('gen.by'),t('gen.time'),t('gen.link'),t('usr.actions')],760,'class="gent"','<colgroup><col style="width:21%"><col style="width:9%"><col style="width:9%"><col style="width:17%"><col style="width:28%"><col style="width:16%"></colgroup>')+
-    j.clients.map((c,i)=>`<tr><td class="fname">${esc(c.filename)}</td><td class="trunc" title="${esc(c.label||'')}">${esc(c.label||'')}</td><td class="trunc" title="${esc(c.created_by||'')}">${esc(c.created_by||'')}</td><td class="trunc" title="${esc(fmtTime(c.created_at))}">${fmtTime(c.created_at)}</td>
-    <td><div class="dl"><input readonly value="${esc(c.download_url)}"><button class="ghost" onclick="copyText(this.closest('.dl').querySelector('input').value,this)">${t('app.copy')}</button><button class="ghost" onclick="window.open(this.closest('.dl').querySelector('input').value,'_blank')">${t('app.download')}</button></div></td>
+  $('gen-list').innerHTML=j.clients.length?totalLine(j.clients.length)+tableOpen(t('gen.title'),[t('gen.file'),t('gen.remark'),t('gen.by'),t('gen.time'),t('gen.link'),t('usr.actions')],860,'class="gent"','<colgroup><col style="width:24%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:29%"><col style="width:14%"></colgroup>')+
+    j.clients.map((c,i)=>`<tr><td class="fname">${esc(c.filename)}</td><td class="trunc" title="${esc(c.label||'-')}">${esc(c.label||'-')}</td><td class="trunc" title="${esc(c.created_by||'-')}">${esc(c.created_by||'-')}</td><td class="trunc" title="${esc(fmtTime(c.created_at))}">${fmtTime(c.created_at)}</td>
+    <td><div class="dl"><input class="mono" readonly value="${esc(c.download_url)}"><button class="ghost" onclick="copyText(this.closest('.dl').querySelector('input').value,this)">${t('app.copy')}</button><button class="ghost" onclick="window.open(this.closest('.dl').querySelector('input').value,'_blank')">${t('app.download')}</button></div></td>
     <td class="nowrap"><button class="linkbtn danger" onclick="gdel(${i})">${t('app.delete')}</button></td></tr>`).join('')+TABLE_CLOSE:'<p class="muted">'+(ME.is_admin?t('gen.empty_admin'):t('gen.empty_user'))+'</p>';
 }
 async function loadCfg(){
   let j; try{ j=await api('/api/client-config'); }catch(e){ if(e.message!=='unauth')loadFail($('cfg-body'),'loadCfg'); return; }
   if(!j.ok){ loadFail($('cfg-body'),'loadCfg',j.error); return; }
   if(!j.configured){ $('cfg-body').innerHTML='<p class="muted">'+(ME.is_admin?t('cfg.unconfigured_admin'):t('cfg.unconfigured_user'))+'</p>'; return; }
-  const row=(label,val)=>'<div class="field-row cfg-row"><label>'+label+'</label><input readonly value="'+esc(val)+'"><button class="ghost" onclick="copyText(this.closest(\'.cfg-row\').querySelector(\'input\').value,this)">'+t('app.copy')+'</button></div>';
+  const row=(label,val)=>'<div class="field-row cfg-row"><label>'+label+'</label><input class="mono" readonly value="'+esc(val)+'"><button class="ghost" onclick="copyText(this.closest(\'.cfg-row\').querySelector(\'input\').value,this)">'+t('app.copy')+'</button></div>';
   $('cfg-body').innerHTML=row(t('cfg.host'),j.host)+row(t('cfg.relay'),j.relay)+row(t('cfg.api'),j.api)+row(t('cfg.key'),j.key)+'<div class="dl" style="margin-top:8px"><input type="hidden" value="'+esc(j.share)+'"><button onclick="copyText(this.closest(\'.dl\').querySelector(\'input\').value,this)">'+t('cfg.copy_all')+'</button><button type="button" class="ghost" onclick="openCfgQr()">'+t('cfg.qr_btn')+'</button></div><p class="muted">'+t('cfg.copy_hint')+'</p>';
   CFG_SHARE=j.share;
 }
@@ -3877,7 +3887,7 @@ async function loadSettings(){
   $('set-lock-acct-secs').value=j.settings.lock_account_secs||'';
   $('set-oplog-ret').value=j.settings.op_log_retention_days||'90';
   clearSettingsDirty();
-  if(j.ports){const badge=(k,v)=>'<span class="port-badge">'+esc(t(k))+' <b>'+esc(String(v))+'</b></span>';
+  if(j.ports){const badge=(k,v)=>'<span class="port-badge">'+esc(t(k))+' <b class="mono">'+esc(String(v))+'</b></span>';
     let pl=badge('set.port_id',j.ports.rendezvous)+badge('set.port_nat',j.ports.nat_test)+badge('set.port_ws',j.ports.ws_rendezvous)+badge('set.port_relay',j.ports.relay)+badge('set.port_ws',j.ports.ws_relay)+badge('set.port_api',j.ports.api);
     if(j.ports.console)pl+=badge('set.port_console',j.ports.console_listen);
     if(j.ports.tls)pl+='<span class="port-badge">'+esc(t('set.port_https'))+'</span>';
