@@ -124,17 +124,30 @@ tbody tr:hover td,tbody tr:hover th{background:var(--accent-soft)}
 .ov-chart-today-label{font-size:12px;color:var(--text-3);margin-inline-end:6px}
 .ov-chart-svg{display:block;width:100%;height:72px}
 .ov-chart-wrap{position:relative}
-.ov-chart-val{position:absolute;transform:translateX(-50%);font-size:11px;line-height:1.2;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
-.ov-chart-val.today{color:var(--text-2);font-weight:600}
-.ov-chart-val.end{transform:translateX(-85%)}
+/* Hover tooltip card (reference: column highlight band + white
+   rounded card, date line, dot + metric name, value right).
+   Absolutely positioned inside the chart wrap; JS flips it to the
+   other side of the column near the edges so it never leaves the
+   card. Dark theme rides the elevated layer + border. */
+.ov-band{fill:var(--accent-soft);opacity:0;pointer-events:none}
+.ov-band.on{opacity:.6}
+.ov-hit{cursor:pointer}
+.ov-hit:focus{outline:none}
+.ov-chart-tip{position:absolute;top:2px;z-index:5;min-width:140px;padding:10px 12px;background:var(--elevated);border:1px solid var(--border-2);border-radius:8px;box-shadow:0 8px 24px rgba(19,24,32,.14);pointer-events:none;opacity:0;visibility:hidden}
+.ov-chart-tip.show{opacity:1;visibility:visible}
+.ov-tip-date{font-size:12px;color:var(--text-3);margin-bottom:4px;white-space:nowrap}
+.ov-tip-row{display:flex;align-items:center;gap:6px}
+.ov-tip-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.ov-tip-name{font-size:13px;color:var(--text-2);white-space:nowrap}
+.ov-tip-val{margin-inline-start:auto;padding-inline-start:18px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Bar grow-in (motion guide: animate transform/opacity on the
    compositor, opt in under no-preference so reduced-motion users
    get the static final state). */
 @media (prefers-reduced-motion:no-preference){
 .ov-bar{transform-box:fill-box;transform-origin:50% 100%;animation:ov-bar-grow .5s ease-out backwards}
-.ov-chart-val{animation:ov-val-in .3s ease-out backwards}
+.ov-chart-tip{transition:opacity .15s ease-out,visibility .15s}
+.ov-band{transition:opacity .15s ease-out}
 @keyframes ov-bar-grow{from{transform:scaleY(0)}}
-@keyframes ov-val-in{from{opacity:0}}
 }
 .ov-chart-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--text-3);margin-top:4px;font-variant-numeric:tabular-nums}
 .ov-range{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin-top:8px}
@@ -3512,6 +3525,8 @@ function fmtDurLong(sec){
   return fmtDur(sec);
 }
 let OV_STATS_SEL=[0,0,0,0]; // per-chart selected range in days; 0 = not switched yet
+let OV_TIP_UNPIN=[]; // unpin callbacks for the current render's tooltips
+document.addEventListener('pointerdown',e=>OV_TIP_UNPIN.forEach(f=>f(e)));
 function renderOvStats(stats,daily){
   const byDays={}; stats.forEach(s=>byDays[s.days]=s);
   const pct=v=>v==null?'-':(v*100).toFixed(1)+'%';
@@ -3523,7 +3538,7 @@ function renderOvStats(stats,daily){
   ];
   const md=ts=>{const d=new Date(ts*1000);return (d.getMonth()+1)+'/'+d.getDate();};
   const rangeLabel=days=>days===1?t('ov.st_today'):t('ov.st_'+days+'d');
-  const chart=(m,days)=>{
+  const chart=(m,mi,days)=>{
     const rows=daily.slice(-days);
     const vals=rows.map(d=>m.get(d));
     const max=m.scale||Math.max(0,...vals.map(v=>v||0));
@@ -3531,23 +3546,17 @@ function renderOvStats(stats,daily){
     const bw=Math.min(28,Math.max(4,slot*0.6));
     const n=rows.length;
     const bars=rows.map((d,i)=>{
-      const v=vals[i],h=max>0&&v?Math.max(2,Math.round(v/max*48)):0;
+      const v=vals[i],h=max>0&&v?Math.max(2,Math.round(v/max*56)):0;
       const today=i===n-1;
-      return '<rect x="'+(i*slot)+'" y="0" width="'+slot+'" height="72" fill="transparent"><title>'+esc(md(d.date)+' · '+m.fmt(v))+'</title></rect>'+
-        (h?'<rect class="ov-bar" style="animation-delay:'+(i*8)+'ms" x="'+(i*slot+(slot-bw)/2)+'" y="'+(64-h)+'" width="'+bw+'" height="'+h+'" rx="1.5" fill="'+m.color+'" opacity="'+(today?1:.55)+'" pointer-events="none"/>':'');
+      return '<rect class="ov-band" x="'+(i*slot)+'" y="0" width="'+slot+'" height="64"/>'+
+        (h?'<rect class="ov-bar" style="animation-delay:'+(i*8)+'ms" x="'+(i*slot+(slot-bw)/2)+'" y="'+(64-h)+'" width="'+bw+'" height="'+h+'" rx="1.5" fill="'+m.color+'" opacity="'+(today?1:.55)+'" pointer-events="none"/>':'')+
+        '<rect class="ov-hit" tabindex="'+(i===n-1?0:-1)+'" role="img" aria-label="'+esc(md(d.date)+' '+m.label+' '+m.fmt(v))+'" data-i="'+i+'" x="'+(i*slot)+'" y="0" width="'+slot+'" height="72" fill="transparent"/>';
     }).join('');
-    // Value labels above bars (HTML overlay: SVG text would distort
-    // under preserveAspectRatio="none"). All bars labelled up to 7;
-    // at 30 every 3rd counting back from today, hover for the rest.
-    const labels=rows.map((d,i)=>{
-      if(n>7&&(n-1-i)%3!==0)return '';
-      const v=vals[i],h=max>0&&v?Math.max(2,Math.round(v/max*48)):0;
-      const today=i===n-1;
-      const cls='ov-chart-val'+(today?' today':'')+(today&&n>7?' end':'');
-      return '<span class="'+cls+'" style="left:'+((i+0.5)/n*100).toFixed(2)+'%;top:'+(50-h)+'px;animation-delay:'+(i*8+280)+'ms">'+esc(m.fmt(v))+'</span>';
-    }).join('');
+    // No standing value labels: hovering / tapping / focusing a
+    // column shows the highlight band + tooltip card instead.
     return '<div class="ov-chart-wrap"><svg class="ov-chart-svg" viewBox="0 0 300 72" preserveAspectRatio="none" role="img" aria-label="'+esc(m.label)+'">'+bars+
-      '<line x1="0" y1="64.5" x2="300" y2="64.5" stroke="var(--border-2)"/></svg>'+labels+'</div>';
+      '<line x1="0" y1="64.5" x2="300" y2="64.5" stroke="var(--border-2)"/></svg>'+
+      '<div class="ov-chart-tip" role="tooltip"><div class="ov-tip-date"></div><div class="ov-tip-row"><span class="ov-tip-dot" style="background:'+m.color+'"></span><span class="ov-tip-name">'+esc(m.label)+'</span><span class="ov-tip-val"></span></div></div></div>';
   };
   $('ov-stats').innerHTML='<div class="ov-stats-grid">'+metrics.map((m,mi)=>{
     const sel=OV_STATS_SEL[mi];
@@ -3558,7 +3567,7 @@ function renderOvStats(stats,daily){
     const axis=rows.length>1?'<span>'+esc(md(rows[0].date))+'</span><span>'+esc(md(rows[rows.length-1].date))+'</span>'
       :'<span></span><span>'+(rows.length?esc(md(rows[0].date)):'')+'</span>';
     const btns=[1,3,7,30].map(d=>'<button type="button" data-ovrange="'+mi+':'+d+'" aria-pressed="'+(sel===d)+'"'+(sel===d?' class="active"':'')+'>'+esc(rangeLabel(d))+'</button>').join('');
-    return '<div'+(m.tip?' title="'+esc(m.tip)+'"':'')+'><div class="ov-chart-head"><h3>'+esc(m.label)+'</h3>'+head+'</div>'+chart(m,days)+
+    return '<div'+(m.tip?' title="'+esc(m.tip)+'"':'')+'><div class="ov-chart-head"><h3>'+esc(m.label)+'</h3>'+head+'</div>'+chart(m,mi,days)+
       '<div class="ov-chart-axis">'+axis+'</div>'+
       '<div class="ov-range" role="group" aria-label="'+esc(m.label)+'">'+btns+'</div></div>';
   }).join('')+'</div>';
@@ -3566,6 +3575,45 @@ function renderOvStats(stats,daily){
     const parts=b.dataset.ovrange.split(':');
     OV_STATS_SEL[Number(parts[0])]=Number(parts[1]);
     renderOvStats(stats,daily);
+  });
+  // Column tooltip: hover (mouse/pen), tap (touch, pinned until
+  // tapped elsewhere), keyboard focus with arrow-key roving.
+  OV_TIP_UNPIN=[];
+  const tipDate=ts=>new Date(ts*1000).toLocaleDateString(curLang()==='en'?'en-US':'zh-CN',{month:'long',day:'numeric'});
+  document.querySelectorAll('#ov-stats .ov-chart-wrap').forEach((wrap,mi)=>{
+    const m=metrics[mi],days=OV_STATS_SEL[mi]||30,rows=daily.slice(-days);
+    const tip=wrap.querySelector('.ov-chart-tip'),bands=wrap.querySelectorAll('.ov-band'),hits=wrap.querySelectorAll('.ov-hit');
+    let pinned=-1,lastPointer='mouse';
+    const hide=()=>{tip.classList.remove('show');bands.forEach(b=>b.classList.remove('on'));};
+    const show=i=>{
+      const d=rows[i]; if(!d)return;
+      tip.querySelector('.ov-tip-date').textContent=tipDate(d.date);
+      tip.querySelector('.ov-tip-val').textContent=m.fmt(m.get(d));
+      bands.forEach((b,bi)=>b.classList.toggle('on',bi===i));
+      tip.classList.add('show');
+      const W=wrap.clientWidth,tw=tip.offsetWidth,n=rows.length;
+      const slotL=i/n*W,slotR=(i+1)/n*W;
+      let left=slotR+8;                       // right of the column
+      if(left+tw>W)left=slotL-tw-8;           // flip to the left side
+      tip.style.left=Math.max(0,Math.min(left,W-tw))+'px';
+    };
+    hits.forEach((hit,i)=>{
+      hit.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&pinned<0)show(i);});
+      hit.addEventListener('pointerdown',e=>{lastPointer=e.pointerType;});
+      hit.addEventListener('click',()=>{
+        if(lastPointer!=='touch')return;
+        if(pinned===i){pinned=-1;hide();}else{pinned=i;show(i);}
+      });
+      hit.addEventListener('focus',()=>show(i));
+      hit.addEventListener('blur',()=>{if(pinned<0)hide();});
+      hit.addEventListener('keydown',e=>{
+        const j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:-1;
+        if(j>=0&&j<hits.length){e.preventDefault();hits.forEach((h,hi)=>h.setAttribute('tabindex',hi===j?0:-1));hits[j].focus();}
+        if(e.key==='Escape'){pinned=-1;hide();hit.blur();}
+      });
+    });
+    wrap.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&pinned<0)hide();});
+    OV_TIP_UNPIN.push(e=>{if(pinned>=0&&!wrap.contains(e.target)){pinned=-1;hide();}});
   });
 }
 async function loadLinkCheck(){
