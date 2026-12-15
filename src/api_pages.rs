@@ -61,6 +61,12 @@ input[type="number"]{width:120px}
    inputs sized to content, wrap under the label on narrow screens. */
 .field-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
 .field-row label{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+/* Server-settings labels share one fixed column so the three inputs
+   start on the same vertical line; 612px fits the longest Chinese
+   label on one line (the longer English label wraps inside the
+   column). On narrower desktop widths the column shrinks evenly,
+   reserving room for the widest input (360px) plus the gap. */
+.set-row label{flex:0 0 min(612px,calc(100% - 372px))}
 @media (max-width:640px){.field-row:not(.cfg-row) label{flex:1 1 100%}}
 .field-row input{margin:0}
 .cfg-row label{width:104px}
@@ -2688,11 +2694,11 @@ var qrcode = function() {
 <div class="card"><div class="set-savebar" id="set-savebar"><span id="set-dirty" data-i18n="set.unsaved">有未保存更改</span><button id="set-save-top" data-i18n="set.save">保存设置</button></div>
 <h2 data-i18n="set.title">服务器设置</h2>
 <div class="err" id="set-err"></div><div class="ok" id="set-ok"></div>
-<div class="field-row"><label for="set-host" data-i18n="set.host_label">服务器公网地址（域名或 IP，不要带端口，生成客户端必填）</label>
+<div class="field-row set-row"><label for="set-host" data-i18n="set.host_label">服务器公网地址（域名或 IP，不要带端口，生成客户端必填）</label>
 <input id="set-host" placeholder="如 rd.example.com 或 203.0.113.10" data-i18n-ph="set.host_ph"></div>
-<div class="field-row"><label for="set-api" data-i18n="set.api_label">API 地址覆盖（可空，默认 http://公网地址:21114）</label>
+<div class="field-row set-row"><label for="set-api" data-i18n="set.api_label">API 地址覆盖（可空，默认 http://公网地址:21114）</label>
 <input id="set-api" placeholder="可空" data-i18n-ph="set.api_ph"></div>
-<div class="field-row"><label for="set-mirror" data-i18n="set.mirror_label">GitHub 加速镜像前缀（可空，下载官方客户端模板时优先使用；内置多个公共镜像自动轮询，最后直连）</label>
+<div class="field-row set-row"><label for="set-mirror" data-i18n="set.mirror_label">GitHub 加速镜像前缀（可空，下载官方客户端模板时优先使用；内置多个公共镜像自动轮询，最后直连）</label>
 <input id="set-mirror" placeholder="如 https://gh-proxy.com" data-i18n-ph="set.mirror_ph"></div>
 <label class="switch-row"><input type="checkbox" id="set-hide"> <span data-i18n="set.hide">在客户端隐藏服务器/密钥设置（通过心跳下发）</span></label>
 <label class="switch-row"><input type="checkbox" id="set-allowreg"> <span data-i18n="set.allowreg">允许开放注册（任何人可自助注册账号）</span></label>
