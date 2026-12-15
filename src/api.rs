@@ -92,7 +92,7 @@ pub struct TplJob {
 /// NOTE: this deliberately does NOT live in version.rs — build.rs
 /// regenerates that file on every build (see hbb_common::gen_version)
 /// and would wipe a hand-written constant.
-const PRO_VERSION: &str = "51";
+const PRO_VERSION: &str = "52";
 
 /// Full installed version: the preview build's complete number (e.g.
 /// "45.1") when baked in at build time via PRO_FULL_VERSION (see
@@ -11386,8 +11386,8 @@ mod tests {
         assert_eq!(parse_pro_tag("v"), None);
         assert_eq!(parse_pro_tag(""), None);
         assert_eq!(parse_pro_tag("v32 "), Some((32, 0)));
-        assert_eq!(current_pro_num(), 51);
-        assert_eq!(current_pro_version(), (51, 0));
+        assert_eq!(current_pro_num(), 52);
+        assert_eq!(current_pro_version(), (52, 0));
     }
 
     #[test]
