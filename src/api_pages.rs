@@ -60,7 +60,8 @@ input[type="number"]{width:120px}
 /* Name and input on one row (settings page + manual-config card);
    inputs sized to content, wrap under the label on narrow screens. */
 .field-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
-.field-row label{flex:none}
+.field-row label{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+@media (max-width:640px){.field-row:not(.cfg-row) label{flex:1 1 100%}}
 .field-row input{margin:0}
 .cfg-row label{width:104px}
 .cfg-row input{field-sizing:content;width:auto;min-width:16ch;max-width:100%}
@@ -118,6 +119,7 @@ td.nowrap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
    v44: a truncated cell also expands in place on click/tap (or
    Enter/Space when focused), wrapping within its fixed column. */
 .table-wrapper{overflow:auto;max-inline-size:100%;max-block-size:min(500px,80vh);container-type:inline-size}
+@media (max-width:900px){.table-wrapper{max-block-size:none}}
 .table-wrapper table{table-layout:fixed}
 thead{position:sticky;inset-block-start:0;z-index:1}
 thead th{position:sticky;inset-block-start:0;background:var(--thead)}
@@ -164,6 +166,7 @@ code{background:var(--inset);padding:2px 6px;border-radius:6px;font-size:13px}
 .linkbtn.danger{background:none;color:var(--danger)}.linkbtn.danger:hover{background:none}
 #user-list .linkbtn{margin:0 7px;font-size:14px;min-height:32px}
 #dev-list .linkbtn{font-size:14px;min-height:32px}
+.table-wrapper .linkbtn{font-size:14px;min-height:32px;margin:0 7px}
 .changelog{white-space:pre-wrap;word-break:break-word;max-height:280px;overflow-y:auto;background:var(--inset);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:13px;line-height:1.6}
 .langrow{display:flex;gap:6px;justify-content:flex-end;margin-bottom:12px}
 button.langbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -309,22 +312,22 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .badge-priority{background:rgba(209,36,47,.12);color:var(--err)}
 .badge-fallback{background:rgba(245,158,11,.16);color:#b45309}
 html[data-theme="dark"] .badge-fallback{color:#fbbf24}
-/* Profile page follows the UI-refresh preview type scale and
-   component language: Manrope, card titles 15.5px/800, account name
-   18px/800, labels 13px/600 in text-2, body/status 15px, muted
-   13px, inputs/buttons 14px/600 at 40px height, radius 14 cards. */
+/* Profile page type scale aligned with the global hierarchy
+   (weights capped at 600, no bold): card titles 16px/600, account
+   name 18px/600, labels 13px/500 in text-2, status 14px/500,
+   buttons 14px/500 at 40px height, radius 14 cards. */
 .profile-col{font-size:15px;line-height:1.55}
 .profile-col .card{padding:15px 18px 16px;margin-bottom:14px}
-.profile-col h2{font-size:15.5px;font-weight:800;margin:0 0 13px}
-.profile-col label{display:block;font-size:13px;font-weight:600;color:var(--text-2)}
+.profile-col h2{font-size:16px;font-weight:600;margin:0 0 13px}
+.profile-col label{display:block;font-size:13px;font-weight:500;color:var(--text-2)}
 .profile-col input{max-width:420px;font-size:14px}
-.profile-col button{font-size:14px;font-weight:700;border-radius:11px}
+.profile-col button{font-size:14px;font-weight:500;border-radius:11px}
 .profile-col .muted{font-size:13px}
 .profile-col .err:empty,.profile-col .ok:empty{display:none}
 .pwd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,300px));gap:0 20px}
 .account-card{display:flex;align-items:center;gap:16px}
 .account-meta{flex:1;min-width:0}
-.account-name{font-size:18px;font-weight:800;line-height:1.35;letter-spacing:-0.01em}
+.account-name{font-size:18px;font-weight:600;line-height:1.35;letter-spacing:-0.01em}
 #profile-role{font-size:13px}
 .mfa-setup-grid{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;margin-top:8px}
 .mfa-setup-grid #mfa-qr{margin:0}
@@ -333,14 +336,14 @@ html[data-theme="dark"] .badge-fallback{color:#fbbf24}
 .mfa-fields .dl{width:fit-content;max-width:100%}
 #mfa-secret{flex:none;width:min(340px,100%);max-width:calc(100vw - 340px)}
 .mfa-row{display:flex;align-items:center;gap:12px}
-#mfa-status,#pwd-status{flex:1;font-size:14.5px;font-weight:700}
-.profile-col .linkbtn{font-size:14px;font-weight:600}
+#mfa-status,#pwd-status{flex:1;font-size:14px;font-weight:500}
+.profile-col .linkbtn{font-size:14px;font-weight:500}
 #mfa-codes{max-width:420px}
 @media (max-width:880px){.set-duo,.lock-grid{grid-template-columns:1fr}.lock-common{grid-template-columns:1fr}}
 @media (max-width:640px){.mfa-setup-grid{grid-template-columns:1fr}}
-.set-savebar{position:sticky;top:66px;z-index:5;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:14px}
-#set-dirty{font-size:13px;color:var(--text-2);visibility:hidden}
-.set-savebar.dirty #set-dirty{visibility:visible}
+.set-savebar{position:sticky;top:66px;z-index:5;display:none;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:14px}
+#set-dirty{font-size:13px;color:var(--text-2)}
+.set-savebar.dirty{display:flex}
 #dev-details-toggle{display:none}
 .dev-stale{color:#b45309;font-size:13px}
 html[data-theme="dark"] .dev-stale{color:#fbbf24}
@@ -349,6 +352,9 @@ html[data-theme="dark"] .dev-stale{color:#fbbf24}
 .pill.on{background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}
 .pill.off{background:var(--surface-2);color:var(--text-2)}
 .os-chip{display:inline-block;background:var(--surface-2);color:var(--text-2);border-radius:6px;padding:1px 8px;font-size:12.5px;white-space:nowrap;vertical-align:middle}
+.filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.filter-row label{display:inline}
+.filter-row input,.filter-row select{margin:0}
 .aud-tab.active{background:var(--accent-soft);color:var(--accent-text);border-color:transparent}
 dialog::backdrop{background:rgba(10,14,20,.45)}
 "#;
@@ -404,7 +410,7 @@ const I18N={zh:{
 'log.op_title':'操作日志','log.presence_title':'设备日志','log.presence_ph':'设备 ID / 用户名','log.event':'事件','log.user_ph':'账号','log.all_actions':'全部动作','log.clear':'清空','log.clear_confirm':'清空全部操作日志？删除不可恢复。','log.empty':'暂无记录','log.time':'时间','log.ip':'来源 IP','log.action':'动作','log.detail':'详情','log.srv_title':'服务端日志','log.srv_pick':'选择要查看的日志文件',
 'log.act.login_ok':'登录成功','log.act.login_fail':'登录失败','log.act.logout':'退出','log.act.change_password':'修改密码','log.act.reset_password':'重置密码','log.act.create_user':'新建用户','log.act.delete_user':'删除用户','log.act.settings_save':'修改设置','log.act.gen_client':'生成客户端','log.act.delete_gen_client':'删除生成记录','log.act.delete_token':'删除 API key','log.act.delete_relay':'删除中继节点','log.act.unlock':'解除锁定','log.act.oplog_clear':'清空操作日志','log.act.device_bind':'绑定设备','log.act.device_unbind':'解绑设备',
 'lock.title':'被锁定 IP 与账号','lock.empty':'当前没有被锁定的 IP 或账号','lock.kind':'类型','lock.kind_ip':'IP','lock.kind_account':'账号','lock.key':'IP / 账号','lock.until':'到期时间','lock.level':'锁定级别','lock.unlock':'解除锁定','lock.admin_only':'权限不足！',
-'lset.title':'登录失败锁定','lset.note':'锁定顺序：优先锁定公网 IP；获取不到公网 IP 时（如来源为内网地址），才锁定账号。两类锁定可分别开启、分别设置时长。','lset.ip_title':'IP 锁定','lset.acct_title':'账号锁定','lset.priority':'● 优先','lset.fallback':'● 兜底','lset.view_locked':'查看被锁定 IP','lset.save':'保存锁定设置','lset.strategy':'锁定策略','lset.ip_first':'优先锁 IP（公网来源计 IP，内网来源计账号）','lset.both':'IP 与账号都计','lset.ip_en':'启用 IP 锁定','lset.ip_max':'IP 失败次数上限','lset.ip_secs':'IP 锁定时长（秒）','lset.acct_en':'启用账号锁定','lset.acct_max':'账号失败次数上限','lset.acct_secs':'账号锁定基础时长（秒，连续触发翻倍）','lset.window':'失败计数窗口（秒）','lset.retention':'操作日志保留天数（0 = 不自动清理）',
+'lset.title':'登录失败锁定','lset.note':'锁定顺序：优先锁定公网 IP；获取不到公网 IP 时（如来源为内网地址），才锁定账号。两类锁定可分别开启、分别设置时长。','lset.ip_title':'IP 锁定','lset.acct_title':'账号锁定','lset.priority':'● 优先','lset.fallback':'● 兜底','lset.view_locked':'查看被锁定 IP','lset.strategy':'锁定策略','lset.ip_first':'优先锁 IP（公网来源计 IP，内网来源计账号）','lset.both':'IP 与账号都计','lset.ip_en':'启用 IP 锁定','lset.ip_max':'IP 失败次数上限','lset.ip_secs':'IP 锁定时长（秒）','lset.acct_en':'启用账号锁定','lset.acct_max':'账号失败次数上限','lset.acct_secs':'账号锁定基础时长（秒，连续触发翻倍）','lset.window':'失败计数窗口（秒）','lset.retention':'操作日志保留天数（0 = 不自动清理）',
 'ov.users':'注册用户','ov.devices':'已绑定设备','ov.dev_online':'在线 {o} / 全部 {t}','ov.peers':'已注册终端（hbbs）',
 'ov.about':'说明','ov.about_text':'客户端在「设置 → 网络」填入本服务器地址，或直接使用「生成客户端」里预绑定配置的安装包，即可配合账号登录使用。设备在客户端登录账号后会通过心跳自动绑定到所属用户。',
 'ov.load_fail':'概览加载失败，请刷新重试','ov.load_fail2':'概览加载失败：',
@@ -593,7 +599,7 @@ const I18N={zh:{
 'log.op_title':'Operation Log','log.presence_title':'Device Log','log.presence_ph':'Device ID / username','log.event':'Event','log.user_ph':'Account','log.all_actions':'All actions','log.clear':'Clear','log.clear_confirm':'Clear the whole operation log? This cannot be undone.','log.empty':'No records','log.time':'Time','log.ip':'Source IP','log.action':'Action','log.detail':'Detail','log.srv_title':'Server Logs','log.srv_pick':'Pick a log file to view',
 'log.act.login_ok':'Login OK','log.act.login_fail':'Login failed','log.act.logout':'Logout','log.act.change_password':'Change password','log.act.reset_password':'Reset password','log.act.create_user':'Create user','log.act.delete_user':'Delete user','log.act.settings_save':'Save settings','log.act.gen_client':'Generate client','log.act.delete_gen_client':'Delete generated client','log.act.delete_token':'Delete API key','log.act.delete_relay':'Delete relay node','log.act.unlock':'Unlock','log.act.oplog_clear':'Clear operation log','log.act.device_bind':'Bind device','log.act.device_unbind':'Unbind device',
 'lock.title':'Locked IPs & Accounts','lock.empty':'No IPs or accounts are locked','lock.kind':'Type','lock.kind_ip':'IP','lock.kind_account':'Account','lock.key':'IP / Account','lock.until':'Locked Until','lock.level':'Level','lock.unlock':'Unlock','lock.admin_only':'Insufficient permissions!',
-'lset.title':'Login Failure Lockout','lset.note':'Order: lock the public IP first; only when no public IP is available (for example a private source address) is the account locked. Both kinds can be enabled and timed separately.','lset.ip_title':'IP Lockout','lset.acct_title':'Account Lockout','lset.priority':'● Priority','lset.fallback':'● Fallback','lset.view_locked':'View Locked IPs','lset.save':'Save Lockout Settings','lset.strategy':'Lockout strategy','lset.ip_first':'IP first (public sources count toward IP, private toward account)','lset.both':'Count both IP and account','lset.ip_en':'Enable IP lockout','lset.ip_max':'IP failure limit','lset.ip_secs':'IP lock duration (seconds)','lset.acct_en':'Enable account lockout','lset.acct_max':'Account failure limit','lset.acct_secs':'Account base lock duration (seconds, doubles on repeat)','lset.window':'Failure counting window (seconds)','lset.retention':'Operation log retention days (0 = never auto-clean)',
+'lset.title':'Login Failure Lockout','lset.note':'Order: lock the public IP first; only when no public IP is available (for example a private source address) is the account locked. Both kinds can be enabled and timed separately.','lset.ip_title':'IP Lockout','lset.acct_title':'Account Lockout','lset.priority':'● Priority','lset.fallback':'● Fallback','lset.view_locked':'View Locked IPs','lset.strategy':'Lockout strategy','lset.ip_first':'IP first (public sources count toward IP, private toward account)','lset.both':'Count both IP and account','lset.ip_en':'Enable IP lockout','lset.ip_max':'IP failure limit','lset.ip_secs':'IP lock duration (seconds)','lset.acct_en':'Enable account lockout','lset.acct_max':'Account failure limit','lset.acct_secs':'Account base lock duration (seconds, doubles on repeat)','lset.window':'Failure counting window (seconds)','lset.retention':'Operation log retention days (0 = never auto-clean)',
 'ov.users':'Registered users','ov.devices':'Bound devices','ov.dev_online':'Online {o} / {t} total','ov.peers':'Registered endpoints (hbbs)',
 'ov.about':'About','ov.about_text':'In the client, fill in this server address under Settings → Network, or use a pre-configured installer from Generate Client, then sign in with an account. Devices are bound to their owner automatically via heartbeat after signing in.',
 'ov.load_fail':'Failed to load the overview. Refresh and retry.','ov.load_fail2':'Failed to load the overview: ',
@@ -2612,7 +2618,7 @@ var qrcode = function() {
 
 <section id="s-logs">
 <div class="card adminonly"><h2 data-i18n="log.op_title">操作日志</h2>
-<p><input id="log-user" placeholder="账号" data-i18n-ph="log.user_ph" style="width:160px"> <select id="log-action" style="width:150px"><option value="" data-i18n="log.all_actions">全部动作</option></select> <label for="log-from" data-i18n="aud.from">起始日期</label> <input id="log-from" type="date" lang="zh-CN" style="width:150px"> <label for="log-to" data-i18n="aud.to">结束日期</label> <input id="log-to" type="date" lang="zh-CN" style="width:150px"> <button id="log-search" data-i18n="aud.search">搜索</button> <button class="ghost" id="log-refresh" data-i18n="aud.refresh">刷新</button> <button class="danger" id="log-clear" data-i18n="log.clear">清空</button></p>
+<p class="filter-row"><input id="log-user" placeholder="账号" data-i18n-ph="log.user_ph" style="width:160px"> <select id="log-action" style="width:150px"><option value="" data-i18n="log.all_actions">全部动作</option></select> <label for="log-from" data-i18n="aud.from">起始日期</label> <input id="log-from" type="date" lang="zh-CN" style="width:150px"> <label for="log-to" data-i18n="aud.to">结束日期</label> <input id="log-to" type="date" lang="zh-CN" style="width:150px"> <button id="log-search" data-i18n="aud.search">搜索</button> <button class="ghost" id="log-refresh" data-i18n="aud.refresh">刷新</button> <button class="danger" id="log-clear" data-i18n="log.clear">清空</button></p>
 <div id="log-list" data-i18n="app.loading">加载中…</div>
 <p id="log-pager" style="margin-top:12px"></p></div>
 <div class="card"><h2 data-i18n="log.presence_title">设备日志</h2>
@@ -2630,10 +2636,10 @@ var qrcode = function() {
 <div class="card"><h2 data-i18n="aud.title">审计日志</h2>
 <p class="muted" data-i18n="aud.desc">被控端上报的审计记录：连接会话、文件传输与告警。用户名来自设备绑定，未绑定设备只显示 ID。</p>
 <p><button class="ghost aud-tab active" data-atab="conn" data-i18n="aud.tab_conn">连接</button> <button class="ghost aud-tab" data-atab="file" data-i18n="aud.tab_file">文件传输</button> <button class="ghost aud-tab" data-atab="alarm" data-i18n="aud.tab_alarm">告警</button> <button class="ghost" id="aud-export" data-i18n="aud.export">导出 CSV</button></p>
-<p><input id="aud-q" placeholder="搜索控制端/被控端 ID、用户名、主机名" data-i18n-ph="aud.search_ph" style="width:320px"> <button id="aud-search" data-i18n="aud.search">搜索</button>
+<p class="filter-row"><input id="aud-q" placeholder="搜索控制端/被控端 ID、用户名、主机名" data-i18n-ph="aud.search_ph" style="width:320px"> <button id="aud-search" data-i18n="aud.search">搜索</button>
 <select id="aud-days" style="width:120px"><option value="1" data-i18n="aud.range_today">今天</option><option value="7" data-i18n="aud.range_7d">7 天</option><option value="30" selected data-i18n="aud.range_30d">30 天</option><option value="0" data-i18n="aud.range_all">全部</option></select>
-<button class="ghost" id="aud-refresh" data-i18n="aud.refresh">刷新</button></p>
-<p><label for="aud-from" data-i18n="aud.from">起始日期</label> <input id="aud-from" type="date" lang="zh-CN" style="width:150px"> <label for="aud-to" data-i18n="aud.to">结束日期</label> <input id="aud-to" type="date" lang="zh-CN" style="width:150px"></p>
+<button class="ghost" id="aud-refresh" data-i18n="aud.refresh">刷新</button>
+<label for="aud-from" data-i18n="aud.from">起始日期</label> <input id="aud-from" type="date" lang="zh-CN" style="width:150px"> <label for="aud-to" data-i18n="aud.to">结束日期</label> <input id="aud-to" type="date" lang="zh-CN" style="width:150px"></p>
 <div id="aud-list" data-i18n="app.loading">加载中…</div>
 <p id="aud-pager" style="margin-top:12px"></p>
 <div id="aud-list-file" style="display:none"></div>
@@ -2716,7 +2722,7 @@ var qrcode = function() {
 <div><label data-i18n="lset.window">失败计数窗口（秒）</label><input id="set-lock-window" type="number" min="60" max="86400"></div>
 <div><label data-i18n="lset.retention">操作日志保留天数（0 = 不自动清理）</label><input id="set-oplog-ret" type="number" min="0" max="3650"></div>
 </div>
-<p style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 0"><button id="set-save" data-i18n="lset.save">保存锁定设置</button> <button type="button" class="ghost" id="lock-view" data-i18n="lset.view_locked">查看被锁定 IP</button></p></div>
+<p style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 0"><button type="button" class="ghost" id="lock-view" data-i18n="lset.view_locked">查看被锁定 IP</button></p></div>
 <div class="card"><h2 data-i18n="set.ports_title">监听端口</h2>
 <p class="ports-badges" id="ports-line" data-i18n="set.ports_loading">读取中…</p></div>
 <div class="set-duo">
@@ -3420,7 +3426,7 @@ async function loadLocks(){
   if(!rows.length){ $('locks-list').innerHTML='<p class="muted">'+t('lock.empty')+'</p>'; return; }
   window.__LOCKS=rows;
   $('locks-list').innerHTML=tableOpen(t('lock.title'),[t('lock.kind'),t('lock.key'),t('lock.until'),t('lock.level'),t('usr.actions')],680,'','<colgroup><col style="width:12%"><col style="width:30%"><col style="width:24%"><col style="width:10%"><col style="width:24%"></colgroup>')+
-  rows.map((x,i)=>'<tr><td>'+(x.kind==='ip'?t('lock.kind_ip'):t('lock.kind_account'))+'</td><td class="trunc" title="'+esc(x.key)+'">'+esc(x.key)+'</td><td class="trunc" title="'+esc(fmtTime(x.until))+'">'+fmtTime(x.until)+'</td><td>'+x.level+'</td><td><button class="ghost" onclick="unlockLock('+i+')">'+t('lock.unlock')+'</button></td></tr>').join('')+TABLE_CLOSE;
+  rows.map((x,i)=>'<tr><td>'+(x.kind==='ip'?t('lock.kind_ip'):t('lock.kind_account'))+'</td><td class="trunc" title="'+esc(x.key)+'">'+esc(x.key)+'</td><td class="trunc" title="'+esc(fmtTime(x.until))+'">'+fmtTime(x.until)+'</td><td>'+x.level+'</td><td><button class="linkbtn" onclick="unlockLock('+i+')">'+t('lock.unlock')+'</button></td></tr>').join('')+TABLE_CLOSE;
 }
 async function unlockLock(i){
   if(!ME||!ME.is_admin){showToast(t('lock.admin_only'),'err');return;}
@@ -3575,7 +3581,7 @@ async function loadAudit(page){
       const dur=open?fmtDur(Date.now()/1000-s.started_at):fmtDur(s.duration_sec);
       const relay=s.relayed===true?t('aud.relayed'):s.relayed===false?t('aud.direct'):t('aud.unknown');
       const closedMark=s.closed_by==='stale'?' <span class="muted">'+t('aud.closed_stale')+'</span>':s.closed_by==='offline'?' <span class="muted">'+t('aud.closed_offline')+'</span>':'';
-      const statusCell=open?'<span class="pill on">'+t('aud.open')+'</span> <button class="ghost" data-disc-did="'+esc(s.device_id)+'" data-disc-cid="'+s.conn_id+'">'+t('aud.disconnect')+'</button>':'<span class="pill off">'+t('aud.closed')+'</span>'+closedMark;
+      const statusCell=open?'<span class="pill on">'+t('aud.open')+'</span> <button class="linkbtn danger" data-disc-did="'+esc(s.device_id)+'" data-disc-cid="'+s.conn_id+'">'+t('aud.disconnect')+'</button>':'<span class="pill off">'+t('aud.closed')+'</span>'+closedMark;
       return `<tr><td class="trunc" title="${esc(fmtTime(s.started_at))}">${fmtTime(s.started_at)}</td><td>${whoCell(s.controller_id,s.controller_name,s.controller_username)}</td><td>${whoCell(s.device_id,s.controlled_hostname,s.controlled_username)}</td><td class="trunc" title="${esc(s.controller_ip||'-')}">${esc(s.controller_ip||'-')}</td><td>${relay}</td><td class="trunc" title="${esc(s.relay_server||'—')}">${esc(s.relay_server||'—')}</td><td class="nowrap">${dur}</td><td>${statusCell}</td></tr>`;
     }).join('')+TABLE_CLOSE;}
   const pages=Math.max(1,Math.ceil(j.total/j.per_page));
@@ -3614,7 +3620,7 @@ async function loadRelayLinks(){
   const open=j.tokens.filter(x=>!x.used_at);
   if(!open.length){$('relay-links').innerHTML='<p class="muted">'+t('relay.links_empty')+'</p>';return;}
   $('relay-links').innerHTML=tableOpen(t('relay.links_title'),[t('relay.label'),t('relay.links_created'),t('relay.links_expires'),''],560,'','<colgroup><col style="width:30%"><col style="width:25%"><col style="width:25%"><col style="width:20%"></colgroup>')+
-    open.map(x=>`<tr><td class="trunc" title="${esc(x.label||x.token_id.slice(0,8))}">${esc(x.label||x.token_id.slice(0,8))}</td><td class="trunc" title="${esc(fmtTime(x.created_at))}">${fmtTime(x.created_at)}</td><td class="trunc" title="${esc(fmtTime(x.expires_at))}">${fmtTime(x.expires_at)}</td><td><button class="danger" onclick="relayRevokeLink('${esc(x.token_id)}')">${t('relay.links_revoke')}</button></td></tr>`).join('')+TABLE_CLOSE;
+    open.map(x=>`<tr><td class="trunc" title="${esc(x.label||x.token_id.slice(0,8))}">${esc(x.label||x.token_id.slice(0,8))}</td><td class="trunc" title="${esc(fmtTime(x.created_at))}">${fmtTime(x.created_at)}</td><td class="trunc" title="${esc(fmtTime(x.expires_at))}">${fmtTime(x.expires_at)}</td><td><button class="linkbtn danger" onclick="relayRevokeLink('${esc(x.token_id)}')">${t('relay.links_revoke')}</button></td></tr>`).join('')+TABLE_CLOSE;
 }
 async function relayRevokeLink(tokenId){
   if(!(await openConfirm(t('relay.links_revoke_confirm'),t('relay.links_revoke'),true)))return;
@@ -3676,7 +3682,7 @@ async function showRelay(id){
     '<p><button id="rcfg-push" onclick="relayPushCfg('+n.id+')">'+t('relay.push')+'</button> '+
     '<button class="ghost" aria-pressed="'+(n.in_rotation?'true':'false')+'" onclick="relayToggleRotation('+n.id+','+(n.in_rotation?'true':'false')+')">'+t(n.in_rotation?'relay.rotation_remove':'relay.rotation_add')+'</button> '+
     '<button class="ghost" onclick="relayRestart('+n.id+')">'+t('relay.restart')+'</button> '+
-    '<button class="danger" onclick="relayDelete('+n.id+')">'+t('relay.delete')+'</button></p>';
+    '<button class="linkbtn danger" onclick="relayDelete('+n.id+')">'+t('relay.delete')+'</button></p>';
   $('relay-detail-card').style.display='';
   $('relay-detail-card').scrollIntoView({behavior:'smooth'});
 }
@@ -3757,7 +3763,7 @@ async function loadTokens(){
   if(!j.ok){ loadFail($('tok-list'),'loadTokens',j.error); return; }
   TOKENS=j.tokens;
   $('tok-list').innerHTML=j.tokens.length?tableOpen(t('tok.title'),[t('tok.remark'),t('tok.created'),t('tok.last_used'),''],560,'','<colgroup><col style="width:30%"><col style="width:25%"><col style="width:25%"><col style="width:20%"></colgroup>')+
-    j.tokens.map((t,i)=>`<tr><td class="trunc" title="${esc(t.name)}">${esc(t.name)}</td><td class="trunc" title="${esc(fmtTime(t.created_at))}">${fmtTime(t.created_at)}</td><td class="trunc" title="${t.last_used_at?esc(fmtTime(t.last_used_at)):'-'}">${t.last_used_at?fmtTime(t.last_used_at):'-'}</td><td><button class="danger" onclick="tdel(${i})">${window.t('tok.revoke')}</button></td></tr>`).join('')+TABLE_CLOSE:'<p class="muted">'+t('tok.empty')+'</p>';
+    j.tokens.map((t,i)=>`<tr><td class="trunc" title="${esc(t.name)}">${esc(t.name)}</td><td class="trunc" title="${esc(fmtTime(t.created_at))}">${fmtTime(t.created_at)}</td><td class="trunc" title="${t.last_used_at?esc(fmtTime(t.last_used_at)):'-'}">${t.last_used_at?fmtTime(t.last_used_at):'-'}</td><td><button class="linkbtn danger" onclick="tdel(${i})">${window.t('tok.revoke')}</button></td></tr>`).join('')+TABLE_CLOSE:'<p class="muted">'+t('tok.empty')+'</p>';
 }
 $('tok-create').onclick=async()=>{
   const btn=$('tok-create'); if(btn.disabled)return; btn.disabled=true;
@@ -3784,7 +3790,7 @@ async function loadGen(){
   $('gen-list').innerHTML=j.clients.length?tableOpen(t('gen.title'),[t('gen.file'),t('gen.remark'),t('gen.by'),t('gen.time'),t('gen.link'),t('usr.actions')],760,'class="gent"','<colgroup><col style="width:21%"><col style="width:9%"><col style="width:9%"><col style="width:17%"><col style="width:28%"><col style="width:16%"></colgroup>')+
     j.clients.map((c,i)=>`<tr><td class="fname">${esc(c.filename)}</td><td class="trunc" title="${esc(c.label||'')}">${esc(c.label||'')}</td><td class="trunc" title="${esc(c.created_by||'')}">${esc(c.created_by||'')}</td><td class="trunc" title="${esc(fmtTime(c.created_at))}">${fmtTime(c.created_at)}</td>
     <td><div class="dl"><input readonly value="${esc(c.download_url)}"><button class="ghost" onclick="copyText(this.closest('.dl').querySelector('input').value,this)">${t('app.copy')}</button><button class="ghost" onclick="window.open(this.closest('.dl').querySelector('input').value,'_blank')">${t('app.download')}</button></div></td>
-    <td class="nowrap"><button class="danger" onclick="gdel(${i})">${t('app.delete')}</button></td></tr>`).join('')+TABLE_CLOSE:'<p class="muted">'+(ME.is_admin?t('gen.empty_admin'):t('gen.empty_user'))+'</p>';
+    <td class="nowrap"><button class="linkbtn danger" onclick="gdel(${i})">${t('app.delete')}</button></td></tr>`).join('')+TABLE_CLOSE:'<p class="muted">'+(ME.is_admin?t('gen.empty_admin'):t('gen.empty_user'))+'</p>';
 }
 async function loadCfg(){
   let j; try{ j=await api('/api/client-config'); }catch(e){ if(e.message!=='unauth')loadFail($('cfg-body'),'loadCfg'); return; }
@@ -3875,16 +3881,15 @@ async function loadSettings(){
   loadUpdate();
 }
 async function saveSettings(){
-  const btn=$('set-save'); const btnTop=$('set-save-top'); if(btn.disabled)return; btn.disabled=true; if(btnTop)btnTop.disabled=true;
+  const btnTop=$('set-save-top'); if(btnTop.disabled)return; btnTop.disabled=true;
   $('set-ok').textContent=''; $('set-err').textContent='';
   try{
     const numOrUndef=(id)=>{const v=$(id).value.trim();if(v==='')return undefined;const n=parseInt(v,10);return isNaN(n)?undefined:n;};
     const j=await api('/api/admin/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({public_host:$('set-host').value,api_url_override:$('set-api').value,github_mirror:$('set-mirror').value,hide_server_settings:$('set-hide').checked,allow_register:$('set-allowreg').checked,allow_remote_config:$('set-allowrc').checked,must_login:$('set-mustlogin').checked,mfa_required:$('set-mfareq').checked,lock_strategy:$('set-lock-strategy').value,lock_ip_enabled:$('set-lock-ip-en').checked,lock_account_enabled:$('set-lock-acct-en').checked,lock_ip_max:numOrUndef('set-lock-ip-max'),lock_account_max:numOrUndef('set-lock-acct-max'),lock_window_secs:numOrUndef('set-lock-window'),lock_ip_secs:numOrUndef('set-lock-ip-secs'),lock_account_secs:numOrUndef('set-lock-acct-secs'),op_log_retention_days:numOrUndef('set-oplog-ret')})});
     if(j.ok){$('set-ok').textContent=t('set.saved');clearSettingsDirty();}else{$('set-err').textContent=j.error||t('app.failed');}
   }catch(e){ if(e.message!=='unauth')$('set-err').textContent=t('app.network_err'); }
-  btn.disabled=false; if(btnTop)btnTop.disabled=false;
+  btnTop.disabled=false;
 }
-$('set-save').onclick=saveSettings;
 $('lock-view').onclick=()=>{location.hash='#/logs';setTimeout(()=>{const c=$('locks-card');if(c)c.scrollIntoView({behavior:'smooth'});},300);};
 $('set-save-top').onclick=saveSettings;
 function clearSettingsDirty(){const bar=$('set-savebar');if(bar)bar.classList.remove('dirty');}
