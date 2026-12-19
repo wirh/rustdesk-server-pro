@@ -445,7 +445,7 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
 // single quotes and contain no ASCII apostrophes.
 const I18N_JS: &str = r#"<script>
 const I18N={zh:{
-'app.title':'RustDesk 服务控制台','app.logout':'退出登录','app.loading':'加载中…',
+'app.title':'VantDesk 服务控制台','app.logout':'退出登录','app.loading':'加载中…',
 'search.ph':'搜索设备 / 用户 / IP','search.devices':'设备','search.users':'用户','search.empty':'无结果',
 'app.load_failed':'加载失败','app.colon':'：','app.period':'。','app.retry':'重试',
 'app.po':'（','app.pc':'）',
@@ -461,7 +461,7 @@ const I18N={zh:{
 'auth.signin_fail':'登录失败','auth.signup_fail':'注册失败','auth.signup_title':'注册账号',
 'auth.no_account':'没有账号？','auth.first_admin':'（首个注册用户自动成为管理员）',
 'auth.has_account':'已有账号？','auth.network_err':'网络错误，请检查连接后重试',
-'auth.login_page_title':'登录 - RustDesk 服务控制台','auth.register_page_title':'注册 - RustDesk 服务控制台',
+'auth.login_page_title':'登录 - VantDesk 服务控制台','auth.register_page_title':'注册 - VantDesk 服务控制台',
 'auth.oidc_title':'登录 RustDesk','auth.oidc_desc':'使用你的账号登录，登录后请返回 RustDesk 客户端。','auth.oidc_device':'设备',
 'auth.oidc_ok_title':'登录成功','auth.oidc_ok_desc':'请返回 RustDesk 客户端，登录状态会自动完成。可以关闭此页面。',
 'pwd.title':'修改密码','pwd.old':'旧密码','pwd.new':'新密码','pwd.confirm':'确认新密码',
@@ -636,7 +636,7 @@ const I18N={zh:{
 'aud.empty':'暂无审计记录。','aud.page':'第 {p} / {n} 页（共 {t} 条）','aud.prev':'上一页','aud.next':'下一页',
 'about.title':'关于项目','about.intro':'自托管远程桌面服务端，内置账号体系、网页控制台、客户端生成、中继节点管理与连接审计。基于开源 RustDesk Server。','about.home_label':'项目主页：'
 },en:{
-'app.title':'RustDesk Server Console','app.logout':'Sign out','app.loading':'Loading…',
+'app.title':'VantDesk Server Console','app.logout':'Sign out','app.loading':'Loading…',
 'search.ph':'Search devices / users / IP','search.devices':'Devices','search.users':'Users','search.empty':'No results',
 'app.load_failed':'Load failed','app.colon':': ','app.period':'. ','app.retry':'Retry',
 'app.po':'(','app.pc':')',
@@ -653,7 +653,7 @@ const I18N={zh:{
 'auth.signup_fail':'Registration failed','auth.signup_title':'Create Account',
 'auth.no_account':'No account? ','auth.first_admin':' (the first registered user becomes admin)',
 'auth.has_account':'Already have an account? ','auth.network_err':'Network error. Check your connection and retry.',
-'auth.login_page_title':'Sign in - RustDesk Server Console','auth.register_page_title':'Register - RustDesk Server Console',
+'auth.login_page_title':'Sign in - VantDesk Server Console','auth.register_page_title':'Register - VantDesk Server Console',
 'auth.oidc_title':'Sign in to RustDesk','auth.oidc_desc':'Sign in with your account, then return to the RustDesk client.','auth.oidc_device':'Device',
 'auth.oidc_ok_title':'Signed in','auth.oidc_ok_desc':'Return to the RustDesk client; the sign-in will complete automatically. You can close this page.',
 'pwd.title':'Change Password','pwd.old':'Current password','pwd.new':'New password','pwd.confirm':'Confirm new password',
@@ -854,8 +854,8 @@ fn page(title: &str, body: &str) -> String {
 
 pub fn login_page() -> String {
     page(
-        "登录 - RustDesk 服务控制台",
-        r#"<div class="center"><div class="langrow"><button type="button" class="langbtn ghost" data-lang="zh">中文</button><button type="button" class="langbtn ghost" data-lang="en">English</button></div><div class="card"><h1 class="auth-brand"><img class="auth-logo" src="/logo.png" alt="" aria-hidden="true"><span data-i18n="app.title">RustDesk 服务控制台</span></h1>
+        "登录 - VantDesk 服务控制台",
+        r#"<div class="center"><div class="langrow"><button type="button" class="langbtn ghost" data-lang="zh">中文</button><button type="button" class="langbtn ghost" data-lang="en">English</button></div><div class="card"><h1 class="auth-brand"><img class="auth-logo" src="/logo.png" alt="" aria-hidden="true"><span data-i18n="app.title">VantDesk 服务控制台</span></h1>
 <div class="err" id="err"></div>
 <label class="req" data-i18n="auth.username">用户名</label><input id="u" autocomplete="username" required>
 <label class="req" data-i18n="auth.password">密码</label><input id="p" type="password" autocomplete="current-password" required>
@@ -904,7 +904,7 @@ applyI18n();syncCapMode();
 
 pub fn register_page() -> String {
     page(
-        "注册 - RustDesk 服务控制台",
+        "注册 - VantDesk 服务控制台",
         r#"<div class="center"><div class="langrow"><button type="button" class="langbtn ghost" data-lang="zh">中文</button><button type="button" class="langbtn ghost" data-lang="en">English</button></div><div class="card"><h1 class="auth-brand"><img class="auth-logo" src="/logo.png" alt="" aria-hidden="true"><span data-i18n="auth.signup_title">注册账号</span></h1>
 <div class="err" id="err"></div>
 <label class="req" data-i18n="auth.username">用户名</label><input id="u" autocomplete="username" required>
@@ -1084,7 +1084,7 @@ applyI18n();
 }
 
 pub fn console_page() -> String {
-    page("RustDesk 服务控制台", CONSOLE_BODY)
+    page("VantDesk 服务控制台", CONSOLE_BODY)
 }
 
 const CONSOLE_BODY: &str = r#"
@@ -2575,7 +2575,7 @@ var qrcode = function() {
 <div class="layout">
 <div class="sb-overlay" id="sb-overlay"></div>
 <aside class="sidebar" id="sidebar">
-<div class="sb-brand"><img class="sb-logo" src="/logo.png" alt="" aria-hidden="true"><h1 data-i18n="app.title">RustDesk 服务控制台</h1></div>
+<div class="sb-brand"><img class="sb-logo" src="/logo.png" alt="" aria-hidden="true"><h1 data-i18n="app.title">VantDesk 服务控制台</h1></div>
 <nav aria-label="主导航" data-i18n-aria="nav.label">
 <button data-s="overview" class="active" title="概览" data-i18n-title="nav.overview"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></span><span class="nav-label" data-i18n="nav.overview">概览</span></button>
 <div class="nav-group-label" data-i18n="nav.g_devices">设备与审计</div>
