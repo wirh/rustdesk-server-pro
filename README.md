@@ -1,8 +1,8 @@
-# rustdesk-server-pro（自建二开版）
+# VantDesk（自建二开版）
 
 [English](README-en.md) | 中文
 
-基于官方开源 [rustdesk-server](https://github.com/rustdesk/rustdesk-server) 二次开发的自建远程桌面服务端：在官方 hbbs / hbbr 之上增加账号系统与 Web 管理控制台，官方 RustDesk 客户端无需任何修改即可使用。
+VantDesk（原 rustdesk-server-pro）是基于官方开源 [rustdesk-server](https://github.com/rustdesk/rustdesk-server) 二次开发的自建远程桌面服务端：在官方 hbbs / hbbr 之上增加账号系统与 Web 管理控制台，官方 RustDesk 客户端无需任何修改即可使用。
 
 > 本项目是独立的二次开发分支，与官方付费版 RustDesk Server Pro 无关。许可证为 AGPL-3.0，与上游一致。
 
@@ -122,7 +122,7 @@
 
 ### 中继部署与更新
 
-- **部署**：每个平台一个中继包（`rustdesk-server-pro-relay-*`，含 hbbr、relay-agent 与安装脚本）。Linux：解压后运行 `install-relay.sh`（装 systemd 服务 `rustdesk-relay-agent`），再 `relay-agent register --link <链接>`，最后 `systemctl start rustdesk-relay-agent`。Windows：解压后运行 `install-service.bat`（注册 `RustDeskRelayAgent` 服务），再 `relay-agent.exe register --link <链接>`，最后 `service.bat start`。ARM 软路由用 linux-aarch64-musl 中继包（hbbr 与代理都是静态链接）。被管中继上只由代理启动 hbbr，不要再用 systemd / rdsvc 直接拉 hbbr，否则两个进程抢端口。
+- **部署**：每个平台一个中继包（`vantdesk-relay-*`，含 hbbr、relay-agent 与安装脚本）。Linux：解压后运行 `install-relay.sh`（装 systemd 服务 `rustdesk-relay-agent`），再 `relay-agent register --link <链接>`，最后 `systemctl start rustdesk-relay-agent`。Windows：解压后运行 `install-service.bat`（注册 `RustDeskRelayAgent` 服务），再 `relay-agent.exe register --link <链接>`，最后 `service.bat start`。ARM 软路由用 linux-aarch64-musl 中继包（hbbr 与代理都是静态链接）。被管中继上只由代理启动 hbbr，不要再用 systemd / rdsvc 直接拉 hbbr，否则两个进程抢端口。
 - **更新**：停 agent 服务 → 从 GitHub Release 下载新版本的中继包 → 解压到临时目录 → 把新的 hbbr 与 relay-agent 拷进包目录覆盖（agent.json、relay.env、id_ed25519、日志不动，无需重新注册）→ 启动服务。该节点上的中继会话会中断几秒。看发布说明确认该版本是否需要更新中继：有的版本中继二进制没变，无需更新；只改了代理时只换 relay-agent 即可。
 
 ### 中继分配逻辑
@@ -144,10 +144,10 @@ docker run -d --name rustdesk-pro \
   -p 21117:21117 -p 21118:21118 -p 21119:21119 \
   -v rustdesk-pro-data:/data \
   -e RELAY=<服务器公网地址> \
-  ghcr.io/wirh/rustdesk-server-pro:latest
+  ghcr.io/wirh/vantdesk:latest
 ```
 
-一体镜像同时跑 hbbs + hbbr；经典镜像（`ghcr.io/wirh/rustdesk-server-pro-classic`）一个容器跑一个服务，配合仓库根目录的 `docker-compose.yml` 使用。Docker Hub 同步发布：`tesx/rustdesk-server-pro` 与 `tesx/rustdesk-server-pro-classic`。详细部署方法见 [docs/DEPLOY.md](docs/DEPLOY.md)。
+一体镜像同时跑 hbbs + hbbr；经典镜像（`ghcr.io/wirh/vantdesk-classic`）一个容器跑一个服务，配合仓库根目录的 `docker-compose.yml` 使用。Docker Hub 同步发布：`tesx/vantdesk` 与 `tesx/vantdesk-classic`。详细部署方法见 [docs/DEPLOY.md](docs/DEPLOY.md)。
 
 数据在 `/data` 卷里（一体镜像）或挂载目录里（经典镜像）。v46 及更早的镜像把数据写进了容器内的 `/usr/bin`，升级到 v46.1 前先按 [docs/DEPLOY.md](docs/DEPLOY.md)「升级到 v46.1（数据迁移）」一节把旧数据拷出来，否则重建容器后数据丢失。
 

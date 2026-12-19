@@ -1,4 +1,4 @@
-// relay-agent — resident agent for a rustdesk-server-pro relay node.
+// relay-agent — resident agent for a VantDesk relay node.
 //
 // hbbr (the relay server) never talks to hbbs (the ID server), so a
 // relay host runs this agent next to hbbr: it registers the node with

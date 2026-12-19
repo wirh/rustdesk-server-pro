@@ -2589,7 +2589,7 @@ var qrcode = function() {
 <button data-s="settings" class="adminonly" title="服务器设置" data-i18n-title="nav.settings"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.5"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M4.2 4.2l1.4 1.4M10.4 10.4l1.4 1.4M11.8 4.2l-1.4 1.4M5.6 10.4l-1.4 1.4"/></svg></span><span class="nav-label" data-i18n="nav.settings">服务器设置</span></button>
 <button data-s="tokens" title="API key" data-i18n-title="nav.tokens"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="8" r="3"/><path d="M8.5 8H14M11.5 8v2.5M14 8v1.8"/></svg></span><span class="nav-label" data-i18n="nav.tokens">API key</span></button>
 </nav>
-<div class="sb-foot"><span data-i18n="about.title">关于项目</span> · <a href="https://github.com/wirh/rustdesk-server-pro" target="_blank" rel="noopener">GitHub</a></div>
+<div class="sb-foot"><span data-i18n="about.title">关于项目</span> · <a href="https://github.com/wirh/vantdesk" target="_blank" rel="noopener">GitHub</a></div>
 <button type="button" class="sb-collapse" id="sb-collapse" aria-label="收起侧边栏" aria-expanded="true">«</button>
 </aside>
 <div class="main">
@@ -3178,7 +3178,7 @@ $('mfa-regen').onclick=()=>mfaManage('/api/me/mfa/recovery');
 $('mfa-disable').onclick=()=>mfaManage('/api/me/mfa/disable');
 $('mfa-download').onclick=()=>{
   const acct=(ME&&ME.username?String(ME.username):'').replace(/[\r\n]+/g,' ');
-  const head='rustdesk-server-pro 多因素认证（MFA）恢复码 / MFA recovery codes\n'
+  const head='VantDesk 多因素认证（MFA）恢复码 / MFA recovery codes\n'
     +'账号 / Account: '+acct+'\n'
     +'用途：登录时无法使用验证器 App 时，用恢复码完成第二步验证。每个恢复码只能使用一次，请妥善保存，无需与他人分享。\n'
     +'Purpose: Use a recovery code for the second sign-in step when your authenticator app is unavailable. Each code works once. Keep them safe and do not share.\n\n';

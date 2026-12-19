@@ -1,4 +1,4 @@
-module rustdesk-server-pro/winservice
+module vantdesk/winservice
 
 go 1.21
 

@@ -1,22 +1,22 @@
 #!/bin/sh
-# Build the rustdesk-server-pro Docker image locally from a published
+# Build the VantDesk Docker image locally from a published
 # linux-x86_64-glibc release package (or an unpacked directory).
 #
 # Usage:
 #   docker/build-local.sh [--classic] [--tag TAG] [PACKAGE_OR_DIR]
 #
-#   PACKAGE_OR_DIR  Release zip (rustdesk-server-pro-linux-x86_64-glibc-v*.zip),
+#   PACKAGE_OR_DIR  Release zip (vantdesk-linux-x86_64-glibc-v*.zip),
 #                   .tar.gz, or a directory containing hbbs and hbbr.
-#                   Default: newest rustdesk-server-pro-linux-x86_64-glibc-v*.zip
+#                   Default: newest vantdesk-linux-x86_64-glibc-v*.zip
 #                   in ./dist-pro.
 #   --classic       Build the classic image (docker-classic/) instead of the
 #                   s6 image (docker/).
-#   --tag TAG       Image tag. Default: ghcr.io/wirh/rustdesk-server-pro:local
-#                   (classic: ghcr.io/wirh/rustdesk-server-pro-classic:local).
+#   --tag TAG       Image tag. Default: ghcr.io/wirh/vantdesk:local
+#                   (classic: ghcr.io/wirh/vantdesk-classic:local).
 #
 # Examples:
 #   docker/build-local.sh
-#   docker/build-local.sh ./dist-pro/rustdesk-server-pro-linux-x86_64-glibc-v45.zip
+#   docker/build-local.sh ./dist-pro/vantdesk-linux-x86_64-glibc-v45.zip
 #   docker/build-local.sh --classic --tag myreg/pro-classic:local ./unpacked-dir
 #
 # The script copies hbbs/hbbr (and rustdesk-utils when available) into the
@@ -52,11 +52,11 @@ done
 command -v docker >/dev/null 2>&1 || { echo "error: docker not found in PATH" >&2; exit 1; }
 
 if [ "$CLASSIC" -eq 1 ]; then
-    IMAGE=${TAG:-ghcr.io/wirh/rustdesk-server-pro-classic:local}
+    IMAGE=${TAG:-ghcr.io/wirh/vantdesk-classic:local}
     CONTEXT="$REPO_ROOT/docker-classic"
     STAGE_DIR="$REPO_ROOT/docker-classic"
 else
-    IMAGE=${TAG:-ghcr.io/wirh/rustdesk-server-pro:local}
+    IMAGE=${TAG:-ghcr.io/wirh/vantdesk:local}
     CONTEXT="$REPO_ROOT/docker"
     STAGE_DIR="$REPO_ROOT/docker/rootfs/usr/bin"
 fi
@@ -64,10 +64,10 @@ fi
 # Default source: newest linux glibc release package.
 if [ -z "$SRC" ]; then
     for d in "$REPO_ROOT/dist-pro"; do
-        SRC=$(ls -t "$d"/rustdesk-server-pro-linux-x86_64-glibc-v*.zip 2>/dev/null | head -1 || true)
+        SRC=$(ls -t "$d"/vantdesk-linux-x86_64-glibc-v*.zip "$d"/rustdesk-server-pro-linux-x86_64-glibc-v*.zip 2>/dev/null | head -1 || true)
         [ -n "$SRC" ] && break
     done
-    [ -n "$SRC" ] || { echo "error: no rustdesk-server-pro-linux-x86_64-glibc-v*.zip found in ./dist-pro; pass a package path or directory" >&2; exit 1; }
+    [ -n "$SRC" ] || { echo "error: no vantdesk-linux-x86_64-glibc-v*.zip found in ./dist-pro; pass a package path or directory" >&2; exit 1; }
     echo "using default package: $SRC"
 fi
 [ -e "$SRC" ] || { echo "error: no such file or directory: $SRC" >&2; exit 1; }

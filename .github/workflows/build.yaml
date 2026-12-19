@@ -1,12 +1,12 @@
 name: build
 
 # ------------- NOTE
-# GHCR images are published to ghcr.io/wirh/rustdesk-server-pro
+# GHCR images are published to ghcr.io/wirh/vantdesk
 # (and -classic) with the built-in GITHUB_TOKEN; no setup needed.
 # Docker Hub push is optional: set these secrets to also publish there,
 # otherwise only GHCR is used and the Docker Hub steps are skipped.
-# DOCKER_IMAGE should be the target image name on docker hub (e.g. "<user>/rustdesk-server-pro" )
-# DOCKER_IMAGE_CLASSIC should be the target image name on docker hub for the old build (e.g. "<user>/rustdesk-server-pro-classic" )
+# DOCKER_IMAGE should be the target image name on docker hub (e.g. "<user>/vantdesk" )
+# DOCKER_IMAGE_CLASSIC should be the target image name on docker hub for the old build (e.g. "<user>/vantdesk-classic" )
 # DOCKER_HUB_USERNAME is the username you normally use to login at https://hub.docker.com/
 # DOCKER_HUB_PASSWORD is a token you should create under "account settings / security" with read/write access
 # Tagging: integer tags (v45) move latest (their major tag equals the
@@ -32,8 +32,8 @@ on:
 env:
   CARGO_TERM_COLOR: always
   LATEST_TAG: latest
-  GHCR_IMAGE: ghcr.io/wirh/rustdesk-server-pro
-  GHCR_IMAGE_CLASSIC: ghcr.io/wirh/rustdesk-server-pro-classic
+  GHCR_IMAGE: ghcr.io/wirh/vantdesk
+  GHCR_IMAGE_CLASSIC: ghcr.io/wirh/vantdesk-classic
   # Docker Hub is optional: these flags say whether its secrets are set.
   # (`secrets` cannot be used in `if` expressions, hence the indirection.)
   DOCKER_HUB_LOGIN: ${{ secrets.DOCKER_HUB_USERNAME != '' }}

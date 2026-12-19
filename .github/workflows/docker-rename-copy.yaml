@@ -1,0 +1,80 @@
+name: docker-rename-copy
+
+# One-off transition for the project rename to VantDesk: copy the
+# already-published images from the old names to the new names so
+# ghcr.io/wirh/vantdesk and tesx/vantdesk serve the current release
+# before the next version tag builds under the new names natively.
+# Copies manifest lists as-is (no rebuild); per-arch tags are copied
+# too so docker-manifest-republish keeps working under the new name.
+# Safe to delete once a release has been built under the new names.
+
+permissions:
+  contents: read
+  packages: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: 'Version tag to copy (e.g. v52); latest is copied too'
+        required: true
+        type: string
+
+jobs:
+  copy:
+    name: Copy images to VantDesk names
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Validate tag
+        run: |
+          T="${{ inputs.version_tag }}"
+          if ! [[ "$T" =~ ^v[0-9]+$ ]]; then
+            echo "version_tag must be a formal tag like v52 (got: $T)"
+            exit 1
+          fi
+          echo "GIT_TAG=$T" >> "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v2
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log in to Docker Hub
+        if: ${{ secrets.DOCKER_HUB_USERNAME != '' }}
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_PASSWORD }}
+
+      - name: Copy GHCR images
+        run: |
+          set -e
+          for pair in "rustdesk-server-pro vantdesk" "rustdesk-server-pro-classic vantdesk-classic"; do
+            set -- $pair
+            for tag in "$GIT_TAG" latest "$GIT_TAG-amd64" "$GIT_TAG-arm64v8" "$GIT_TAG-armv7" "$GIT_TAG-i386" latest-amd64 latest-arm64v8 latest-armv7 latest-i386; do
+              if docker buildx imagetools inspect "ghcr.io/wirh/$1:$tag" >/dev/null 2>&1; then
+                echo "copy ghcr.io/wirh/$1:$tag -> ghcr.io/wirh/$2:$tag"
+                docker buildx imagetools create -t "ghcr.io/wirh/$2:$tag" "ghcr.io/wirh/$1:$tag"
+              else
+                echo "skip missing ghcr.io/wirh/$1:$tag"
+              fi
+            done
+          done
+
+      - name: Copy Docker Hub images
+        if: ${{ secrets.DOCKER_HUB_USERNAME != '' }}
+        run: |
+          set -e
+          for pair in "rustdesk-server-pro vantdesk" "rustdesk-server-pro-classic vantdesk-classic"; do
+            set -- $pair
+            for tag in "$GIT_TAG" latest "$GIT_TAG-amd64" "$GIT_TAG-arm64v8" "$GIT_TAG-armv7" "$GIT_TAG-i386" latest-amd64 latest-arm64v8 latest-armv7 latest-i386; do
+              if docker buildx imagetools inspect "tesx/$1:$tag" >/dev/null 2>&1; then
+                echo "copy tesx/$1:$tag -> tesx/$2:$tag"
+                docker buildx imagetools create -t "tesx/$2:$tag" "tesx/$1:$tag"
+              else
+                echo "skip missing tesx/$1:$tag"
+              fi
+            done
+          done

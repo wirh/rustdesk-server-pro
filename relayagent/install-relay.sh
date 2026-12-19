@@ -36,7 +36,7 @@ fi
 UNIT=/etc/systemd/system/rustdesk-relay-agent.service
 cat > "$UNIT" <<UNIT_EOF
 [Unit]
-Description=RustDesk Relay Agent (manages hbbr for rustdesk-server-pro)
+Description=RustDesk Relay Agent (manages hbbr for VantDesk)
 After=network-online.target
 Wants=network-online.target
 

@@ -1,8 +1,8 @@
-# rustdesk-server-pro (self-hosted fork)
+# VantDesk (self-hosted fork)
 
 English | [中文](README.md)
 
-A self-hosted remote desktop server based on the official open-source [rustdesk-server](https://github.com/rustdesk/rustdesk-server): an account system and web admin console on top of the official hbbs / hbbr; the official RustDesk client works with it without any modification.
+VantDesk (formerly rustdesk-server-pro) is a self-hosted remote desktop server based on the official open-source [rustdesk-server](https://github.com/rustdesk/rustdesk-server): an account system and web admin console on top of the official hbbs / hbbr; the official RustDesk client works with it without any modification.
 
 > This project is an independent fork and is not affiliated with the official paid RustDesk Server Pro. License: AGPL-3.0, same as upstream.
 
@@ -122,7 +122,7 @@ Full steps and the registration/heartbeat protocol: the v36 section of [docs/DEP
 
 ### Relay deployment and updates
 
-- **Deploy**: each platform has its own relay package (`rustdesk-server-pro-relay-*`) with hbbr, relay-agent, and install scripts. Linux: unzip, run `install-relay.sh` (installs the `rustdesk-relay-agent` systemd service), then `relay-agent register --link <link>`, then `systemctl start rustdesk-relay-agent`. Windows: unzip, run `install-service.bat` (registers the `RustDeskRelayAgent` service), then `relay-agent.exe register --link <link>`, then `service.bat start`. ARM soft-routers use the linux-aarch64-musl relay package (hbbr and agent are both statically linked). Only the agent starts hbbr — never start hbbr directly with systemd or rdsvc, or two processes will fight over the port.
+- **Deploy**: each platform has its own relay package (`vantdesk-relay-*`) with hbbr, relay-agent, and install scripts. Linux: unzip, run `install-relay.sh` (installs the `rustdesk-relay-agent` systemd service), then `relay-agent register --link <link>`, then `systemctl start rustdesk-relay-agent`. Windows: unzip, run `install-service.bat` (registers the `RustDeskRelayAgent` service), then `relay-agent.exe register --link <link>`, then `service.bat start`. ARM soft-routers use the linux-aarch64-musl relay package (hbbr and agent are both statically linked). Only the agent starts hbbr — never start hbbr directly with systemd or rdsvc, or two processes will fight over the port.
 - **Update**: stop the agent service; download the relay package for the new version from the GitHub release; unzip it to a temp directory; copy the new hbbr and relay-agent over the package directory (`agent.json`, `relay.env`, `id_ed25519`, and logs stay untouched — no re-registration needed); start the service. Relayed sessions on that node drop for a few seconds. Check the release notes: some versions need no relay update at all, and when only the agent changed, swapping relay-agent alone is enough.
 
 ### Relay allocation logic
@@ -144,10 +144,10 @@ docker run -d --name rustdesk-pro \
   -p 21117:21117 -p 21118:21118 -p 21119:21119 \
   -v rustdesk-pro-data:/data \
   -e RELAY=<your-server-address> \
-  ghcr.io/wirh/rustdesk-server-pro:latest
+  ghcr.io/wirh/vantdesk:latest
 ```
 
-The all-in-one image runs hbbs + hbbr together; the classic image (`ghcr.io/wirh/rustdesk-server-pro-classic`) runs one service per container — use it with the `docker-compose.yml` at the repo root. Docker Hub publishes the same images: `tesx/rustdesk-server-pro` and `tesx/rustdesk-server-pro-classic`. See [docs/DEPLOY-en.md](docs/DEPLOY-en.md) for the full deployment guide.
+The all-in-one image runs hbbs + hbbr together; the classic image (`ghcr.io/wirh/vantdesk-classic`) runs one service per container — use it with the `docker-compose.yml` at the repo root. Docker Hub publishes the same images: `tesx/vantdesk` and `tesx/vantdesk-classic`. See [docs/DEPLOY-en.md](docs/DEPLOY-en.md) for the full deployment guide.
 
 Runtime data lives in the `/data` volume (all-in-one image) or the mounted directory (classic image). Images v46 and earlier wrote the data into `/usr/bin` inside the container; before upgrading to v46.1, copy the old data out following the migration steps in [docs/DEPLOY-en.md](docs/DEPLOY-en.md), or it is lost when the container is recreated.
 

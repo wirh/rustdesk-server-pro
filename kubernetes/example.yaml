@@ -17,7 +17,7 @@ spec:
       containers:
         # id Server (HBBS)
         - name: hbbs
-          image: ghcr.io/wirh/rustdesk-server-pro-classic:latest
+          image: ghcr.io/wirh/vantdesk-classic:latest
           env:
             - name: RELAY_HOST
               value: "rustdesk.yourdomain.tld"
@@ -35,7 +35,7 @@ spec:
 
         # Relay Server (HBBR)
         - name: hbbr
-          image: ghcr.io/wirh/rustdesk-server-pro-classic:latest
+          image: ghcr.io/wirh/vantdesk-classic:latest
           command: ["hbbr", "-k", "_"]
           volumeMounts:
             - mountPath: /root

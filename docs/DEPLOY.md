@@ -18,8 +18,8 @@ glibc ≥ 2.39 级别的系统（Ubuntu 24.04 / Debian 13 等）。更老的系�
 ## 快速开始（Linux）
 
 ```bash
-unzip rustdesk-server-pro-linux-*.zip
-cd rustdesk-server-pro-linux-*
+unzip vantdesk-linux-*.zip
+cd vantdesk-linux-*
 ./start.sh          # 前台运行；或用 systemd/守护方式见下文
 ```
 
@@ -63,7 +63,7 @@ cd rustdesk-server-pro-linux-*
 > docker cp rustdesk-pro:/usr/bin/logs /tmp/rustdesk-migrate/
 > docker run --rm -v rustdesk-pro-data:/data -v /tmp/rustdesk-migrate:/migrate \
 >   busybox sh -c 'cp /migrate/db_v2.sqlite3 /migrate/api_v1.sqlite3 /migrate/id_ed25519 /migrate/id_ed25519.pub /data/ && cp -r /migrate/logs /data/'
-> docker pull ghcr.io/wirh/rustdesk-server-pro:v46.1
+> docker pull ghcr.io/wirh/vantdesk:v46.1
 > docker rm rustdesk-pro
 > # 按下文「一体镜像」命令重建容器，镜像标签用 :v46.1（预览版不移动 latest）
 > ```
@@ -89,8 +89,8 @@ cd rustdesk-server-pro-linux-*
 
 | 镜像 | 说明 |
 |---|---|
-| `ghcr.io/wirh/rustdesk-server-pro`（Docker Hub：`tesx/rustdesk-server-pro`） | 一体镜像：s6 托管 hbbs + hbbr 两个服务 |
-| `ghcr.io/wirh/rustdesk-server-pro-classic`（Docker Hub：`tesx/rustdesk-server-pro-classic`） | 经典镜像：只有 hbbs、hbbr 两个二进制，一个容器跑一个服务，配合 `docker-compose.yml` 使用 |
+| `ghcr.io/wirh/vantdesk`（Docker Hub：`tesx/vantdesk`） | 一体镜像：s6 托管 hbbs + hbbr 两个服务 |
+| `ghcr.io/wirh/vantdesk-classic`（Docker Hub：`tesx/vantdesk-classic`） | 经典镜像：只有 hbbs、hbbr 两个二进制，一个容器跑一个服务，配合 `docker-compose.yml` 使用 |
 
 ### 一体镜像（推荐）
 
@@ -100,7 +100,7 @@ docker run -d --name rustdesk-pro \
   -p 21117:21117 -p 21118:21118 -p 21119:21119 \
   -v rustdesk-pro-data:/data \
   -e RELAY=<服务器公网地址> \
-  ghcr.io/wirh/rustdesk-server-pro:latest
+  ghcr.io/wirh/vantdesk:latest
 ```
 
 - 数据存在 `/data` 卷里：密钥（`id_ed25519`、`id_ed25519.pub`）、账号库（`db_v2.sqlite3`、`api_v1.sqlite3`）与日志（`logs/`）。删容器不丢数据，卷删了才丢
@@ -122,7 +122,7 @@ docker compose up -d
 拉新镜像后重建容器即可，数据在卷里不受影响：
 
 ```bash
-docker pull ghcr.io/wirh/rustdesk-server-pro:latest
+docker pull ghcr.io/wirh/vantdesk:latest
 docker compose up -d   # 或 docker run 重建
 ```
 
@@ -144,7 +144,7 @@ docker cp rustdesk-pro:/usr/bin/id_ed25519.pub /tmp/rustdesk-migrate/
 docker cp rustdesk-pro:/usr/bin/logs /tmp/rustdesk-migrate/
 docker run --rm -v rustdesk-pro-data:/data -v /tmp/rustdesk-migrate:/migrate \
   busybox sh -c 'cp /migrate/db_v2.sqlite3 /migrate/api_v1.sqlite3 /migrate/id_ed25519 /migrate/id_ed25519.pub /data/ && cp -r /migrate/logs /data/'
-docker pull ghcr.io/wirh/rustdesk-server-pro:v46.1
+docker pull ghcr.io/wirh/vantdesk:v46.1
 docker rm rustdesk-pro
 # 按上文「一体镜像」命令重建容器，镜像标签改成 :v46.1（预览版不移动 latest）
 ```
@@ -546,7 +546,7 @@ hbbr 容器里只有日志（默认不启用中继密钥校验，不生成密钥
 - 配置下发：控制台节点详情里可改监听端口与三项限速（LIMIT_SPEED / TOTAL_BANDWIDTH / SINGLE_BANDWIDTH，单位 Mb/s；留空表示 hbbr 默认值 32 / 1024 / 128；0 不是可用值，服务端会拒绝——hbbr 会忽略 0），也可远程重启 hbbr。配置存在服务端，随下一次心跳响应加密下发（20 秒内生效）；端口变化时代理重启 hbbr（该节点上的中继会话会中断），只改限速时通过回环控制台即时生效、不重启；代理在心跳里回执已生效的配置版本，控制台详情显示「已生效版本 / 服务端版本」。管理接口（均需管理员登录）：`POST /api/admin/relays/reg-token`、`GET /api/admin/relays/reg-tokens`、`DELETE /api/admin/relays/reg-tokens/:id`、`GET /api/admin/relays`、`GET /api/admin/relays/:id`、`DELETE /api/admin/relays/:id`、`POST /api/admin/relays/:id/config`、`POST /api/admin/relays/:id/restart`；代理侧接口（无会话认证，HMAC + AEAD）：`POST /api/relay/challenge`、`POST /api/relay/register`、`POST /api/relay/heartbeat`。
 - 设备列表与状态：管理员在「设备」页看到中继子表（带「中继」徽标），点节点名进详情。详情含在线/离线（按最后心跳 90 秒判）、地址、上次来源 IP、代理与 hbbr 版本、hbbr 运行状态与启动时间、最后心跳、当前生效配置、密钥已交付状态、配置版本与待执行命令。会话数与吞吐来自 hbbr 回环控制台的 `u` 输出（真实配对会话数与实时速率汇总，不是估算；hbbr 每 3 秒才刷新一次会话统计，所以刚建立不到 3 秒的会话可能暂时显示 0）。普通用户在设备列表里看不到中继节点（`/api/devices` 的 `relays` 数组只对管理员返回）。
 - 管理面与轮询列表的区别（重要）：注册成功只建立管理关系，**不会**把节点自动加入中继轮询列表。轮询列表仍只由 hbbs 启动参数 `--relay-servers`（server.env 里的 RELAY_SERVERS）决定；要让新中继真正接流量，仍需在 server.env 里加地址并重启 hbbs。v36 没有改轮询逻辑。v46.2 更新：控制台现在可直接在中继详情页添加/移除轮询，无需手工改文件与重启；注册本身仍不自动加入。
-- 中继安装（单独的中继包，不含 hbbs）：每个平台一个 `rustdesk-server-pro-relay-*` 包，内含 hbbr、relay-agent 与安装脚本。Linux：解压后运行 `install-relay.sh`（装 systemd 服务 `rustdesk-relay-agent`，服务拉起代理、代理监督 hbbr；**被管中继上只由代理启动 hbbr，不要再用 systemd / rdsvc 直接拉 hbbr**，否则两个进程抢端口），然后在包目录里运行 `relay-agent register --link <链接>`，再 `systemctl start rustdesk-relay-agent`。Windows：解压后运行 `install-service.bat`（注册 `RustDeskRelayAgent` 服务），在包目录里运行 `relay-agent.exe register --link <链接>`，再 `service.bat start`（或 `relay-agent.exe start`）。ARM 软路由用 linux-aarch64-musl 中继包（hbbr 与代理都是静态链接）。中继机器只需放通中继端口（默认 21117 TCP，WebSocket 在端口+2）；代理连服务端走 API 端口（默认 21114），中继在 NAT 后面也能用（心跳是代理主动发起的出站连接）。
+- 中继安装（单独的中继包，不含 hbbs）：每个平台一个 `vantdesk-relay-*` 包，内含 hbbr、relay-agent 与安装脚本。Linux：解压后运行 `install-relay.sh`（装 systemd 服务 `rustdesk-relay-agent`，服务拉起代理、代理监督 hbbr；**被管中继上只由代理启动 hbbr，不要再用 systemd / rdsvc 直接拉 hbbr**，否则两个进程抢端口），然后在包目录里运行 `relay-agent register --link <链接>`，再 `systemctl start rustdesk-relay-agent`。Windows：解压后运行 `install-service.bat`（注册 `RustDeskRelayAgent` 服务），在包目录里运行 `relay-agent.exe register --link <链接>`，再 `service.bat start`（或 `relay-agent.exe start`）。ARM 软路由用 linux-aarch64-musl 中继包（hbbr 与代理都是静态链接）。中继机器只需放通中继端口（默认 21117 TCP，WebSocket 在端口+2）；代理连服务端走 API 端口（默认 21114），中继在 NAT 后面也能用（心跳是代理主动发起的出站连接）。
 - 升级：停服 → 只换 hbbs → 启动（hbbr、rdsvc、脚本、地理库均不变）。中继包是新增的部署物，首次部署按上一段安装；已注册的中继节点在服务端升级后不受影响（节点记录与密钥都在数据库里，心跳继续）。
 - 验证：新增 8 个 Rust 单元测试（token_id 已知向量、注册/HMAC 消息逐字构造、HMAC-SHA256 已知向量与篡改拒绝、AES-256-GCM 往返与篡改/错密钥拒绝、配置解析校验），cargo test 75/75（debug 与 release；lib 60 + hbbr 14 + 集成 1）；Go 代理单测 28/28（`go test`，`-race` 下同样干净；`go vet` Linux/Windows 双目标干净）；新增中继端到端 68/68（debug 与 release：Python 独立实现的注册/心跳协议与 Rust 服务端互通——注册包解密后密钥与服务端逐字节一致、响应体不含明文密钥材料、重放/篡改/过期时间戳均被拒；真实 relay-agent 走完注册 → 密钥文件 0600 落盘 → 心跳 → 下发改端口（hbbr 重启生效）→ 只改限速即时生效不重启 → 远程重启 → 吊销后停心跳但 hbbr 继续服务；真实 WebSocket 中继配对双向转发通过，错密钥被拒；注册链接复用/过期/吊销均被拒）；全量回归（控制台 28/28 ×2、模板 17/17、锚定 17/17、配置 38/38、专项 69/69、就近选路 12/12、下载 50/50、语言切换 43/43、必须登录 21/21），debug 与 release 均通过。本版 Rust 改动为全平台统一逻辑，无新增 Windows/release 专属分支；Go 代理的 Windows 服务与 ACL 代码只在交叉编译层面验证（见真机确认项）。控制台 JS 经 node --check 语法校验，i18n 词典中英 287/287 对齐。
 - 真机确认项：Windows 代理的服务注册/启停与私钥 ACL 收紧只到交叉编译通过，未在真实 Windows 上跑过（ACL 失败时只记日志、不中断注册，最坏情况是私钥停留在默认 ACL）；ARM 中继包与 ARM 服务端包一样只在 qemu 下验证，未在真实 ARM 设备上跑过。Linux 代理的注册、心跳、配置下发、重启、吊销与真实中继配对已在端到端里用真实二进制跑通。
@@ -661,7 +661,7 @@ hbbr 容器里只有日志（默认不启用中继密钥校验，不生成密钥
 - 新增：API Token 页重做。界面统称 API key；创建与改名共用一个名称框；创建按钮改叫「添加 API key」；创建时不再预填 "default"（修掉预填值与输入拼接的坑）；关闭按钮清掉横幅。
 - 新增：--api-listen 默认 [::]:21114（Refs #12）。API/控制台监听默认绑 IPv6 通配地址，IPv6 客户端可直连；绑不上 IPv6 时（主机无 IPv6 或地址未分配）自动回退到同端口 0.0.0.0 并打一条警告，不影响启动。回退逻辑与 --console-listen 平面共用，其默认值不变；21116/21118 会合监听不动。start.sh/start.ps1 与 rdsvc 改传 [::]:$API_PORT。issue #12 的双 IPv6 部分（br-lan 与 pppoe-wan 两个 IPv6 地址）仍在等报告者日志，issue 保持开启。
 - 集成修复：(1) TLS 分支的监听 socket 在交给 tokio 前需设为 nonblocking，否则首次 accept 时 panic（v23 HTTPS 端到端抓到）；(2) last_ip 记录时把 ::ffff: 映射地址还原为纯 IPv4，否则中继详情页显示 ::ffff: 地址（中继详情端到端抓到）。
-- 新增：Docker 镜像。GitHub Actions 在版本标签推送后自动构建并发布到 GHCR：ghcr.io/wirh/rustdesk-server-pro（s6 镜像）与 ghcr.io/wirh/rustdesk-server-pro-classic（classic 镜像）；整数版标签（如 v45）移动 latest 与主版本标签，预览版标签（如 v45.1）不移动 latest。本地构建：./docker/build-local.sh，默认用 ./dist-pro 里最新的 linux-x86_64-glibc 包，加 --classic 构建 classic 镜像。Docker Hub 同步发布：tesx/rustdesk-server-pro 与 tesx/rustdesk-server-pro-classic。
+- 新增：Docker 镜像。GitHub Actions 在版本标签推送后自动构建并发布到 GHCR：ghcr.io/wirh/vantdesk（s6 镜像）与 ghcr.io/wirh/vantdesk-classic（classic 镜像）；整数版标签（如 v45）移动 latest 与主版本标签，预览版标签（如 v45.1）不移动 latest。本地构建：./docker/build-local.sh，默认用 ./dist-pro 里最新的 linux-x86_64-glibc 包，加 --classic 构建 classic 镜像。Docker Hub 同步发布：tesx/vantdesk 与 tesx/vantdesk-classic。
 - 文案：中英文切换覆盖全部新文案（1 个新键：app.close，字典 338/338 对齐）。
 - 升级：停服 → 换 hbbs + Windows 服务换 rdsvc.exe + 启动脚本 → 启动（hbbr、地理库不变）。旧 rdsvc 显式传 0.0.0.0 会覆盖新默认，不换则 [::] 修复不生效；Linux start.sh 同理。一键更新只换 hbbs，rdsvc 与脚本需手动换；手动安装到 Release 页面下载对应平台的包，解压后替换 hbbs、rdsvc.exe 与启动脚本。
 - 验证：cargo test 128/128（debug 与 release 各两遍；lib 113 + hbbr 14 + 集成 1）；API key HTTP 25/25、API key 界面 35/35、中继详情界面 30/30、监听 9/9（debug 与 release 各两遍）；全量回归 116 次运行全绿（控制台 28/28 ×2、模板 40/40 ×2、锚定 17/17 ×2、配置 38/38 ×2、专项 69/69 ×2、就近选路 12/12 ×2、下载 50/50 ×2、语言切换 43/43 ×2、必须登录 21/21 ×2、中继 68/68 ×2、KX 25/25 ×2、hash 路由 38/38 ×2、最近中继 25/25 ×2、用户管理 33/33 ×2、用户管理界面 34/34 ×2、审计 45/45 ×2、审计界面 41/41 ×2、地址簿 27/27 ×2、自助改密码 40/40 ×2、自助改密码界面 37/37 ×2、审计回收 26/26 ×2、控制台布局 294/294 ×2、更新按钮 12/12 ×2、Token 改名 19/19 ×2、截断展开 30/30 ×2、API key 25/25 ×2、API key 界面 35/35 ×2、中继详情界面 30/30 ×2、监听 9/9 ×2），debug 与 release 均通过；ARM 两个变体 qemu 控制台套件 28/28 ×2。本版 Rust 改动集中在 src/api.rs、src/api_pages.rs 与 src/main.rs（全平台统一逻辑），无新增 Windows/release 专属分支；hbbr 不动；Windows 与 ARM 交叉构建在 vendored OpenSSL 下全部通过（musl 不再需要目标专属 OPENSSL_DIR）。
@@ -670,7 +670,7 @@ hbbr 容器里只有日志（默认不启用中继密钥校验，不生成密钥
 ## v46：控制台页脚关于项目 + 侧边栏导航 + API key 备注 + 中继自报公网 IP + 检测预览版 + 审计日期范围 + 按地区下载顺序
 
 - 背景（2026-11-21）：(1) 控制台缺项目说明，导航横排占顶栏。(2) API key 页的名称语义不清，备注应跟在 key 后面改。(3) 中继详情的地址只能看到心跳来源 IP，家用路由器改写后是内网 IP，agent 需自报公网 IP。(4) 预览版只能手动下载，一键更新不提供。(5) 审计日志只能按相对天数查，缺显式起止日期。(6) 海外服务器模板下载先试 5 个国内镜像才直连，慢。
-- 新增：控制台页脚「关于项目」。页面底部新增关于项目块：简介与项目主页链接（github.com/wirh/rustdesk-server-pro），中英文案按定稿。
+- 新增：控制台页脚「关于项目」。页面底部新增关于项目块：简介与项目主页链接（github.com/wirh/vantdesk），中英文案按定稿。
 - 新增：侧边栏导航。顶部横排导航改为左侧竖直可折叠侧边栏：分组导航项（设备与审计 / 管理与工具）+ 折叠控制，折叠状态存 localStorage，刷新后保持；窄屏（1024px 以下）自动收为图标栏，导航仍可一键到达；顶栏保留当前页标题与语言、改密码、退出。按 modern-web-guidance navigation-drawer（sidebar 变体）与 responsive-design（100dvh）指南做。
 - 新增：API key 页名称改为备注。备注输入框移到横幅里、紧跟在 API key 后面；保存备注与关闭在同一行；创建时不发名称（服务端默认 "default"），备注在创建后通过横幅里的保存备注设置；静态表单只留「添加 API key」按钮；列表首列标题随之变备注。API/DB 的 name 字段不变。
 - 新增：中继 agent 自报公网 IP。agent 启动时通过外部 IP 查询服务检测自身公网 IP（api.ipify.org → ifconfig.me/ip → icanhazip.com，多服务 fallback，单个 5 秒超时；每小时重检，失败保留上次已知值），随心跳上报；服务端新增 relay_nodes.public_ip 列（启动时自动迁移）并存储展示；可用 RELAY_PUBLIC_IP_URLS 环境变量覆盖查询服务（空值关闭检测）。控制台中继地址显示优先级：注册地址 > agent 上报的公网 IP > 心跳来源 IP；旧版 agent 不上报时回退到心跳来源 IP。

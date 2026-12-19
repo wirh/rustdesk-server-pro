@@ -1,4 +1,4 @@
-module rustdesk-server-pro/relayagent
+module vantdesk/relayagent
 
 go 1.21
 

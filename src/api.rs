@@ -2460,6 +2460,8 @@ async fn mfa_key(st: &ApiState) -> [u8; 32] {
             k.into_bytes()
         }
     };
+    // Domain-separation string from before the VantDesk rename;
+    // changing it would invalidate every bound MFA secret.
     let mut data = b"rustdesk-server-pro/mfa/v1".to_vec();
     data.extend_from_slice(&material);
     sodiumoxide::crypto::hash::sha256::hash(&data).0
@@ -7304,11 +7306,11 @@ async fn template_status(
 // returns a prerelease, so that mode lists releases instead and picks
 // the newest overall version.
 
-const UPDATE_REPO_API: &str = "https://api.github.com/repos/wirh/rustdesk-server-pro";
+const UPDATE_REPO_API: &str = "https://api.github.com/repos/wirh/vantdesk";
 const UPDATE_RELEASES_PAGE: &str =
-    "https://github.com/wirh/rustdesk-server-pro/releases/latest";
+    "https://github.com/wirh/vantdesk/releases/latest";
 const UPDATE_ASSET_PREFIX: &str =
-    "https://github.com/wirh/rustdesk-server-pro/releases/download/";
+    "https://github.com/wirh/vantdesk/releases/download/";
 
 /// Test-only override for the update check/download GitHub origin:
 /// when PRO_UPDATE_BASE is set (a local stub server in e2e tests),
@@ -7324,14 +7326,14 @@ fn update_base_override() -> Option<String> {
 
 fn update_api_base() -> String {
     match update_base_override() {
-        Some(base) => format!("{base}/repos/wirh/rustdesk-server-pro"),
+        Some(base) => format!("{base}/repos/wirh/vantdesk"),
         None => UPDATE_REPO_API.to_string(),
     }
 }
 
 fn update_asset_prefix() -> String {
     match update_base_override() {
-        Some(base) => format!("{base}/wirh/rustdesk-server-pro/releases/download/"),
+        Some(base) => format!("{base}/wirh/vantdesk/releases/download/"),
         None => UPDATE_ASSET_PREFIX.to_string(),
     }
 }
@@ -7397,6 +7399,15 @@ fn this_platform() -> Option<&'static str> {
 }
 
 fn update_asset_name(version: &str, platform: &str) -> String {
+    format!("vantdesk-{platform}-{version}.zip")
+}
+
+/// Asset name used before the project was renamed to VantDesk.
+/// Accepted when matching release assets so a renamed build can
+/// still update from a release that only carries the old name;
+/// the first renamed release must also publish old-name copies
+/// so pre-rename builds (which only know the old name) can update.
+fn legacy_update_asset_name(version: &str, platform: &str) -> String {
     format!("rustdesk-server-pro-{platform}-{version}.zip")
 }
 
@@ -7736,6 +7747,7 @@ fn run_update_job(st: Arc<ApiState>, version: String) {
     let api_url = format!("{}/releases/tags/{version}", update_api_base());
     let asset_prefix = update_asset_prefix();
     let asset_name = update_asset_name(&version, platform);
+    let legacy_asset_name = legacy_update_asset_name(&version, platform);
     // Resolve the asset URL from the release metadata. If the API
     // lookup fails (rate-limited, blocked, or the release is gone),
     // fall back to the deterministic download URL instead of failing
@@ -7750,8 +7762,9 @@ fn run_update_job(st: Arc<ApiState>, version: String) {
             let mut size = 0u64;
             if let Some(assets) = release.get("assets").and_then(|a| a.as_array()) {
                 for a in assets {
-                    if a.get("name").and_then(|n| n.as_str())
-                        == Some(asset_name.as_str())
+                    let name = a.get("name").and_then(|n| n.as_str());
+                    if name == Some(asset_name.as_str())
+                        || name == Some(legacy_asset_name.as_str())
                     {
                         url = a
                             .get("browser_download_url")
@@ -11461,15 +11474,15 @@ mod tests {
     fn update_asset_name_format() {
         assert_eq!(
             update_asset_name("v32", "linux-x86_64-glibc"),
-            "rustdesk-server-pro-linux-x86_64-glibc-v32.zip"
+            "vantdesk-linux-x86_64-glibc-v32.zip"
         );
         assert_eq!(
             update_asset_name("v31", "windows-x86_64"),
-            "rustdesk-server-pro-windows-x86_64-v31.zip"
+            "vantdesk-windows-x86_64-v31.zip"
         );
         assert_eq!(
             update_asset_name("v45.1", "linux-x86_64-glibc"),
-            "rustdesk-server-pro-linux-x86_64-glibc-v45.1.zip"
+            "vantdesk-linux-x86_64-glibc-v45.1.zip"
         );
     }
 
@@ -11611,11 +11624,11 @@ mod tests {
     #[test]
     fn update_tag_from_url() {
         assert_eq!(
-            tag_from_url("https://github.com/wirh/rustdesk-server-pro/releases/tag/v31"),
+            tag_from_url("https://github.com/wirh/vantdesk/releases/tag/v31"),
             Some("v31".to_string())
         );
         assert_eq!(
-            tag_from_url("https://github.com/wirh/rustdesk-server-pro/releases/tag/v31/"),
+            tag_from_url("https://github.com/wirh/vantdesk/releases/tag/v31/"),
             Some("v31".to_string())
         );
         assert_eq!(
@@ -11663,13 +11676,13 @@ mod tests {
             let mut zw = zip::ZipWriter::new(f);
             let opts = zip::write::SimpleFileOptions::default()
                 .compression_method(zip::CompressionMethod::Stored);
-            zw.start_file(format!("rustdesk-server-pro-test/{hbbs_name}"), opts)
+            zw.start_file(format!("vantdesk-test/{hbbs_name}"), opts)
                 .unwrap();
             zw.write_all(b"fake-hbbs-binary").unwrap();
-            zw.start_file(format!("rustdesk-server-pro-test/{hbbr_name}"), opts)
+            zw.start_file(format!("vantdesk-test/{hbbr_name}"), opts)
                 .unwrap();
             zw.write_all(b"fake-hbbr-binary").unwrap();
-            zw.start_file("rustdesk-server-pro-test/README.md", opts)
+            zw.start_file("vantdesk-test/README.md", opts)
                 .unwrap();
             zw.write_all(b"readme").unwrap();
             zw.finish().unwrap();

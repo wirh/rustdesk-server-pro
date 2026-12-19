@@ -1,4 +1,4 @@
-// rdsvc — Windows service host for rustdesk-server-pro.
+// rdsvc — Windows service host for VantDesk.
 //
 // hbbs.exe / hbbr.exe are plain console programs and do not speak the
 // Windows Service Control Manager (SCM) protocol, so they cannot be
@@ -34,8 +34,10 @@ import (
 	"golang.org/x/sys/windows/svc/mgr"
 )
 
+// svcName keeps the pre-rename value so upgrades find the
+// already-installed service; only the display name changed.
 const svcName = "RustDeskPro"
-const svcDisplay = "RustDesk Server Pro"
+const svcDisplay = "VantDesk"
 const svcDesc = "RustDesk 服务端（hbbs + hbbr），由 rdsvc.exe 宿主。账号控制台/API 与中继服务。"
 
 // ---------------------------------------------------------------------------
@@ -655,7 +657,7 @@ func doStatus() error {
 	return nil
 }
 
-const usage = `rdsvc — RustDesk Server Pro 的 Windows 服务宿主
+const usage = `rdsvc — VantDesk 的 Windows 服务宿主
 
 用法:
   rdsvc.exe install     注册为 Windows 服务（开机自启，需管理员）

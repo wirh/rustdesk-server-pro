@@ -27,8 +27,8 @@ on:
 
 env:
   LATEST_TAG: latest
-  GHCR_IMAGE: ghcr.io/wirh/rustdesk-server-pro
-  GHCR_IMAGE_CLASSIC: ghcr.io/wirh/rustdesk-server-pro-classic
+  GHCR_IMAGE: ghcr.io/wirh/vantdesk
+  GHCR_IMAGE_CLASSIC: ghcr.io/wirh/vantdesk-classic
   # Docker Hub is optional: these flags say whether its secrets are set.
   # (`secrets` cannot be used in `if` expressions, hence the indirection.)
   DOCKER_HUB_LOGIN: ${{ secrets.DOCKER_HUB_USERNAME != '' }}
