@@ -86,18 +86,17 @@ pub struct TplJob {
     error: String,
 }
 
-/// Fork release number ("32" displays as v32 in the console and is
+/// VantDesk release number ("1.0.0" displays as v1.0.0 in the console and is
 /// compared against our GitHub release tags for one-click updates).
-/// Bump once per release, together with dist-pro/VERSION.
+/// Bump once per release; package_pro.sh reads it from here.
 /// NOTE: this deliberately does NOT live in version.rs — build.rs
 /// regenerates that file on every build (see hbb_common::gen_version)
 /// and would wipe a hand-written constant.
-const PRO_VERSION: &str = "52";
+const PRO_VERSION: &str = "1.0.0";
 
-/// Full installed version: the preview build's complete number (e.g.
-/// "45.1") when baked in at build time via PRO_FULL_VERSION (see
-/// build.rs), else PRO_VERSION. Formal builds never set
-/// PRO_FULL_VERSION, so for them this is exactly PRO_VERSION.
+/// Full installed version: the release tag's complete number (e.g.
+/// "1.0.0", or "1.0.1-preview" for a preview) when baked in at
+/// build time via PRO_FULL_VERSION (see build.rs), else PRO_VERSION.
 const FULL_VERSION: &str = match option_env!("PRO_FULL_VERSION") {
     Some(v) => v,
     None => PRO_VERSION,
@@ -7302,7 +7301,7 @@ async fn template_status(
 // `github_mirror` setting. The version parameter is strictly
 // validated (`^v[0-9]+(\.[0-9]+)?$`) and only ever addresses our own
 // repo's releases; no caller-supplied URL is fetched. The check can
-// optionally include prereleases (vN.M tags): /releases/latest never
+// optionally include prereleases (vN.N.N-preview tags): /releases/latest never
 // returns a prerelease, so that mode lists releases instead and picks
 // the newest overall version.
 
@@ -7338,39 +7337,48 @@ fn update_asset_prefix() -> String {
     }
 }
 
-/// "v32" (or a bare "32") -> Some((32, 0)); "v32.1" -> Some((32, 1));
-/// anything else -> None. Tuple order is the version order:
-/// v45 < v45.1 < v45.2 < v46.
-fn parse_pro_tag(tag: &str) -> Option<(u64, u64)> {
+/// VantDesk version tags are three-segment: "v1.0.0" (or a bare
+/// "1.0.0") -> Some((1, 0, 0, 1)); a preview suffix ranks below
+/// the formal release of the same number: "v1.0.1-preview" ->
+/// Some((1, 0, 1, 0)). Tuple order is the version order:
+/// v1.0.0 < v1.0.1-preview < v1.0.1 < v1.1.0.
+/// Pre-rename tags (v52, v52.1) deliberately do not parse, so the
+/// old numbering can never outrank the new one in update checks.
+fn parse_pro_tag(tag: &str) -> Option<(u64, u64, u64, u8)> {
     let t = tag.trim().strip_prefix('v').unwrap_or(tag.trim());
-    let (major, minor) = match t.split_once('.') {
-        Some((maj, min)) => (maj, min),
-        None => (t, "0"),
+    let (t, formal) = match t.strip_suffix("-preview") {
+        Some(base) => (base, 0u8),
+        None => (t, 1u8),
     };
-    if major.is_empty()
-        || !major.bytes().all(|b| b.is_ascii_digit())
-        || minor.is_empty()
-        || !minor.bytes().all(|b| b.is_ascii_digit())
-    {
+    let mut parts = t.split('.');
+    let mut nums = [0u64; 3];
+    for slot in nums.iter_mut() {
+        let part = parts.next()?;
+        if part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        *slot = part.parse::<u64>().ok()?;
+    }
+    if parts.next().is_some() {
         return None;
     }
-    Some((major.parse::<u64>().ok()?, minor.parse::<u64>().ok()?))
+    Some((nums[0], nums[1], nums[2], formal))
 }
 
-/// The installed version as a (major, minor) pair. A malformed baked
+/// The installed version as a comparable tuple. A malformed baked
 /// FULL_VERSION falls back to PRO_VERSION, so a bad build-time value
 /// can only ever report the formal version, never a bogus one.
-fn current_pro_version() -> (u64, u64) {
+fn current_pro_version() -> (u64, u64, u64, u8) {
     parse_pro_tag(FULL_VERSION)
         .or_else(|| parse_pro_tag(PRO_VERSION))
-        .unwrap_or((0, 0))
+        .unwrap_or((0, 0, 0, 1))
 }
 
 fn current_pro_num() -> u64 {
     current_pro_version().0
 }
 
-/// Strict `^v[0-9]+(\.[0-9]+)?$` check for the download endpoint's
+/// Strict `^v[0-9]+\.[0-9]+\.[0-9]+(-preview)?$` check for the download endpoint's
 /// version parameter (and for tags extracted from redirect URLs).
 fn valid_version_param(v: &str) -> bool {
     let t = v.trim();
@@ -7469,8 +7477,8 @@ fn parse_release_json(v: &Value) -> Result<CheckOutcome, String> {
     })
 }
 
-/// Extract a vN tag from a release URL: ".../releases/tag/v31", or a
-/// trailing "v31" segment (query strings and fragments ignored).
+/// Extract a version tag from a release URL: ".../releases/tag/v1.0.0",
+/// or a trailing "v1.0.0" segment (query strings and fragments ignored).
 fn tag_from_url(url: &str) -> Option<String> {
     let url = url.trim_end_matches('/');
     if let Some(idx) = url.find("/tag/") {
@@ -7495,7 +7503,7 @@ fn tag_from_url(url: &str) -> Option<String> {
 /// Read the version tag from the /releases/latest redirect without
 /// following it in the HTTP client (a second hop to github.com would
 /// bypass the mirror that just worked). The Location header carries
-/// ".../releases/tag/v31". If a mirror already followed the redirect
+/// ".../releases/tag/v1.0.0". If a mirror already followed the redirect
 /// and returned 200, the final URL is tried instead.
 fn fetch_redirect_tag(url: &str) -> Result<String, String> {
     let rt = tokio::runtime::Builder::new_current_thread()
@@ -7538,14 +7546,14 @@ fn fetch_redirect_tag(url: &str) -> Result<String, String> {
 /// In preview mode, list releases and pick the newest overall
 /// version (formal or prerelease): /releases/latest never returns a
 /// prerelease, so the list is the only way to see them. Entries whose
-/// tag is not a vN / vN.M tag are ignored.
+/// tag is not a vN.N.N tag are ignored.
 fn check_releases_list(custom: &str) -> Result<CheckOutcome, String> {
     let api_url = format!("{}/releases?per_page=100", update_api_base());
     let v = fetch_github_api(custom, &api_url)?;
     let list = v
         .as_array()
         .ok_or_else(|| "GitHub 返回的发布列表格式不正确".to_string())?;
-    let mut best: Option<(CheckOutcome, (u64, u64))> = None;
+    let mut best: Option<(CheckOutcome, (u64, u64, u64, u8))> = None;
     for rel in list {
         let out = match parse_release_json(rel) {
             Ok(o) => o,
@@ -7839,7 +7847,7 @@ fn run_update_job(st: Arc<ApiState>, version: String) {
     match extract_update(&part, &exe_dir) {
         Ok(()) => {
             let _ = std::fs::remove_file(&part);
-            // `version` passed the strict ^v[0-9]+(\.[0-9]+)?$ check,
+            // `version` passed the strict three-segment check,
             // so it needs no JSON escaping here.
             let _ = std::fs::write(
                 staged_meta(&exe_dir),
@@ -7978,7 +7986,7 @@ async fn update_download(
     if !valid_version_param(&version) {
         return err_resp(
             StatusCode::BAD_REQUEST,
-            "版本号格式不正确（应为 v32 或 v32.1 这样的格式）",
+            "版本号格式不正确（应为 v1.0.0 或 v1.0.1-preview 这样的格式）",
         );
     }
     if this_platform().is_none() {
@@ -11386,31 +11394,34 @@ mod tests {
 
     #[test]
     fn update_tag_parsing() {
-        assert_eq!(parse_pro_tag("v32"), Some((32, 0)));
-        assert_eq!(parse_pro_tag("32"), Some((32, 0)));
-        assert_eq!(parse_pro_tag("v031"), Some((31, 0)));
-        assert_eq!(parse_pro_tag("v32.1"), Some((32, 1)));
-        assert_eq!(parse_pro_tag("v32.12"), Some((32, 12)));
-        assert_eq!(parse_pro_tag("v32.1.2"), None);
-        assert_eq!(parse_pro_tag("v32."), None);
-        assert_eq!(parse_pro_tag("v.1"), None);
-        assert_eq!(parse_pro_tag("vv32"), None);
+        assert_eq!(parse_pro_tag("v1.0.0"), Some((1, 0, 0, 1)));
+        assert_eq!(parse_pro_tag("1.0.0"), Some((1, 0, 0, 1)));
+        assert_eq!(parse_pro_tag("v1.2.3"), Some((1, 2, 3, 1)));
+        assert_eq!(parse_pro_tag("v1.0.1-preview"), Some((1, 0, 1, 0)));
+        // Pre-rename numbering must not parse, or v52 would outrank v1.
+        assert_eq!(parse_pro_tag("v52"), None);
+        assert_eq!(parse_pro_tag("v52.1"), None);
+        assert_eq!(parse_pro_tag("v1.0"), None);
+        assert_eq!(parse_pro_tag("v1.0.0.1"), None);
+        assert_eq!(parse_pro_tag("v1..0"), None);
+        assert_eq!(parse_pro_tag("vv1.0.0"), None);
         assert_eq!(parse_pro_tag("latest"), None);
         assert_eq!(parse_pro_tag("v"), None);
         assert_eq!(parse_pro_tag(""), None);
-        assert_eq!(parse_pro_tag("v32 "), Some((32, 0)));
-        assert_eq!(current_pro_num(), 52);
-        assert_eq!(current_pro_version(), (52, 0));
+        assert_eq!(parse_pro_tag("v1.0.0 "), Some((1, 0, 0, 1)));
+        assert_eq!(current_pro_num(), 1);
+        assert_eq!(current_pro_version(), (1, 0, 0, 1));
     }
 
     #[test]
     fn update_version_ordering() {
         let v = |t: &str| parse_pro_tag(t).unwrap();
-        assert!(v("v45") < v("v45.1"));
-        assert!(v("v45.1") < v("v45.2"));
-        assert!(v("v45.2") < v("v46"));
-        assert!(v("v45.10") > v("v45.9"));
-        assert_eq!(v("v45"), v("45"));
+        assert!(v("v1.0.0") < v("v1.0.1-preview"));
+        assert!(v("v1.0.1-preview") < v("v1.0.1"));
+        assert!(v("v1.0.1") < v("v1.1.0"));
+        assert!(v("v1.0.10") > v("v1.0.9"));
+        assert!(v("v2.0.0") > v("v1.99.99"));
+        assert_eq!(v("v1.0.0"), v("1.0.0"));
     }
 
     #[test]
@@ -11431,16 +11442,16 @@ mod tests {
 
     #[test]
     fn update_version_param() {
-        assert!(valid_version_param("v32"));
-        assert!(valid_version_param("v1"));
-        assert!(valid_version_param("v32.1"));
-        assert!(valid_version_param("v32.12"));
-        assert!(!valid_version_param("32"));
+        assert!(valid_version_param("v1.0.0"));
+        assert!(valid_version_param("v1.0.1-preview"));
+        assert!(!valid_version_param("v52"));
+        assert!(!valid_version_param("v52.1"));
+        assert!(!valid_version_param("1.0.0"));
         assert!(!valid_version_param("v"));
-        assert!(!valid_version_param("v32x"));
-        assert!(!valid_version_param("v32."));
-        assert!(!valid_version_param("v32.1.2"));
-        assert!(!valid_version_param("vv32"));
+        assert!(!valid_version_param("v1.0.0x"));
+        assert!(!valid_version_param("v1.0."));
+        assert!(!valid_version_param("v1.0.0.1"));
+        assert!(!valid_version_param("vv1.0.0"));
         assert!(!valid_version_param("https://example.com/x.zip"));
         assert!(!valid_version_param(""));
     }
@@ -11473,16 +11484,16 @@ mod tests {
     #[test]
     fn update_asset_name_format() {
         assert_eq!(
-            update_asset_name("v32", "linux-x86_64-glibc"),
-            "vantdesk-linux-x86_64-glibc-v32.zip"
+            update_asset_name("v1.0.0", "linux-x86_64-glibc"),
+            "vantdesk-linux-x86_64-glibc-v1.0.0.zip"
         );
         assert_eq!(
-            update_asset_name("v31", "windows-x86_64"),
-            "vantdesk-windows-x86_64-v31.zip"
+            update_asset_name("v1.0.1-preview", "windows-x86_64"),
+            "vantdesk-windows-x86_64-v1.0.1-preview.zip"
         );
         assert_eq!(
-            update_asset_name("v45.1", "linux-x86_64-glibc"),
-            "vantdesk-linux-x86_64-glibc-v45.1.zip"
+            update_asset_name("v1.1.0", "linux-x86_64-glibc"),
+            "vantdesk-linux-x86_64-glibc-v1.1.0.zip"
         );
     }
 
@@ -11624,20 +11635,20 @@ mod tests {
     #[test]
     fn update_tag_from_url() {
         assert_eq!(
-            tag_from_url("https://github.com/wirh/vantdesk/releases/tag/v31"),
-            Some("v31".to_string())
+            tag_from_url("https://github.com/wirh/vantdesk/releases/tag/v1.0.0"),
+            Some("v1.0.0".to_string())
         );
         assert_eq!(
-            tag_from_url("https://github.com/wirh/vantdesk/releases/tag/v31/"),
-            Some("v31".to_string())
+            tag_from_url("https://github.com/wirh/vantdesk/releases/tag/v1.0.0/"),
+            Some("v1.0.0".to_string())
         );
         assert_eq!(
-            tag_from_url("https://github.com/x/y/releases/tag/v32?foo=1"),
-            Some("v32".to_string())
+            tag_from_url("https://github.com/x/y/releases/tag/v1.0.1-preview?foo=1"),
+            Some("v1.0.1-preview".to_string())
         );
         assert_eq!(
-            tag_from_url("https://example.com/dl/v33"),
-            Some("v33".to_string())
+            tag_from_url("https://example.com/dl/v2.0.0"),
+            Some("v2.0.0".to_string())
         );
         assert_eq!(tag_from_url("https://github.com/x/y/releases"), None);
         assert_eq!(
@@ -11700,8 +11711,8 @@ mod tests {
         // No marker yet: not a complete staged update.
         assert_eq!(staged_version(exe_dir), None);
         std::fs::create_dir_all(exe_dir.join("update")).unwrap();
-        std::fs::write(staged_meta(exe_dir), r#"{"version":"v33"}"#).unwrap();
-        assert_eq!(staged_version(exe_dir), Some("v33".to_string()));
+        std::fs::write(staged_meta(exe_dir), r#"{"version":"v2.0.0"}"#).unwrap();
+        assert_eq!(staged_version(exe_dir), Some("v2.0.0".to_string()));
         std::fs::remove_file(staged_hbbr(exe_dir)).unwrap();
         assert_eq!(staged_version(exe_dir), None);
 
@@ -11728,10 +11739,17 @@ mod tests {
         // Live network: GitHub must be reachable (same assumption as
         // the template e2e suites). The redirect fallback must resolve
         // our latest release tag.
-        let tag = fetch_redirect_tag(UPDATE_RELEASES_PAGE)
-            .expect("redirect fallback must reach GitHub");
-        let n = parse_pro_tag(&tag).expect("redirect tag must be a vN tag");
-        assert!(n >= (31, 0), "expected at least v31, got {tag}");
+        // Until the first VantDesk release, latest is still a
+        // pre-rename vN tag, which deliberately does not parse, so
+        // the fallback reports no version; after v1.0.0 ships it
+        // must resolve that tag or newer.
+        match fetch_redirect_tag(UPDATE_RELEASES_PAGE) {
+            Ok(tag) => {
+                let n = parse_pro_tag(&tag).expect("redirect tag must parse");
+                assert!(n >= (1, 0, 0, 1), "expected at least v1.0.0, got {tag}");
+            }
+            Err(e) => assert!(e.contains("v52"), "unexpected error: {e}"),
+        }
     }
 
     fn release_fixture(tag: &str, names: &[&str]) -> Value {

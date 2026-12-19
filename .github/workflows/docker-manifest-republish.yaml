@@ -2,16 +2,16 @@ name: docker-manifest-republish
 
 # Re-publish Docker manifests for a version whose per-arch images were
 # already pushed, without rebuilding anything. Used when a tag run's
-# manifest job failed after the push jobs succeeded (e.g. v45: the
+# manifest job failed after the push jobs succeeded (e.g. the
 # :major step failed because MAJOR_TAG == GIT_TAG, which skipped
 # :latest and all GHCR manifests).
 #
 # Dispatch with the version tag, e.g.:
-#   gh workflow run docker-manifest-republish.yaml --ref main -f version_tag=v45
+#   gh workflow run docker-manifest-republish.yaml --ref main -f version_tag=v1.0.0
 # Creates, for the main image (4 arches) and the classic image
 # (3 arches), on Docker Hub and GHCR: the version manifest, the major
 # manifest (skipped when it equals the version tag), and latest
-# (skipped for preview tags like v45.1).
+# (skipped for preview tags like v1.0.1-preview).
 
 permissions:
   contents: read
@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       version_tag:
-        description: 'Version tag to (re)publish manifests for (e.g. v45)'
+        description: 'Version tag to (re)publish manifests for (e.g. v1.0.0)'
         required: true
         type: string
 
@@ -56,13 +56,13 @@ jobs:
         run: |
           T="${{ inputs.version_tag }}"
           M=${T%%.*}
-          if ! [[ "$T" =~ ^v[0-9]+(\.[0-9]+)?$ ]]; then
-            echo "version_tag must be vN or vN.M (got: $T)"
+          if ! [[ "$T" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-preview)?$ ]]; then
+            echo "version_tag must be vN.N.N or vN.N.N-preview (got: $T)"
             exit 1
           fi
           echo "GIT_TAG=$T" >> $GITHUB_ENV
           echo "MAJOR_TAG=$M" >> $GITHUB_ENV
-          if [[ "$T" == *.* ]]; then
+          if [[ "$T" == *-preview ]]; then
             echo "is_preview=true" >> $GITHUB_OUTPUT
           else
             echo "is_preview=false" >> $GITHUB_OUTPUT

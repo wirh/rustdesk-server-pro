@@ -9,10 +9,10 @@ name: build
 # DOCKER_IMAGE_CLASSIC should be the target image name on docker hub for the old build (e.g. "<user>/vantdesk-classic" )
 # DOCKER_HUB_USERNAME is the username you normally use to login at https://hub.docker.com/
 # DOCKER_HUB_PASSWORD is a token you should create under "account settings / security" with read/write access
-# Tagging: integer tags (v45) move latest (their major tag equals the
-# version tag, so no separate :major manifest is created); preview tags
-# (v45.1) only get their version tag. workflow_dispatch runs push only a
-# throwaway ci-test tag to GHCR, never latest.
+# Tagging: VantDesk versions are three-segment (v1.0.0). Formal tags
+# move latest and the :vN major manifest; preview tags
+# (v1.0.1-preview) only get their version tag. workflow_dispatch runs
+# push only a throwaway ci-test tag to GHCR, never latest.
 
 permissions:
   contents: read
@@ -22,12 +22,8 @@ on:
   workflow_dispatch:
   push:
     tags:
-      - 'v[0-9]+'
-      - 'v[0-9]+.[0-9]+'
       - 'v[0-9]+.[0-9]+.[0-9]+'
-      - '[0-9]+.[0-9]+.[0-9]+'
-      - 'v[0-9]+.[0-9]+.[0-9]+-[0-9]+'
-      - '[0-9]+.[0-9]+.[0-9]+-[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-preview'
 
 env:
   CARGO_TERM_COLOR: always
@@ -95,21 +91,19 @@ jobs:
           print('compile-time database ready')
           PYEOF
 
-      - name: Set PRO_FULL_VERSION for preview tags
-        # Preview tags (vN.M) bake the full version into hbbs so the
-        # updater can tell an installed preview from its formal base;
-        # formal tags (vN) and dispatch runs skip this step, and the
-        # shell regex below is the precise gate (three-part tags such
-        # as v1.2.3 are not previews). The variable reaches the cross
-        # build container via Cross.toml [build.env] passthrough.
-        if: github.event_name == 'push' && startsWith(github.ref_name, 'v') && contains(github.ref_name, '.')
+      - name: Set PRO_FULL_VERSION from tag
+        # Release tags (v1.0.0, v1.0.1-preview) bake the full version
+        # into hbbs so the updater reports the exact installed
+        # version. The variable reaches the cross build container via
+        # Cross.toml [build.env] passthrough.
+        if: github.event_name == 'push' && startsWith(github.ref_name, 'v')
         run: |
           T=${GITHUB_REF_NAME}
-          if [[ "$T" =~ ^v[0-9]+\.[0-9]+$ ]]; then
+          if [[ "$T" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-preview)?$ ]]; then
             echo "PRO_FULL_VERSION=${T#v}" >> "$GITHUB_ENV"
-            echo "preview tag $T: PRO_FULL_VERSION=${T#v}"
+            echo "release tag $T: PRO_FULL_VERSION=${T#v}"
           else
-            echo "tag $T is not a vN.M preview tag; PRO_FULL_VERSION stays unset"
+            echo "tag $T is not a vN.N.N release tag; PRO_FULL_VERSION stays unset"
           fi
 
       - name: Build
@@ -355,9 +349,9 @@ jobs:
               echo "$DOCKER_IMAGE:${T}-${{ matrix.job.name }}"
             fi
             echo "${{ env.GHCR_IMAGE }}:${T}-${{ matrix.job.name }}"
-            if [[ "$T" != *.* ]]; then
-              # Integer tag (e.g. v45): formal release, also move latest + major.
-              # Preview tag (e.g. v45.1) must never move latest or major.
+            if [[ "$T" != *-preview ]]; then
+              # Formal tag (e.g. v1.0.0): also move latest + major.
+              # Preview tag (e.g. v1.0.1-preview) must never move latest or major.
               if [ -n "$DOCKER_IMAGE" ]; then
                 echo "$DOCKER_IMAGE:${{ env.LATEST_TAG }}-${{ matrix.job.name }}"
                 echo "$DOCKER_IMAGE:${M}-${{ matrix.job.name }}"
@@ -418,7 +412,7 @@ jobs:
           M=${T%%.*}
           echo "GIT_TAG=$T" >> $GITHUB_ENV
           echo "MAJOR_TAG=$M" >> $GITHUB_ENV
-          if [[ "$T" == *.* ]]; then
+          if [[ "$T" == *-preview ]]; then
             echo "is_preview=true" >> $GITHUB_OUTPUT
           else
             echo "is_preview=false" >> $GITHUB_OUTPUT
@@ -570,9 +564,9 @@ jobs:
               echo "$DOCKER_IMAGE_CLASSIC:${T}-${{ matrix.job.name }}"
             fi
             echo "${{ env.GHCR_IMAGE_CLASSIC }}:${T}-${{ matrix.job.name }}"
-            if [[ "$T" != *.* ]]; then
-              # Integer tag (e.g. v45): formal release, also move latest + major.
-              # Preview tag (e.g. v45.1) must never move latest or major.
+            if [[ "$T" != *-preview ]]; then
+              # Formal tag (e.g. v1.0.0): also move latest + major.
+              # Preview tag (e.g. v1.0.1-preview) must never move latest or major.
               if [ -n "$DOCKER_IMAGE_CLASSIC" ]; then
                 echo "$DOCKER_IMAGE_CLASSIC:${{ env.LATEST_TAG }}-${{ matrix.job.name }}"
                 echo "$DOCKER_IMAGE_CLASSIC:${M}-${{ matrix.job.name }}"
@@ -631,7 +625,7 @@ jobs:
           M=${T%%.*}
           echo "GIT_TAG=$T" >> $GITHUB_ENV
           echo "MAJOR_TAG=$M" >> $GITHUB_ENV
-          if [[ "$T" == *.* ]]; then
+          if [[ "$T" == *-preview ]]; then
             echo "is_preview=true" >> $GITHUB_OUTPUT
           else
             echo "is_preview=false" >> $GITHUB_OUTPUT
