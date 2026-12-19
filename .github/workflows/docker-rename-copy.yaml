@@ -20,6 +20,10 @@ on:
         required: true
         type: string
 
+env:
+  # (`secrets` cannot be used in `if` expressions, hence the indirection.)
+  DOCKER_HUB_LOGIN: ${{ secrets.DOCKER_HUB_USERNAME != '' }}
+
 jobs:
   copy:
     name: Copy images to VantDesk names
@@ -42,7 +46,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Log in to Docker Hub
-        if: ${{ secrets.DOCKER_HUB_USERNAME != '' }}
+        if: env.DOCKER_HUB_LOGIN == 'true'
         uses: docker/login-action@v2
         with:
           username: ${{ secrets.DOCKER_HUB_USERNAME }}
@@ -64,7 +68,7 @@ jobs:
           done
 
       - name: Copy Docker Hub images
-        if: ${{ secrets.DOCKER_HUB_USERNAME != '' }}
+        if: env.DOCKER_HUB_LOGIN == 'true'
         run: |
           set -e
           for pair in "rustdesk-server-pro vantdesk" "rustdesk-server-pro-classic vantdesk-classic"; do
